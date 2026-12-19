@@ -201,7 +201,7 @@ export const PAGE_DEFS: PageDef[] = [
         label: "Page header",
         fields: HERO,
         defaults: {
-          eyebrow: "Blogger · Professor · Speaker",
+          eyebrow: "Professor · Speaker · Mentor",
           title: "The Global",
           highlight: "Classroom",
           subtitle:
@@ -222,12 +222,24 @@ export const PAGE_DEFS: PageDef[] = [
         fields: HEADING,
         defaults: { title: "Learner", highlight: "Voices", subtitle: "What students and educators say about the experience" },
       },
+    ],
+  },
+  {
+    key: "blog",
+    label: "Blog",
+    path: "/blog",
+    blocks: [
       {
-        key: "blog",
-        label: "Blog section",
+        key: "hero",
+        label: "Page header",
         help: "Posts come from the WordPress blog automatically.",
-        fields: HEADING,
-        defaults: { title: "From the", highlight: "Blog", subtitle: "Thoughts, reflections, and insights from the 1000 Brains blog" },
+        fields: HERO,
+        defaults: {
+          eyebrow: "1000 Brains",
+          title: "The",
+          highlight: "Blog",
+          subtitle: "Thoughts, reflections and stories on learning, design, films and everything in between.",
+        },
       },
     ],
   },

@@ -21,7 +21,8 @@ const DEFAULT_NAV = [
   { label: "EdTech Lab", href: "/edtech-lab", order: 2, active: true },
   { label: "Global Classroom", href: "/global-classroom", order: 3, active: true },
   { label: "Interdisciplinary", href: "/interdisciplinary", order: 4, active: true },
-  { label: "About", href: "/about", order: 5, active: true },
+  { label: "Blog", href: "/blog", order: 5, active: true },
+  { label: "About", href: "/about", order: 6, active: true },
 ];
 
 const DEFAULT_TRAITS = [

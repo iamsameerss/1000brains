@@ -5,8 +5,6 @@ import type { PageBlocks } from "@/lib/page-content";
 import GradientTitle from "@/components/ui/GradientTitle";
 import RichText from "@/components/ui/RichText";
 import EmptyState from "@/components/ui/EmptyState";
-import type { BlogPostSummary } from "@/lib/data";
-import BlogCard from "@/components/blog/BlogCard";
 import Link from "next/link";
 import { itemPath } from "@/lib/items";
 import { motion } from "framer-motion";
@@ -18,7 +16,6 @@ import {
   ExternalLink,
   Star,
   Quote,
-  ArrowRight,
 } from "lucide-react";
 
 const platformColors: Record<string, string> = {
@@ -51,28 +48,22 @@ function CourseStatCard({
 export default function GlobalClassroomView({
   courses: coursesList,
   testimonials: testimonialsList,
-  blogPosts: blogList,
   content,
   settings,
 }: {
   courses: Serialized<ICourse>[];
   testimonials: Serialized<ITestimonial>[];
-  blogPosts: BlogPostSummary[];
   content: PageBlocks;
   settings: Serialized<ISiteSettings> | null;
 }) {
-  const { hero, courses: coursesHeading, testimonials: testimonialsHeading, blog: blogHeading } = content;
+  const { hero, courses: coursesHeading, testimonials: testimonialsHeading } = content;
   const stats = settings?.stats;
-  const blogUrl = settings?.socialLinks?.blog || "https://ssameers.wordpress.com/";
   const platformCount = new Set(coursesList.map((c) => c.platform)).size;
   const [refCourses, isCoursesVisible] = useIntersectionObserver<HTMLDivElement>({
     threshold: 0.1,
   });
   const [refTestimonials, isTestimonialsVisible] =
     useIntersectionObserver<HTMLDivElement>({ threshold: 0.1 });
-  const [refBlog, isBlogVisible] = useIntersectionObserver<HTMLDivElement>({
-    threshold: 0.1,
-  });
   const [refStats, isStatsVisible] = useIntersectionObserver<HTMLDivElement>({
     threshold: 0.3,
   });
@@ -105,10 +96,9 @@ export default function GlobalClassroomView({
         {/* Stats Banner */}
         <section className="py-12 px-6 bg-[var(--surface-alt)]" ref={refStats}>
           <div className="section-container">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
               <CourseStatCard value={stats?.learners ?? 0} label="Learners Reached" isVisible={isStatsVisible} />
               <CourseStatCard value={platformCount} label="MOOC Platforms" isVisible={isStatsVisible} />
-              <CourseStatCard value={stats?.blogVisits ?? 0} label="Blog Visits" isVisible={isStatsVisible} />
               <CourseStatCard value={stats?.yearsExperience ?? 0} label="Years Teaching" isVisible={isStatsVisible} />
             </div>
           </div>
@@ -238,55 +228,6 @@ export default function GlobalClassroomView({
                 </motion.div>
               ))}
             </div>
-          </div>
-        </section>
-
-        {/* Blog Integration */}
-        <section id="blog" className="py-20 px-6 scroll-mt-24" ref={refBlog}>
-          <div className="section-container">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={isBlogVisible ? { opacity: 1, y: 0 } : {}}
-              className="text-center mb-12"
-            >
-              <h2 className="text-3xl md:text-4xl font-heading font-bold mb-3">
-                <GradientTitle title={blogHeading.title} highlight={blogHeading.highlight} />
-              </h2>
-              {blogHeading.subtitle && <p className="text-muted font-body max-w-lg mx-auto">{blogHeading.subtitle}</p>}
-            </motion.div>
-
-            {blogList.length === 0 && (
-              <EmptyState>
-                Read the latest posts on{" "}
-                <a href={blogUrl} target="_blank" rel="noopener noreferrer" className="underline">
-                  the blog
-                </a>
-                .
-              </EmptyState>
-            )}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {blogList.map((post, i) => (
-                <motion.div
-                  key={post.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={isBlogVisible ? { opacity: 1, y: 0 } : {}}
-                  transition={{ delay: i * 0.1 }}
-                >
-                  <BlogCard post={post} />
-                </motion.div>
-              ))}
-            </div>
-            {blogList.length > 0 && (
-              <div className="text-center mt-10">
-                <Link
-                  href="/global-classroom/blog"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-[var(--border)] font-body font-medium text-sm hover:border-accent hover:text-accent transition-colors"
-                >
-                  View all posts
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-              </div>
-            )}
           </div>
         </section>
       </main>
