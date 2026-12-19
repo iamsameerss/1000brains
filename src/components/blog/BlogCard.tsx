@@ -1,31 +1,44 @@
-import { ExternalLink, PenTool } from "lucide-react";
+// A blog post as a page from a journal: the cover photo taped on, the date
+// pencilled in the corner. The post itself is read on WordPress, in a new tab.
+import { ArrowUpRight, PenTool } from "lucide-react";
 import CoverImage from "@/components/ui/CoverImage";
 import type { BlogPostSummary } from "@/lib/data";
 
-/** A blog post card; the post itself is read on WordPress, in a new tab. */
-export default function BlogCard({ post }: { post: BlogPostSummary }) {
+const TILT = [-1.2, 0.9, -0.6, 1.3, -1, 0.5];
+
+export default function BlogCard({ post, index = 0 }: { post: BlogPostSummary; index?: number }) {
   return (
-    <a href={post.url} target="_blank" rel="noopener noreferrer" className="block h-full group">
-      <article className="glass-card overflow-hidden h-full flex flex-col">
-        <div className="relative aspect-video bg-gradient-to-br from-primary/10 to-accent/15 flex items-center justify-center overflow-hidden">
-          {post.coverImage ? (
-            <CoverImage src={post.coverImage} alt="" className="group-hover:scale-105 transition-transform duration-500" />
-          ) : (
-            <PenTool className="w-10 h-10 text-accent/30" aria-hidden />
-          )}
+    <a
+      href={post.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group relative mb-10 block break-inside-avoid outline-none"
+    >
+      <article
+        className="bg-ruled relative flex flex-col bg-paper p-5 pt-6 shadow-[0_12px_30px_var(--shadow-color)] transition-all duration-300 group-hover:-translate-y-1 group-hover:rotate-0! group-hover:shadow-[0_22px_44px_var(--shadow-color)] group-focus-visible:ring-2 group-focus-visible:ring-ring md:p-6"
+        style={{ rotate: `${TILT[index % TILT.length]}deg`, ["--rule" as string]: "1.75rem" }}
+      >
+        <div className="flex items-baseline justify-between gap-3">
+          <span className="font-mono text-[0.6rem] tracking-[0.2em] text-muted uppercase">Entry № {String(index + 1).padStart(2, "0")}</span>
+          <time className="font-hand text-xl leading-none text-accent">{post.date}</time>
         </div>
-        <div className="p-6 flex flex-col flex-1">
-          <time className="text-xs text-muted font-body mb-2">{post.date}</time>
-          <h3 className="font-heading font-semibold text-lg leading-snug mb-2 group-hover:text-accent transition-colors">
-            {post.title}
-          </h3>
-          {post.excerpt && <p className="text-sm text-muted font-body line-clamp-3 mb-4">{post.excerpt}</p>}
-          <span className="mt-auto inline-flex items-center gap-1.5 text-sm text-accent font-body font-medium">
-            Read on the blog
-            <ExternalLink className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-            <span className="sr-only">(opens in a new tab)</span>
-          </span>
-        </div>
+        {post.coverImage ? (
+          <div className="relative mt-4 -rotate-1 bg-[#fdfbf6] p-1.5 pb-2 shadow-md">
+            <span className="tape -top-3 left-1/2 w-20 -translate-x-1/2 rotate-[3deg]" aria-hidden />
+            <div className="relative aspect-video overflow-hidden">
+              <CoverImage src={post.coverImage} alt="" className="saturate-[0.9] transition-transform duration-500 group-hover:scale-105" />
+            </div>
+          </div>
+        ) : (
+          <PenTool className="mt-4 size-8 text-accent/40" aria-hidden />
+        )}
+        <h2 className="mt-4 font-heading text-xl leading-snug font-semibold text-heading transition-colors group-hover:text-accent">{post.title}</h2>
+        {post.excerpt && <p className="mt-2 line-clamp-4 text-sm leading-[1.75rem] text-muted">{post.excerpt}</p>}
+        <span className="mt-3 inline-flex items-center gap-1 font-hand text-xl text-accent">
+          read on the blog
+          <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          <span className="sr-only">(opens in a new tab)</span>
+        </span>
       </article>
     </a>
   );

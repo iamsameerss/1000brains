@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { formatNumber } from "@/lib/utils";
 import SiteShell from "@/components/layout/SiteShell";
 import BlogCard from "@/components/blog/BlogCard";
 import EmptyState from "@/components/ui/EmptyState";
 import { getBlogPage, getPageContent, getSettings } from "@/lib/data";
-import GradientTitle from "@/components/ui/GradientTitle";
+import { PageHero } from "@/components/studio/PageHero";
 
 // The posts come from WordPress, refreshed every 5 minutes.
 export const metadata: Metadata = {
@@ -29,70 +29,71 @@ export default async function BlogPage({ searchParams }: Props) {
   const hero = content.hero;
   const visits = settings?.stats?.blogVisits ?? 0;
   const stats = [
-    ...(visits > 0 ? [{ value: `${formatNumber(visits)}+`, label: "Blog visits" }] : []),
-    ...(total > 0 ? [{ value: formatNumber(total), label: total === 1 ? "Post" : "Posts" }] : []),
+    ...(visits > 0 ? [{ value: `${formatNumber(visits)}+`, label: "visits so far" }] : []),
+    ...(total > 0 ? [{ value: formatNumber(total), label: total === 1 ? "entry written" : "entries written" }] : []),
   ];
   const blogUrl = settings?.socialLinks?.blog || process.env.WORDPRESS_URL;
   const pageHref = (n: number) => (n === 1 ? "/blog" : `/blog?page=${n}`);
 
   return (
     <SiteShell>
-      <main className="pt-24 flex-1">
-        <section className="py-12 md:py-16 px-6">
-          <div className="section-container">
-            <header className="mb-12">
-              {hero.eyebrow && (
-                <p className="text-accent text-sm font-body tracking-wider uppercase mb-3">{hero.eyebrow}</p>
-              )}
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-heading font-bold mb-4">
-                <GradientTitle title={hero.title} highlight={hero.highlight} />
-              </h1>
-              {hero.subtitle && <p className="text-muted font-body max-w-2xl text-lg leading-relaxed mb-4">{hero.subtitle}</p>}
-              <div className="flex flex-wrap items-end gap-x-10 gap-y-4 mt-8">
+      <main className="flex-1 pt-24">
+        <PageHero eyebrow={hero.eyebrow} title={hero.title} highlight={hero.highlight} subtitle={hero.subtitle} sheet="Journal">
+          {/* The cover of the journal, with the numbers written on it */}
+          <div className="relative mx-auto max-w-sm rotate-[-3deg] lg:mr-6">
+            <div className="relative rounded-r-2xl rounded-l-md bg-primary p-8 pl-12 text-white shadow-[0_30px_60px_var(--shadow-color)]">
+              {/* Spine and elastic band */}
+              <span aria-hidden className="absolute inset-y-0 left-0 w-6 rounded-l-md bg-black/25" />
+              <span aria-hidden className="absolute inset-y-0 right-10 w-2.5 bg-accent shadow-[1px_0_2px_rgba(0,0,0,0.3)]" />
+              <p className="font-mono text-[0.6rem] tracking-[0.3em] uppercase opacity-70">Notebook · vol. 1000</p>
+              <p className="mt-4 font-brush text-4xl leading-tight">१००० brains</p>
+              <dl className="mt-8 space-y-4 pr-8">
                 {stats.map((stat) => (
                   <div key={stat.label}>
-                    <p className="text-3xl md:text-4xl font-heading font-bold gradient-text">{stat.value}</p>
-                    <p className="text-sm text-muted font-body mt-1">{stat.label}</p>
+                    <dt className="font-hand text-xl opacity-75">{stat.label}</dt>
+                    <dd className="font-hand text-5xl leading-none font-bold text-[#f6d58e]">{stat.value}</dd>
                   </div>
                 ))}
-                {blogUrl && (
-                  <a
-                    href={blogUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[var(--border)] text-sm font-body font-medium hover:border-accent hover:text-accent transition-colors"
-                  >
-                    Follow the blog
-                    <ExternalLink className="w-4 h-4" />
-                  </a>
-                )}
-              </div>
-            </header>
+              </dl>
+              {blogUrl && (
+                <a
+                  href={blogUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-8 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-4 py-1.5 font-hand text-xl text-white backdrop-blur hover:bg-white/25"
+                >
+                  follow the blog
+                  <ArrowUpRight className="size-4" />
+                </a>
+              )}
+            </div>
+          </div>
+        </PageHero>
 
+        <section className="pb-24">
+          <div className="section-container">
             {posts.length === 0 && <EmptyState>No posts here yet.</EmptyState>}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {posts.map((post) => (
-                <BlogCard key={post.id} post={post} />
+            <div className="columns-1 gap-8 md:columns-2 lg:columns-3">
+              {posts.map((post, i) => (
+                <BlogCard key={post.id} post={post} index={(page - 1) * PER_PAGE + i} />
               ))}
             </div>
 
             {pages > 1 && (
-              <nav aria-label="Pages" className="flex items-center justify-between gap-4 mt-12">
+              <nav aria-label="Pages" className="mt-8 flex items-center justify-between gap-4 border-t-2 border-dashed border-border pt-8">
                 {page > 1 ? (
-                  <Link href={pageHref(page - 1)} className="inline-flex items-center gap-2 text-sm font-body font-medium text-accent">
-                    <ArrowLeft className="w-4 h-4" />
-                    Newer posts
+                  <Link href={pageHref(page - 1)} className="font-hand text-2xl text-accent hover:text-accent-dark">
+                    ← newer entries
                   </Link>
                 ) : (
                   <span />
                 )}
-                <span className="text-sm text-muted font-body">
+                <span className="font-mono text-xs tracking-[0.2em] text-muted uppercase">
                   Page {Math.min(page, pages)} of {pages}
                 </span>
                 {page < pages ? (
-                  <Link href={pageHref(page + 1)} className="inline-flex items-center gap-2 text-sm font-body font-medium text-accent">
-                    Older posts
-                    <ArrowRight className="w-4 h-4" />
+                  <Link href={pageHref(page + 1)} className="font-hand text-2xl text-accent hover:text-accent-dark">
+                    older entries →
                   </Link>
                 ) : (
                   <span />

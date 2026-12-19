@@ -1,12 +1,14 @@
 import Link from "next/link";
-import { ChevronRight, ArrowLeft } from "lucide-react";
 import SiteShell from "@/components/layout/SiteShell";
+import { cn } from "@/lib/utils";
+import { Scribble } from "@/components/studio/Scribble";
 
 export type Crumb = { label: string; href: string };
 
 /**
- * The page of a single item (a film, paper, talk, course or blog post):
- * breadcrumbs back through its category and section, then the item.
+ * The page of a single item (a film, paper, talk, course or blog post), in the
+ * studio style: the breadcrumbs as a file path, the title underlined by hand
+ * and the item itself on a sheet of paper taped to the page.
  */
 export default function DetailPage({
   crumbs,
@@ -29,41 +31,46 @@ export default function DetailPage({
 
   return (
     <SiteShell>
-      <main className="pt-24 flex-1">
-        <article className="py-12 md:py-16 px-6">
+      <main className="relative flex-1 pt-24">
+        <div aria-hidden className="bg-graph mask-fade-b absolute inset-x-0 top-0 h-[28rem] opacity-60" />
+        <article className="relative py-10 md:py-14">
           <div className="section-container max-w-4xl">
-            <nav aria-label="Breadcrumb" className="mb-8">
-              <ol className="flex flex-wrap items-center gap-1.5 text-sm font-body text-muted">
+            <nav aria-label="Breadcrumb" className="enter mb-8">
+              <ol className="flex flex-wrap items-center gap-1.5 font-mono text-xs tracking-wide text-muted">
                 {crumbs.map((crumb) => (
                   <li key={crumb.href} className="flex items-center gap-1.5">
-                    <Link href={crumb.href} className="hover:text-accent transition-colors">
+                    <Link href={crumb.href} className="hover:text-accent">
                       {crumb.label}
                     </Link>
-                    <ChevronRight className="w-3.5 h-3.5 opacity-60" aria-hidden />
+                    <span aria-hidden className="text-accent">/</span>
                   </li>
                 ))}
-                <li aria-current="page" className="text-foreground/80 line-clamp-1 max-w-[16rem] md:max-w-md">
+                <li aria-current="page" className="line-clamp-1 max-w-[16rem] text-foreground/80 md:max-w-md">
                   {title}
                 </li>
               </ol>
             </nav>
 
-            <header className="mb-10">
-              {eyebrow && <div className="text-accent text-sm font-body tracking-wider uppercase mb-3">{eyebrow}</div>}
-              <h1 className="text-3xl md:text-5xl font-heading font-bold leading-tight mb-3">{title}</h1>
-              {subtitle && <div className="text-lg text-muted font-body">{subtitle}</div>}
-              {meta && <div className="flex flex-wrap items-center gap-2 mt-5">{meta}</div>}
+            <header className="enter mb-12" style={{ ["--enter-delay" as string]: "80ms" }}>
+              {eyebrow && <div className="mb-4 font-mono text-xs tracking-[0.22em] text-accent uppercase">{eyebrow}</div>}
+              <h1 className="relative w-fit max-w-full font-heading text-[clamp(2.1rem,1.5rem+2.6vw,3.6rem)] leading-[1.08] font-bold text-balance text-heading">
+                {title}
+                <Scribble shape="underline" strokeWidth={4} className="absolute -bottom-3 left-0 h-4 w-[min(100%,18rem)]" />
+              </h1>
+              {subtitle && <div className="mt-6 text-lead text-muted">{subtitle}</div>}
+              {meta && <div className="mt-6 flex flex-wrap items-center gap-2.5">{meta}</div>}
             </header>
 
-            {children}
+            <div className="enter relative bg-paper px-6 py-9 shadow-[0_24px_50px_var(--shadow-color)] md:px-12 md:py-12" style={{ ["--enter-delay" as string]: "160ms" }}>
+              <span className="tape -top-3 left-10 rotate-[-5deg]" aria-hidden />
+              <span className="tape -top-3 right-10 rotate-[6deg]" aria-hidden />
+              {children}
+            </div>
 
-            <div className="mt-14 pt-8 border-t border-[var(--border)]">
-              <Link
-                href={back.href}
-                className="inline-flex items-center gap-2 text-sm font-body font-medium text-accent hover:gap-3 transition-all"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                Back to {back.label}
+            <div className="mt-12">
+              <Link href={back.href} className="group relative inline-block font-hand text-2xl text-accent">
+                <span className="inline-block transition-transform group-hover:-translate-x-1">←</span> back to {back.label}
+                <Scribble shape="underline" strokeWidth={3} className="absolute -bottom-1 left-0 h-3 w-full opacity-60" />
               </Link>
             </div>
           </div>
@@ -73,15 +80,15 @@ export default function DetailPage({
   );
 }
 
-/** A small rounded fact shown under a detail page's title. */
+/** A small fact shown under a detail page's title, as a tag or a stamp. */
 export function MetaChip({ children, tone = "plain" }: { children: React.ReactNode; tone?: "plain" | "accent" | "award" }) {
   const tones = {
-    plain: "bg-[var(--surface-alt)] text-muted border-[var(--border)]",
-    accent: "bg-accent/10 text-accent border-accent/20",
-    award: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
+    plain: "border-dashed border-ink/30 bg-paper text-muted",
+    accent: "border-accent bg-accent/10 text-accent",
+    award: "border-amber-500/50 bg-amber-500/10 text-amber-700 dark:text-amber-400",
   };
   return (
-    <span className={`inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border font-body font-medium ${tones[tone]}`}>
+    <span className={cn("inline-flex items-center gap-1.5 rounded-sm border-2 px-2.5 py-1 font-mono text-[0.7rem] tracking-wide", tones[tone])}>
       {children}
     </span>
   );
@@ -94,7 +101,7 @@ export function ActionLink({ href, children }: { href: string; children: React.R
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-accent text-white text-sm font-body font-medium shadow-lg shadow-accent/20 hover:opacity-90 transition-opacity"
+      className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-white! shadow-lg shadow-accent/25 transition-all hover:-translate-y-0.5 hover:bg-accent-dark"
     >
       {children}
     </a>

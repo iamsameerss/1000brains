@@ -60,7 +60,7 @@ export default async function PaperPage({ params }: Props) {
         </p>
       )}
       {paper.abstract ? (
-        <section className="glass-card p-6 md:p-8 mb-8">
+        <section className="mb-8 border-l-4 border-accent/50 bg-surface-alt/60 p-6 md:p-8">
           <h2 className="flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider text-muted mb-3">
             <BookOpen className="w-4 h-4" />
             Abstract

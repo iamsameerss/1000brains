@@ -572,6 +572,8 @@ html[data-theme-reveal]::view-transition-new(root) {
   --chalk: #2E4A3C;
   --blueprint: #1F3C6E;
   --tape: rgba(222, 205, 160, 0.72);
+  --manila: #EBD8AE;
+  --sticky: #F8E08E;
 }
 .dark {
   --paper: #1B2544;
@@ -580,6 +582,8 @@ html[data-theme-reveal]::view-transition-new(root) {
   --chalk: #243B30;
   --blueprint: #172E57;
   --tape: rgba(196, 170, 120, 0.45);
+  --manila: #3A3222;
+  --sticky: #4A4220;
 }
 @theme inline {
   --color-paper: var(--paper);
@@ -587,6 +591,8 @@ html[data-theme-reveal]::view-transition-new(root) {
   --color-film: var(--film);
   --color-chalk: var(--chalk);
   --color-blueprint: var(--blueprint);
+  --color-manila: var(--manila);
+  --color-sticky: var(--sticky);
 }
 
 /* Paper grain over the whole site (an SVG noise tile, no image request). */
@@ -633,6 +639,42 @@ body::after {
   background-size: 1.7rem 0.75rem;
   background-repeat: repeat-x;
   background-position: 0.4rem center;
+}
+
+/* Blueprint paper: the blue ground with a fine white grid. */
+@utility bg-blueprint-grid {
+  background-color: var(--blueprint);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+    linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 4rem 4rem, 4rem 4rem, 1rem 1rem, 1rem 1rem;
+}
+
+/* Ruled lines of an index card or letter; set --rule to change the spacing. */
+@utility bg-ruled {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--rule, 1.75rem) - 1px),
+    color-mix(in srgb, var(--primary) 16%, transparent) calc(var(--rule, 1.75rem) - 1px),
+    color-mix(in srgb, var(--primary) 16%, transparent) var(--rule, 1.75rem)
+  );
+}
+
+/* A rubber stamp: double border, slightly worn. */
+.stamp {
+  display: inline-block;
+  border: 3px double currentColor;
+  border-radius: 0.25rem;
+  padding: 0.15rem 0.5rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /* Clapperboard stripes. */
@@ -749,4 +791,41 @@ body::after {
     translate: calc(cos(var(--spark) * 120deg - 60deg) * 26px) calc(sin(var(--spark) * 120deg - 60deg) * 26px);
     scale: 0.3;
   }
+}
+
+/* ---------- Vinyl record (Interdisciplinary) ---------- */
+.vinyl-grooves {
+  background:
+    radial-gradient(circle, transparent 0 31%, rgba(255, 255, 255, 0.06) 31.5%, transparent 32%),
+    repeating-radial-gradient(circle, #141210 0 2px, #1f1c19 2px 3px),
+    #141210;
+}
+.vinyl-shine {
+  background: conic-gradient(from 30deg, transparent 0 12%, rgba(255, 255, 255, 0.12) 18%, transparent 26% 62%, rgba(255, 255, 255, 0.08) 68%, transparent 76%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vinyl-disc {
+    animation: vinyl-spin 8s linear infinite;
+  }
+  .vinyl-disc[data-playing] {
+    animation-duration: 1.8s;
+  }
+  .vinyl-arm {
+    transition: rotate 600ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .bol-pop {
+    animation: bol-pop 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+@keyframes vinyl-spin {
+  to { rotate: 360deg; }
+}
+@keyframes bol-pop {
+  0% { opacity: 0; translate: 0 8px; scale: 0.7; }
+  30% { opacity: 1; translate: 0 0; scale: 1.1; }
+  100% { opacity: 0; translate: 0 -24px; scale: 1; }
+}
+@keyframes eq {
+  from { scale: 1 0.3; }
+  to { scale: 1 1; }
 }

@@ -1,37 +1,50 @@
 "use client";
 
+// About in the studio style: a polaroid portrait, the bio typed on a sheet of
+// paper, the journey pencilled down a line, recognitions as certificates,
+// scholars on name tags, student projects clipped together and the contact
+// form as a letter on ruled paper.
 import { useState } from "react";
+import { ArrowUpRight, Download, Globe, Mail, MapPin, Paperclip, Send, User } from "lucide-react";
 import type { ISiteSettings, Serialized } from "@/types";
 import type { PageBlocks } from "@/lib/page-content";
-import GradientTitle from "@/components/ui/GradientTitle";
+import { cn } from "@/lib/utils";
 import RichText from "@/components/ui/RichText";
 import DynamicIcon from "@/components/ui/DynamicIcon";
 import CoverImage from "@/components/ui/CoverImage";
-import { motion } from "framer-motion";
-import { useIntersectionObserver } from "@/hooks/useIntersectionObserver";
-import {
-  Download,
-  GraduationCap,
-  Mail,
-  MapPin,
-  Send,
-  Globe,
-  User,
-  Building,
-  CheckCircle,
-  ExternalLink,
-  FolderOpen,
-} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { ScrollReveal } from "@/components/motion/ScrollReveal";
+import { PageHero } from "@/components/studio/PageHero";
+import { SectionHead } from "@/components/studio/SectionHead";
+import { ShowMore } from "@/components/studio/ShowMore";
+import { HandNote } from "@/components/studio/HandNote";
+import { Scribble } from "@/components/studio/Scribble";
 
 const PROJECTS_SHOWN = 6;
+const TILT = [-1.4, 1, -0.7, 1.3, -1, 0.6];
 
-export default function AboutView({
-  settings,
-  content,
-}: {
-  settings: Serialized<ISiteSettings> | null;
-  content: PageBlocks;
-}) {
+/** A text field written on a ruled line. */
+const LINE_FIELD =
+  "w-full border-0 border-b-2 border-dashed border-ink/25 bg-transparent px-1 pb-1 font-hand text-2xl text-ink placeholder:text-muted/60 focus:border-solid focus:border-accent focus:outline-none";
+
+function Polaroid({ image, name, subtitle }: { image: string; name: string; subtitle: string }) {
+  return (
+    <div className="relative mx-auto w-full max-w-sm lg:mr-4">
+      <figure className="relative rotate-[3deg] bg-[#fdfbf6] p-4 pb-16 shadow-[0_30px_60px_var(--shadow-color)] transition-transform duration-500 hover:rotate-0 dark:bg-[#f1ece2]">
+        <span className="tape -top-3 left-1/2 -translate-x-1/2 rotate-[-3deg]" aria-hidden />
+        <div className="relative aspect-[4/5] overflow-hidden bg-[#e9e2d4]">
+          {image ? <CoverImage src={image} alt={name} className="sepia-[0.15]" /> : <User className="absolute inset-0 m-auto size-20 text-[#23201C]/25" />}
+        </div>
+        <figcaption className="absolute inset-x-4 bottom-3 text-center font-hand text-[1.7rem] leading-tight text-[#23201C]">{name}</figcaption>
+      </figure>
+      <HandNote className="absolute -bottom-10 -left-2 max-w-[14rem] text-xl sm:-left-10" tilt={-4}>
+        ↑ {subtitle}
+      </HandNote>
+    </div>
+  );
+}
+
+export default function AboutView({ settings, content }: { settings: Serialized<ISiteSettings> | null; content: PageBlocks }) {
   const { hero, journey, recognitions, scholars, projects, contact } = content;
   const recognitionGroups = (recognitions?.items ?? []).filter((group) => group.title || group.text);
   const projectItems = projects?.items ?? [];
@@ -42,10 +55,6 @@ export default function AboutView({
   const [formError, setFormError] = useState("");
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [refBio, isBioVisible] = useIntersectionObserver<HTMLDivElement>({ threshold: 0.2 });
-  const [refTimeline, isTimelineVisible] = useIntersectionObserver<HTMLDivElement>({ threshold: 0.1 });
-  const [refScholars, isScholarsVisible] = useIntersectionObserver<HTMLDivElement>({ threshold: 0.1 });
-  const [refContact, isContactVisible] = useIntersectionObserver<HTMLDivElement>({ threshold: 0.1 });
 
   const scholarsList = settings?.phdScholars ?? [];
 
@@ -84,497 +93,338 @@ export default function AboutView({
   const blogUrl = settings?.socialLinks?.blog || "https://ssameers.wordpress.com/";
   const profileImage = settings?.profileImage || "";
 
-  // clean label for blog card
   let blogLabel = "ssameers.wordpress.com";
   try {
-    const parsed = new URL(blogUrl);
-    blogLabel = parsed.hostname;
+    blogLabel = new URL(blogUrl).hostname;
   } catch {}
 
   return (
-    <>
-      <main className="pt-24">
-        {/* Hero */}
-        <section className="py-16 px-6">
-          <div className="section-container">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7 }}
-            >
-              {hero.eyebrow && (
-                <p className="text-accent text-sm font-body tracking-wider uppercase mb-3">{hero.eyebrow}</p>
-              )}
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-heading font-bold mb-4">
-                <GradientTitle title={hero.title} highlight={hero.highlight} />
-              </h1>
-            </motion.div>
-          </div>
-        </section>
+    <main className="flex-1 pt-24">
+      <PageHero eyebrow={hero.eyebrow} title={hero.title} highlight={hero.highlight} subtitle={heroSubtitle} sheet="Hello!">
+        <Polaroid image={profileImage} name={heroTitle} subtitle="that's me, on a good day" />
+      </PageHero>
 
-        {/* Bio */}
-        <section className="py-12 px-6" ref={refBio}>
-          <div className="section-container">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={isBioVisible ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.6 }}
-              className="glass-card p-8 md:p-12"
-            >
-              <div className="flex flex-col md:flex-row gap-8">
-                <div className="flex-shrink-0">
-                  <div className="relative overflow-hidden w-40 h-40 md:w-48 md:h-48 rounded-2xl bg-gradient-to-br from-primary/10 to-accent/10 flex items-center justify-center border border-[var(--card-border)]">
-                    {profileImage ? (
-                      <CoverImage src={profileImage} alt={heroTitle} />
-                    ) : (
-                      <User className="w-16 h-16 text-primary/30" />
-                    )}
-                  </div>
-                </div>
-
-                <div>
-                  <h2 className="text-2xl md:text-3xl font-heading font-bold mb-2">
-                    {heroTitle}
-                  </h2>
-                  <p className="text-accent font-body font-medium mb-4">
-                    {heroSubtitle}
-                  </p>
-                  <RichText html={bioText} className="text-muted font-body leading-relaxed mb-6" />
-
-                  <div className="flex flex-wrap gap-3">
-                    <a
-                      href="#contact"
-                      className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-accent !text-white font-body font-medium text-sm hover:bg-accent-dark transition-colors shadow-lg shadow-accent/20"
-                    >
-                      <Mail className="w-4 h-4" />
-                      Get in Touch
+      {/* The bio, typed on a sheet of paper */}
+      <section className="py-12 md:py-20">
+        <div className="section-container">
+          <ScrollReveal>
+            <article className="relative mx-auto max-w-4xl -rotate-[0.4deg] bg-paper px-7 py-10 shadow-[0_24px_50px_var(--shadow-color)] md:px-14 md:py-14">
+              <span className="tape -top-3 left-12 rotate-[-6deg]" aria-hidden />
+              <span className="tape -top-3 right-12 rotate-[5deg]" aria-hidden />
+              <p className="font-mono text-xs tracking-[0.25em] text-accent uppercase">Curriculum vitae · in brief</p>
+              <h2 className="mt-3 font-heading text-headline font-bold text-heading">{heroTitle}</h2>
+              <RichText
+                html={bioText}
+                className="mt-6 leading-relaxed text-muted first-letter:float-left first-letter:mr-2 first-letter:font-heading first-letter:text-6xl first-letter:leading-[0.85] first-letter:font-bold first-letter:text-accent"
+              />
+              <div className="mt-8 flex flex-wrap items-end justify-between gap-6">
+                <div className="flex flex-wrap gap-3">
+                  <Button asChild size="lg">
+                    <a href="#contact">
+                      <Mail />
+                      Write to me
                     </a>
-                    {cvUrl && cvUrl !== "#" && (
-                      <a
-                        href={cvUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl border border-[var(--card-border)] bg-[var(--card-bg)] font-body font-medium text-sm hover:border-accent/40 transition-colors"
-                      >
-                        <Download className="w-4 h-4" />
+                  </Button>
+                  {cvUrl && cvUrl !== "#" && (
+                    <Button asChild size="lg" variant="outline">
+                      <a href={cvUrl} target="_blank" rel="noopener noreferrer">
+                        <Download />
                         Download CV
                       </a>
-                    )}
-                  </div>
+                    </Button>
+                  )}
                 </div>
+                <p className="relative font-hand text-4xl text-ink">
+                  — Sameer
+                  <Scribble shape="underline" strokeWidth={2.5} className="absolute -bottom-1 left-6 h-3 w-[80%]" />
+                </p>
               </div>
-            </motion.div>
+            </article>
+          </ScrollReveal>
+        </div>
+      </section>
+
+      {/* The journey, pencilled down a line */}
+      {milestones.length > 0 && (
+        <section className="relative py-20 md:py-28">
+          <div aria-hidden className="bg-graph mask-fade-radial absolute inset-0 opacity-60" />
+          <div className="section-container relative">
+            <SectionHead label="Timeline" title={journey.title} highlight={journey.highlight} subtitle={journey.subtitle} center />
+            <ScrollReveal stagger={0.08} className="relative mx-auto max-w-4xl">
+              <span aria-hidden className="absolute top-0 bottom-0 left-6 border-l-2 border-dashed border-ink/30 md:left-1/2" />
+              <ol className="space-y-10">
+                {milestones.map((m, i) => (
+                  <li key={i} data-reveal className={cn("relative flex items-center gap-6 pl-16 md:pl-0", i % 2 ? "md:flex-row-reverse" : "")}>
+                    <div className={cn("flex-1", i % 2 ? "md:text-left" : "md:text-right")}>
+                      <p className="font-hand text-4xl leading-none font-bold text-accent">{m.meta}</p>
+                      <p className="mt-1 text-lg font-medium text-ink">{m.title}</p>
+                    </div>
+                    <span className="logo-blot absolute left-0 grid size-12 place-items-center bg-ink text-background md:static md:shrink-0">
+                      <DynamicIcon name={m.icon} className="size-5" />
+                    </span>
+                    <div className="hidden flex-1 md:block" />
+                  </li>
+                ))}
+              </ol>
+            </ScrollReveal>
           </div>
         </section>
+      )}
 
-        {/* Recognition Timeline */}
-        {milestones.length > 0 && (
-        <section className="py-20 px-6 bg-[var(--surface-alt)]" ref={refTimeline}>
+      {/* Recognitions: certificates */}
+      {recognitionGroups.length > 0 && (
+        <section className="py-20 md:py-28">
           <div className="section-container">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={isTimelineVisible ? { opacity: 1, y: 0 } : {}}
-              className="text-center mb-12"
-            >
-              <h2 className="text-3xl md:text-4xl font-heading font-bold mb-3">
-                <GradientTitle title={journey.title} highlight={journey.highlight} />
-              </h2>
-              {journey.subtitle && <p className="text-muted font-body max-w-lg mx-auto">{journey.subtitle}</p>}
-            </motion.div>
-
-            <div className="relative">
-              {/* Timeline line */}
-              <div className="absolute left-8 md:left-1/2 top-0 bottom-0 w-px bg-[var(--border)] hidden md:block" />
-
-              <div className="space-y-8">
-                {milestones.map((milestone, i) => {
-                  return (
-                    <motion.div
-                      key={i}
-                      initial={{ opacity: 0, x: i % 2 === 0 ? -30 : 30 }}
-                      animate={isTimelineVisible ? { opacity: 1, x: 0 } : {}}
-                      transition={{ delay: i * 0.15 }}
-                      className={`flex flex-col md:flex-row items-start md:items-center gap-4 ${
-                        i % 2 === 0 ? "md:flex-row" : "md:flex-row-reverse"
-                      }`}
-                    >
-                      <div
-                        className={`flex-1 ${
-                          i % 2 === 0 ? "md:text-right" : "md:text-left"
-                        }`}
-                      >
-                        <div className="glass-card p-5 inline-block">
-                          <p className="text-accent font-heading font-bold text-lg mb-1">
-                            {milestone.meta}
-                          </p>
-                          <p className="text-foreground font-body font-medium">
-                            {milestone.title}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="w-12 h-12 rounded-full bg-accent flex items-center justify-center flex-shrink-0 shadow-lg shadow-accent/20 z-10">
-                        <DynamicIcon name={milestone.icon} className="w-5 h-5 text-white" />
-                      </div>
-
-                      <div className="flex-1 hidden md:block" />
-                    </motion.div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        )}
-
-        {/* Awards & recognition */}
-        {recognitionGroups.length > 0 && (
-          <section className="py-20 px-6">
-            <div className="section-container">
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.3 }}
-                className="text-center mb-12"
-              >
-                <h2 className="text-3xl md:text-4xl font-heading font-bold mb-3">
-                  <GradientTitle title={recognitions.title} highlight={recognitions.highlight} />
-                </h2>
-                {recognitions.subtitle && <p className="text-muted font-body max-w-lg mx-auto">{recognitions.subtitle}</p>}
-              </motion.div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {recognitionGroups.map((group, i) => {
-                  const entries = (group.text ?? "").split("\n").map((line) => line.trim()).filter(Boolean);
-                  return (
-                    <motion.div
-                      key={`${group.title}-${i}`}
-                      initial={{ opacity: 0, y: 20 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true, amount: 0.2 }}
-                      transition={{ delay: Math.min(i % 3, 2) * 0.1 }}
-                      className="glass-card p-6"
-                    >
-                      <div className="flex items-center gap-3 mb-4">
-                        <div className="w-10 h-10 rounded-xl bg-accent/10 border border-accent/15 flex items-center justify-center flex-shrink-0">
-                          <DynamicIcon name={group.icon || "Award"} className="w-5 h-5 text-accent" />
-                        </div>
-                        <h3 className="font-heading font-semibold text-lg">{group.title}</h3>
-                      </div>
-                      <ul className="space-y-2.5">
+            <SectionHead label="On the wall" title={recognitions.title} highlight={recognitions.highlight} subtitle={recognitions.subtitle} />
+            <ScrollReveal stagger={0.07} className="columns-1 gap-8 md:columns-2 lg:columns-3">
+              {recognitionGroups.map((group, i) => {
+                const entries = (group.text ?? "").split("\n").map((line) => line.trim()).filter(Boolean);
+                return (
+                  <article
+                    key={`${group.title}-${i}`}
+                    data-reveal
+                    className="relative mb-10 break-inside-avoid bg-paper p-3 shadow-[0_14px_34px_var(--shadow-color)] transition-transform duration-300 hover:rotate-0!"
+                    style={{ rotate: `${TILT[i % TILT.length] * 0.6}deg` }}
+                  >
+                    <div className="h-full border-2 border-double border-accent/50 p-6 pt-7">
+                      {/* Seal */}
+                      <span className="absolute -top-4 -right-3 grid size-16 rotate-12 place-items-center rounded-full bg-accent text-white shadow-md ring-4 ring-accent/25 ring-offset-2 ring-offset-paper">
+                        <DynamicIcon name={group.icon || "Award"} className="size-6" />
+                      </span>
+                      <p className="font-mono text-[0.6rem] tracking-[0.25em] text-muted uppercase">Certificate of</p>
+                      <h3 className="mt-1 pr-10 font-heading text-2xl font-bold text-heading">{group.title}</h3>
+                      <ul className="mt-4 space-y-2.5">
                         {entries.map((entry) => (
-                          <li key={entry} className="flex gap-2.5 text-sm text-muted font-body leading-relaxed">
-                            <span className="mt-2 w-1.5 h-1.5 rounded-full bg-accent/60 flex-shrink-0" />
+                          <li key={entry} className="flex gap-2.5 text-sm leading-relaxed text-muted">
+                            <span className="text-accent">✦</span>
                             <span>{entry}</span>
                           </li>
                         ))}
                       </ul>
-                    </motion.div>
-                  );
-                })}
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* PhD Scholars */}
-        {scholarsList.length > 0 && (
-        <section className="py-20 px-6" ref={refScholars}>
-          <div className="section-container">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={isScholarsVisible ? { opacity: 1, y: 0 } : {}}
-              className="text-center mb-12"
-            >
-              <h2 className="text-3xl md:text-4xl font-heading font-bold mb-3">
-                <GradientTitle title={scholars.title} highlight={scholars.highlight} />
-              </h2>
-              {scholars.subtitle && <p className="text-muted font-body max-w-lg mx-auto">{scholars.subtitle}</p>}
-            </motion.div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {scholarsList.map((scholar, i) => (
-                <motion.div
-                  key={scholar.name || i}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={isScholarsVisible ? { opacity: 1, y: 0 } : {}}
-                  transition={{ delay: i * 0.1 }}
-                  className="glass-card p-6 text-center"
-                >
-                  <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary/10 to-accent/10 flex items-center justify-center mx-auto mb-4 border border-[var(--card-border)]">
-                    <GraduationCap className="w-7 h-7 text-primary/50" />
-                  </div>
-                  <h3 className="font-heading font-semibold mb-1">
-                    {scholar.name}
-                  </h3>
-                  <p className="text-xs text-accent font-body flex items-center justify-center gap-1 mb-2">
-                    <Building className="w-3 h-3" />
-                    {scholar.institution}
-                  </p>
-                  <p className="text-sm text-muted font-body">{scholar.topic}</p>
-                </motion.div>
-              ))}
-            </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </ScrollReveal>
           </div>
         </section>
+      )}
 
-        )}
-
-        {/* Contact Form */}
-        {/* Student projects */}
-        {projectItems.length > 0 && (
-          <section className="py-20 px-6">
-            <div className="section-container">
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.3 }}
-                className="text-center mb-12"
-              >
-                <h2 className="text-3xl md:text-4xl font-heading font-bold mb-3">
-                  <GradientTitle title={projects.title} highlight={projects.highlight} />
-                </h2>
-                {projects.subtitle && <p className="text-muted font-body max-w-lg mx-auto">{projects.subtitle}</p>}
-              </motion.div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {visibleProjects.map((project, i) => (
-                  <motion.div
-                    key={`${project.title}-${i}`}
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={{ delay: Math.min(i % 3, 2) * 0.1 }}
-                    className="glass-card p-6 flex flex-col group transition-all duration-300 hover:border-accent/40"
-                  >
-                    <div className="flex items-center gap-2 mb-3 text-xs text-accent font-body">
-                      <FolderOpen className="w-3.5 h-3.5" />
-                      {project.meta}
-                    </div>
-                    <h3 className="font-heading font-semibold mb-2 leading-snug group-hover:text-accent transition-colors">
-                      {project.title}
-                    </h3>
-                    {project.text && (
-                      <p className="text-sm text-muted font-body leading-relaxed whitespace-pre-line mb-4">{project.text}</p>
-                    )}
-                    {project.link && (
-                      <a
-                        href={project.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-auto inline-flex items-center gap-1.5 text-sm font-body font-medium"
-                      >
-                        View project
-                        <ExternalLink className="w-3.5 h-3.5" />
-                      </a>
-                    )}
-                  </motion.div>
-                ))}
-              </div>
-
-              {projectItems.length > PROJECTS_SHOWN && (
-                <div className="mt-10 text-center">
-                  <button
-                    type="button"
-                    onClick={() => setShowAllProjects((value) => !value)}
-                    className="px-5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-sm font-body font-medium hover:border-accent/40 hover:text-accent transition-colors cursor-pointer"
-                  >
-                    {showAllProjects ? "Show fewer" : `Show all ${projectItems.length} projects`}
-                  </button>
-                </div>
-              )}
-            </div>
-          </section>
-        )}
-
-        <section id="contact" className="py-20 px-6 bg-[var(--surface-alt)]" ref={refContact}>
-          <div className="section-container max-w-3xl">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={isContactVisible ? { opacity: 1, y: 0 } : {}}
-              className="text-center mb-12"
-            >
-              <h2 className="text-3xl md:text-4xl font-heading font-bold mb-3">
-                <GradientTitle title={contact.title} highlight={contact.highlight} />
-              </h2>
-              {contact.subtitle && <p className="text-muted font-body max-w-lg mx-auto">{contact.subtitle}</p>}
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={isContactVisible ? { opacity: 1, y: 0 } : {}}
-              transition={{ delay: 0.2 }}
-              className="glass-card p-8"
-            >
-              {formSubmitted ? (
-                <div className="text-center py-12">
-                  <CheckCircle className="w-16 h-16 text-emerald-500 mx-auto mb-4" />
-                  <h3 className="text-xl font-heading font-semibold mb-2">
-                    Message Sent!
-                  </h3>
-                  <p className="text-muted font-body">
-                    Thank you for reaching out. We&apos;ll get back to you soon.
-                  </p>
-                </div>
-              ) : (
-                <form onSubmit={handleSubmit} className="space-y-5">
-                  {/* Honeypot for spam bots: hidden from people and screen readers. */}
-                  <div aria-hidden="true" className="absolute -left-[9999px] w-px h-px overflow-hidden">
-                    <label htmlFor="website">Website</label>
-                    <input
-                      id="website"
-                      type="text"
-                      tabIndex={-1}
-                      autoComplete="off"
-                      value={formState.website}
-                      onChange={(e) => setFormState({ ...formState, website: e.target.value })}
-                    />
+      {/* PhD scholars: name tags */}
+      {scholarsList.length > 0 && (
+        <section className="relative py-20 md:py-28">
+          <div aria-hidden className="bg-dots absolute inset-0 opacity-50" />
+          <div className="section-container relative">
+            <SectionHead label="The lab family" title={scholars.title} highlight={scholars.highlight} subtitle={scholars.subtitle} />
+            <ScrollReveal stagger={0.08} className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+              {scholarsList.map((scholar, i) => (
+                <article
+                  key={scholar.name || i}
+                  data-reveal
+                  className="overflow-hidden rounded-xl bg-paper shadow-[0_14px_34px_var(--shadow-color)] transition-transform duration-300 hover:rotate-0!"
+                  style={{ rotate: `${TILT[(i + 2) % TILT.length]}deg` }}
+                >
+                  <div className="bg-accent px-5 pt-3 pb-2 text-center text-white">
+                    <p className="font-heading text-3xl leading-none font-black tracking-wider uppercase">Hello</p>
+                    <p className="font-mono text-[0.6rem] tracking-[0.3em] uppercase opacity-85">my name is</p>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <div>
-                      <label
-                        htmlFor="name"
-                        className="block text-sm font-body font-medium mb-2"
-                      >
-                        Name
-                      </label>
-                      <input
-                        id="name"
-                        type="text"
-                        required
-                        maxLength={100}
-                        value={formState.name}
-                        onChange={(e) =>
-                          setFormState({ ...formState, name: e.target.value })
-                        }
-                        className="w-full px-4 py-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] font-body text-sm text-foreground placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent transition-all"
-                        placeholder="Your name"
-                      />
-                    </div>
-                    <div>
-                      <label
-                        htmlFor="email"
-                        className="block text-sm font-body font-medium mb-2"
-                      >
-                        Email
-                      </label>
-                      <input
-                        id="email"
-                        type="email"
-                        required
-                        maxLength={254}
-                        value={formState.email}
-                        onChange={(e) =>
-                          setFormState({ ...formState, email: e.target.value })
-                        }
-                        className="w-full px-4 py-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] font-body text-sm text-foreground placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent transition-all"
-                        placeholder="you@example.com"
-                      />
-                    </div>
+                  <div className="px-5 pt-4 pb-5 text-center">
+                    <p className="font-hand text-[2.1rem] leading-tight font-bold text-ink">{scholar.name}</p>
+                    {scholar.institution && <p className="mt-1 font-mono text-[0.65rem] tracking-[0.15em] text-accent uppercase">{scholar.institution}</p>}
+                    {scholar.topic && <p className="mt-3 text-sm leading-relaxed text-muted">{scholar.topic}</p>}
                   </div>
-                  <div>
-                    <label
-                      htmlFor="message"
-                      className="block text-sm font-body font-medium mb-2"
-                    >
-                      Message
-                    </label>
-                    <textarea
-                      id="message"
-                      required
-                      maxLength={5000}
-                      rows={5}
-                      value={formState.message}
-                      onChange={(e) =>
-                        setFormState({ ...formState, message: e.target.value })
-                      }
-                      className="w-full px-4 py-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] font-body text-sm text-foreground placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent transition-all resize-none"
-                      placeholder="Tell us about your inquiry..."
-                    />
-                  </div>
-                  {formError && (
-                    <p role="alert" className="text-sm font-body text-red-600 dark:text-red-400">
-                      {formError}
-                    </p>
-                  )}
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3 rounded-xl bg-accent text-white font-body font-medium text-sm hover:bg-accent-dark transition-colors disabled:opacity-50 shadow-lg shadow-accent/20 cursor-pointer"
-                  >
-                    {submitting ? (
-                      <>
-                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                        Sending...
-                      </>
-                    ) : (
-                      <>
-                        <Send className="w-4 h-4" />
-                        Send Message
-                      </>
-                    )}
-                  </button>
-                </form>
-              )}
-            </motion.div>
+                  <div className="h-2 bg-accent" />
+                </article>
+              ))}
+            </ScrollReveal>
+          </div>
+        </section>
+      )}
 
-            {/* Social / Contact Info */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-8">
-              {/* Email Card (shows both) */}
-              <div className="glass-card p-4 flex items-start gap-3">
-                <div className="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center text-accent flex-shrink-0 mt-0.5">
-                  <Mail className="w-5 h-5" />
-                </div>
-                <div className="overflow-hidden w-full">
-                  <p className="text-xs text-muted font-body mb-1">Email</p>
-                  <a href={`mailto:${email1}`} className="block text-sm font-body font-medium hover:text-accent transition-colors truncate">
-                    {email1}
-                  </a>
-                  {email2 && (
-                    <a href={`mailto:${email2}`} className="block text-sm font-body font-medium hover:text-accent transition-colors truncate mt-1">
-                      {email2}
+      {/* Student projects: sheets clipped together */}
+      {projectItems.length > 0 && (
+        <section className="py-20 md:py-28">
+          <div className="section-container">
+            <SectionHead label="From the students" title={projects.title} highlight={projects.highlight} subtitle={projects.subtitle} />
+            <ScrollReveal stagger={0.05} className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+              {visibleProjects.map((project, i) => (
+                <article
+                  key={`${project.title}-${i}`}
+                  data-reveal
+                  className="group relative flex flex-col bg-paper p-6 pt-8 shadow-[0_12px_30px_var(--shadow-color)] transition-transform duration-300 hover:-translate-y-1 hover:rotate-0!"
+                  style={{ rotate: `${TILT[i % TILT.length] * 0.6}deg` }}
+                >
+                  <Paperclip aria-hidden className="absolute -top-4 left-6 size-9 -rotate-12 text-muted" strokeWidth={1.5} />
+                  {project.meta && <p className="font-mono text-[0.62rem] tracking-[0.2em] text-accent uppercase">{project.meta}</p>}
+                  <h3 className="mt-2 font-heading text-lg leading-snug font-semibold text-heading">{project.title}</h3>
+                  {project.text && <p className="mt-2 text-sm leading-relaxed whitespace-pre-line text-muted">{project.text}</p>}
+                  {project.link && (
+                    <a href={project.link} target="_blank" rel="noopener noreferrer" className="mt-auto inline-flex w-fit items-center gap-1 pt-4 font-hand text-xl text-accent">
+                      see the project
+                      <ArrowUpRight className="size-4" />
                     </a>
                   )}
-                </div>
-              </div>
-
-              {/* Location Card */}
-              {contact.meta && (
-              <div className="glass-card p-4 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center text-accent flex-shrink-0">
-                  <MapPin className="w-5 h-5" />
-                </div>
-                <div className="overflow-hidden w-full">
-                  <p className="text-xs text-muted font-body">Location</p>
-                  <p className="text-sm font-body font-medium truncate">
-                    {contact.meta}
-                  </p>
-                </div>
-              </div>
-              )}
-
-              {/* Blog Card */}
-              <a
-                href={blogUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="glass-card p-4 flex items-center gap-3 hover:border-accent/30 transition-colors"
-              >
-                <div className="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center text-accent flex-shrink-0">
-                  <Globe className="w-5 h-5" />
-                </div>
-                <div className="overflow-hidden w-full">
-                  <p className="text-xs text-muted font-body">Blog</p>
-                  <p className="text-sm font-body font-medium truncate">
-                    {blogLabel}
-                  </p>
-                </div>
-              </a>
-            </div>
+                </article>
+              ))}
+            </ScrollReveal>
+            {projectItems.length > PROJECTS_SHOWN && (
+              <ShowMore expanded={showAllProjects} total={projectItems.length} onToggle={() => setShowAllProjects((v) => !v)} />
+            )}
           </div>
         </section>
-      </main>
-    </>
+      )}
+
+      {/* Contact: a letter */}
+      <section id="contact" className="scroll-mt-28 bg-surface-alt py-20 md:py-28">
+        <div className="section-container">
+          <SectionHead label="Correspondence" title={contact.title} highlight={contact.highlight} subtitle={contact.subtitle} />
+
+          <div className="grid items-start gap-12 lg:grid-cols-[1.4fr_1fr]">
+            <ScrollReveal>
+              <div className="bg-ruled relative bg-paper px-6 py-8 shadow-[0_24px_50px_var(--shadow-color)] sm:px-10 md:py-10" style={{ ["--rule" as string]: "2.4rem" }}>
+                <span aria-hidden className="absolute inset-y-0 left-4 w-[1.5px] bg-[rgba(214,92,92,.5)] sm:left-6" />
+                {formSubmitted ? (
+                  <div className="py-16 text-center" role="status">
+                    <span className="stamp rotate-[-8deg] text-2xl! text-emerald-700 dark:text-emerald-400">Sent ✓</span>
+                    <p className="mt-6 font-hand text-3xl text-ink">Thank you for writing!</p>
+                    <p className="mt-2 text-muted">I&apos;ll get back to you soon.</p>
+                  </div>
+                ) : (
+                  <form onSubmit={handleSubmit} className="space-y-6">
+                    {/* Honeypot for spam bots: hidden from people and screen readers. */}
+                    <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+                      <label htmlFor="website">Website</label>
+                      <input
+                        id="website"
+                        type="text"
+                        tabIndex={-1}
+                        autoComplete="off"
+                        value={formState.website}
+                        onChange={(e) => setFormState({ ...formState, website: e.target.value })}
+                      />
+                    </div>
+                    <p className="font-hand text-3xl text-ink">Dear Sameer,</p>
+                    <div className="grid gap-6 sm:grid-cols-2">
+                      <div>
+                        <label htmlFor="name" className="block font-mono text-[0.62rem] tracking-[0.2em] text-muted uppercase">
+                          My name is
+                        </label>
+                        <input
+                          id="name"
+                          type="text"
+                          required
+                          maxLength={100}
+                          value={formState.name}
+                          onChange={(e) => setFormState({ ...formState, name: e.target.value })}
+                          className={LINE_FIELD}
+                          placeholder="your name"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="email" className="block font-mono text-[0.62rem] tracking-[0.2em] text-muted uppercase">
+                          Write back to
+                        </label>
+                        <input
+                          id="email"
+                          type="email"
+                          required
+                          maxLength={254}
+                          value={formState.email}
+                          onChange={(e) => setFormState({ ...formState, email: e.target.value })}
+                          className={LINE_FIELD}
+                          placeholder="you@example.com"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label htmlFor="message" className="block font-mono text-[0.62rem] tracking-[0.2em] text-muted uppercase">
+                        Message
+                      </label>
+                      <textarea
+                        id="message"
+                        required
+                        maxLength={5000}
+                        rows={5}
+                        value={formState.message}
+                        onChange={(e) => setFormState({ ...formState, message: e.target.value })}
+                        className="w-full resize-none border-0 bg-transparent px-1 font-hand text-2xl leading-[2.4rem] text-ink placeholder:text-muted/60 focus:outline-none"
+                        placeholder="I'd love to talk about…"
+                      />
+                    </div>
+                    {formError && (
+                      <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+                        {formError}
+                      </p>
+                    )}
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                      <p className="font-hand text-2xl text-muted">warm regards ✎</p>
+                      <Button type="submit" size="lg" disabled={submitting}>
+                        {submitting ? (
+                          <>
+                            <span className="size-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                            Sending…
+                          </>
+                        ) : (
+                          <>
+                            <Send />
+                            Post the letter
+                          </>
+                        )}
+                      </Button>
+                    </div>
+                  </form>
+                )}
+              </div>
+            </ScrollReveal>
+
+            {/* Where to find me: an envelope */}
+            <ScrollReveal delay={0.1}>
+              <div className="relative rotate-[1.5deg] bg-manila p-7 text-ink shadow-[0_20px_44px_var(--shadow-color)]">
+                <span className="absolute top-5 right-5 grid h-20 w-16 rotate-6 place-items-center border-2 border-dotted border-accent bg-paper text-accent">
+                  <Mail className="size-7" />
+                </span>
+                <p className="font-mono text-[0.62rem] tracking-[0.25em] text-ink/60 uppercase">Or find me at</p>
+                <ul className="mt-6 space-y-5 pr-16">
+                  <li>
+                    <p className="flex items-center gap-2 font-hand text-xl text-ink/70">
+                      <Mail className="size-4" /> by post-electronic
+                    </p>
+                    <a href={`mailto:${email1}`} className="mt-1 block truncate font-mono text-sm text-ink hover:text-accent">
+                      {email1}
+                    </a>
+                    {email2 && (
+                      <a href={`mailto:${email2}`} className="block truncate font-mono text-sm text-ink hover:text-accent">
+                        {email2}
+                      </a>
+                    )}
+                  </li>
+                  {contact.meta && (
+                    <li>
+                      <p className="flex items-center gap-2 font-hand text-xl text-ink/70">
+                        <MapPin className="size-4" /> in person
+                      </p>
+                      <p className="mt-1 text-sm text-ink">{contact.meta}</p>
+                    </li>
+                  )}
+                  <li>
+                    <p className="flex items-center gap-2 font-hand text-xl text-ink/70">
+                      <Globe className="size-4" /> on the blog
+                    </p>
+                    <a href={blogUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 font-mono text-sm text-ink hover:text-accent">
+                      {blogLabel}
+                      <ArrowUpRight className="size-3.5" />
+                    </a>
+                  </li>
+                </ul>
+                {/* Postmark */}
+                <span aria-hidden className="absolute right-8 bottom-6 grid size-20 -rotate-12 place-items-center rounded-full border-2 border-ink/25 font-mono text-[0.5rem] tracking-widest text-ink/40 uppercase">
+                  Gandhinagar
+                </span>
+              </div>
+            </ScrollReveal>
+          </div>
+        </div>
+      </section>
+    </main>
   );
 }

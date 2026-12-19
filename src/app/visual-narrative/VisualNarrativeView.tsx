@@ -1,47 +1,136 @@
-"use client";
-
+// Visual Narrative in the studio style: a strip of film in the header, the tabs
+// as labels on film cans, the films as frames cut from a reel, design and 3D
+// work as taped prints and the calligraphy hung up on clothespins.
+// Server-rendered; every card opens the item's own page.
 import Link from "next/link";
+import { Award, Box, Brush, Film, Palette, Play } from "lucide-react";
 import type { IFilm, IProject, Serialized } from "@/types";
 import type { PageBlocks } from "@/lib/page-content";
-import GradientTitle from "@/components/ui/GradientTitle";
+import { plainText } from "@/lib/text";
+import { cn } from "@/lib/utils";
 import RichText from "@/components/ui/RichText";
 import CoverImage from "@/components/ui/CoverImage";
 import EmptyState from "@/components/ui/EmptyState";
-import { motion, AnimatePresence } from "framer-motion";
+import { ScrollReveal } from "@/components/motion/ScrollReveal";
+import { PageHero } from "@/components/studio/PageHero";
+import { Print, TILTS } from "@/components/studio/Print";
+import { HandNote } from "@/components/studio/HandNote";
 import { VISUAL_TABS, type VisualTabId } from "./tabs";
-import {
-  Film,
-  Box,
-  Brush,
-  Palette,
-  Play,
-  Award,
-} from "lucide-react";
+
 type FilmItem = Serialized<IFilm>;
 type ProjectItem = Serialized<IProject>;
 
 const TAB_ICONS = { films: Film, design: Palette, "3d": Box, calligraphy: Brush } as const;
+const TAB_NOTES = {
+  films: "roll the tape",
+  design: "pinned to the board",
+  "3d": "fresh off the render farm",
+  calligraphy: "ink still drying",
+} as const;
 
 /** Detail page of an item, or undefined for an item saved before slugs existed. */
 const itemHref = (tab: VisualTabId, slug?: string) => (slug ? `/visual-narrative/${tab}/${slug}` : undefined);
+const pad = (n: number) => String(n).padStart(2, "0");
 
-/**
- * Makes a whole card open the item's page. The link is laid over the card
- * rather than wrapped around it, so links inside descriptions stay valid.
- */
-function CardLink({ href, label, children }: { href?: string; label: string; children: React.ReactNode }) {
-  if (!href) return <>{children}</>;
+/** A strip of film with a few frames from his films, for the header. */
+function FilmStrip({ films }: { films: FilmItem[] }) {
+  const frames = films.filter((f) => f.thumbnail).slice(0, 4);
+  if (frames.length < 2) return null;
   return (
-    <div className="relative h-full">
-      {children}
-      <Link href={href} aria-label={label} className="absolute inset-0 z-[1] rounded-[inherit]" />
+    <div className="relative mx-auto max-w-xl -rotate-[4deg] lg:mr-0">
+      <div className="overflow-hidden rounded-md bg-film py-2 shadow-[0_30px_60px_var(--shadow-color)]">
+        <div className="sprocket-row" />
+        <div className="grid grid-cols-2 gap-2 px-3 py-2">
+          {frames.map((film, i) => (
+            <Link
+              key={film._id}
+              href={itemHref("films", film.slug) ?? "/visual-narrative/films"}
+              className="group relative block aspect-video overflow-hidden rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <CoverImage src={film.thumbnail} alt={film.title} className="sepia-[0.25] transition-all duration-500 group-hover:scale-105 group-hover:sepia-0" />
+              <span className="absolute bottom-1 left-1.5 font-mono text-[0.55rem] tracking-widest text-white/80 [text-shadow:0_1px_2px_#000]">
+                {pad(i + 1)}A ▸
+              </span>
+            </Link>
+          ))}
+        </div>
+        <div className="sprocket-row" />
+      </div>
+      <HandNote className="absolute -bottom-12 left-6 text-xl" tilt={3}>
+        ↑ frames from the reel — tap one
+      </HandNote>
     </div>
   );
 }
 
+/** A film as a frame cut from a reel: sprocket holes above and below. */
+function FilmFrame({ film, index }: { film: FilmItem; index: number }) {
+  const href = itemHref("films", film.slug);
+  return (
+    <article data-reveal className="group relative h-full">
+      <div className="flex h-full flex-col overflow-hidden rounded-md bg-film text-[#f1ead9] shadow-[0_14px_40px_var(--shadow-color)] transition-transform duration-300 ease-out group-hover:-translate-y-1 group-hover:rotate-[-0.6deg]">
+        <div className="sprocket-row mt-1.5" />
+        <div className="relative mx-3 my-1.5 aspect-video overflow-hidden rounded-sm bg-white/5">
+          {film.thumbnail ? (
+            <CoverImage src={film.thumbnail} alt={film.title} className="transition-transform duration-500 group-hover:scale-105" />
+          ) : (
+            <Film className="absolute inset-0 m-auto size-12 text-white/20" />
+          )}
+          <span className="absolute inset-0 grid place-items-center bg-black/0 transition-colors group-hover:bg-black/30">
+            <span className="grid size-12 scale-90 place-items-center rounded-full bg-black/50 text-white opacity-0 backdrop-blur transition-all duration-300 group-hover:scale-100 group-hover:opacity-100">
+              <Play className="size-5 translate-x-px fill-current" />
+            </span>
+          </span>
+        </div>
+        <div className="sprocket-row" />
+        <div className="flex flex-1 flex-col p-5 pt-3">
+          <p className="flex justify-between font-mono text-[0.6rem] tracking-[0.2em] text-white/45 uppercase">
+            <span>Frame {pad(index + 1)}</span>
+            {film.year ? <span>{film.year}</span> : null}
+          </p>
+          <h2 className="mt-2 font-heading text-xl font-semibold text-white">{film.title}</h2>
+          {film.subtitle && <p className="mt-1 font-hand text-xl leading-tight text-accent-light">{film.subtitle}</p>}
+          <RichText html={film.description} className="rich-text-inline mt-3 line-clamp-3 text-sm leading-relaxed text-white/65" />
+          {film.awards.length > 0 && (
+            <ul className="mt-auto flex flex-wrap gap-1.5 pt-4">
+              {film.awards.map((award) => (
+                <li
+                  key={award}
+                  className="inline-flex items-center gap-1 rounded-full border border-[#e8c26a]/50 px-2.5 py-1 font-mono text-[0.62rem] tracking-wide text-[#f0d48a]"
+                >
+                  <Award className="size-3" />
+                  {award}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+      {/* The whole frame opens the film; laid over it so links in the text stay valid. */}
+      {href && <Link href={href} aria-label={film.title} className="absolute inset-0 z-[1] rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none" />}
+    </article>
+  );
+}
+
+function Tools({ tools }: { tools?: string[] }) {
+  if (!tools?.length) return null;
+  return <span className="mt-1 block font-mono text-[0.62rem] tracking-wide text-muted">{tools.join(" · ")}</span>;
+}
+
+/** A clothespin, for the calligraphy line. */
+function Clothespin({ index }: { index: number }) {
+  return (
+    <span
+      aria-hidden
+      className="absolute -top-5 left-1/2 z-[3] h-10 w-3.5 -translate-x-1/2 rounded-[3px] bg-[#c99a62] shadow-[1px_2px_3px_rgba(0,0,0,0.25)] before:absolute before:inset-x-0 before:top-4 before:h-px before:bg-black/25 dark:bg-[#a87c4a]"
+      style={{ rotate: `${-TILTS[index % TILTS.length] * 1.5}deg` }}
+    />
+  );
+}
+
 export default function VisualNarrativeView({
-  films: filmsList,
-  projects: projectsList,
+  films,
+  projects,
   content,
   activeTab,
 }: {
@@ -51,287 +140,135 @@ export default function VisualNarrativeView({
   activeTab: VisualTabId;
 }) {
   const hero = content.hero;
-
-  const displayFilms = filmsList;
-  const display3D = projectsList.filter((p) => p.category === "3d-visualization");
-  const displayCalligraphy = projectsList.filter((p) => p.category === "calligraphy");
-  const displayDesign = projectsList.filter((p) => p.category === "design");
+  const byCategory = {
+    design: projects.filter((p) => p.category === "design"),
+    "3d": projects.filter((p) => p.category === "3d-visualization"),
+    calligraphy: projects.filter((p) => p.category === "calligraphy"),
+  };
+  const counts: Record<VisualTabId, number> = {
+    films: films.length,
+    design: byCategory.design.length,
+    "3d": byCategory["3d"].length,
+    calligraphy: byCategory.calligraphy.length,
+  };
 
   return (
-    <>
-      <main className="pt-24 flex-1">
-        {/* Hero */}
-        <section className="py-16 px-6">
-          <div className="section-container">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7 }}
-            >
-              {hero.eyebrow && (
-                <p className="text-accent text-sm font-body tracking-wider uppercase mb-3">{hero.eyebrow}</p>
-              )}
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-heading font-bold mb-4">
-                <GradientTitle title={hero.title} highlight={hero.highlight} />
-              </h1>
-              {hero.subtitle && (
-                <p className="text-muted font-body max-w-2xl text-lg leading-relaxed">{hero.subtitle}</p>
-              )}
-            </motion.div>
-          </div>
-        </section>
+    <main className="flex-1 pt-24">
+      <PageHero eyebrow={hero.eyebrow} title={hero.title} highlight={hero.highlight} subtitle={hero.subtitle} sheet="Reel 01">
+        <FilmStrip films={films} />
+      </PageHero>
 
-        {/* Tabs */}
-        <section className="px-6 sticky top-16 md:top-20 z-30 bg-[var(--background)]/80 backdrop-blur-xl border-b border-[var(--border)] py-3">
-          <div className="section-container flex gap-2 overflow-x-auto">
-            {VISUAL_TABS.map((tab) => {
+      {/* The tabs: labels on film cans */}
+      <nav aria-label="Visual Narrative sections" className="sticky top-[5.25rem] z-30 py-3 md:top-[5.75rem]">
+        <div className="section-container">
+          <ul className="flex gap-2 overflow-x-auto rounded-2xl border border-border bg-background/85 p-1.5 shadow-[0_8px_24px_var(--shadow-color)] backdrop-blur-xl [scrollbar-width:none] sm:w-fit">
+            {VISUAL_TABS.map((tab, i) => {
               const Icon = TAB_ICONS[tab.id];
-              const isActive = activeTab === tab.id;
+              const active = activeTab === tab.id;
               return (
-                <Link
-                  key={tab.id}
-                  href={`/visual-narrative/${tab.id}`}
-                  scroll={false}
-                  aria-current={isActive ? "page" : undefined}
-                  className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-body font-medium whitespace-nowrap transition-all duration-200 ${
-                    isActive
-                      ? "bg-accent text-white shadow-lg shadow-accent/20"
-                      : "text-muted hover:text-foreground hover:bg-[var(--surface-alt)]"
-                  }`}
-                >
-                  <Icon className="w-4 h-4" />
-                  {tab.label}
-                </Link>
+                <li key={tab.id} className="shrink-0">
+                  <Link
+                    href={`/visual-narrative/${tab.id}`}
+                    scroll={false}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "flex items-center gap-2.5 rounded-xl px-4 py-2 transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      active ? "bg-film text-white shadow-md" : "text-muted hover:bg-surface-alt hover:text-foreground",
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "grid size-7 place-items-center rounded-full border-2 border-dashed transition-transform duration-500",
+                        active ? "rotate-45 border-accent-light text-accent-light" : "border-current",
+                      )}
+                    >
+                      <Icon className={cn("size-3.5", active && "-rotate-45")} />
+                    </span>
+                    <span className="font-hand text-xl leading-none whitespace-nowrap">{tab.label}</span>
+                    <span className={cn("font-mono text-[0.6rem]", active ? "text-white/55" : "text-muted/70")}>
+                      {pad(i + 1)}·{counts[tab.id]}
+                    </span>
+                  </Link>
+                </li>
               );
             })}
-          </div>
-        </section>
-
-        {/* Content */}
-        <div className="py-16 px-6">
-          <div className="section-container">
-            <AnimatePresence mode="wait">
-              {/* Films */}
-              {activeTab === "films" && (
-                <motion.div
-                  key="films"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -20 }}
-                  transition={{ duration: 0.4 }}
-                >
-                  {displayFilms.length === 0 && <EmptyState>Films will appear here soon.</EmptyState>}
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {displayFilms.map((film, i) => (
-                      <motion.div
-                        key={film._id}
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: i * 0.1 }}
-                        className="glass-card overflow-hidden group"
-                      >
-                        <CardLink href={itemHref("films", film.slug)} label={film.title}>
-                        <div className="relative aspect-video bg-gradient-to-br from-primary/10 to-accent/10 flex items-center justify-center">
-                          {film.thumbnail ? (
-                            <CoverImage src={film.thumbnail} alt={film.title} />
-                          ) : (
-                            <Film className="w-12 h-12 text-primary/30" />
-                          )}
-                          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center">
-                            <Play className="w-12 h-12 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
-                          </div>
-                          {film.year ? (
-                            <span className="absolute top-3 right-3 px-2 py-1 rounded-lg bg-black/50 text-white text-xs font-body">
-                              {film.year}
-                            </span>
-                          ) : null}
-                        </div>
-                        <div className="p-5">
-                          <h3 className="font-heading font-semibold text-lg mb-1">
-                            {film.title}
-                          </h3>
-                          <p className="text-sm text-muted font-body mb-3">
-                            {film.subtitle}
-                          </p>
-                          <RichText
-                            html={film.description}
-                            className="rich-text-inline text-xs text-muted/80 font-body leading-relaxed mb-4 line-clamp-3"
-                          />
-                          {film.awards.length > 0 && (
-                            <div className="flex flex-wrap gap-1.5">
-                              {film.awards.map((award: string) => (
-                                <span
-                                  key={award}
-                                  className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 font-body"
-                                >
-                                  <Award className="w-3 h-3" />
-                                  {award}
-                                </span>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                        </CardLink>
-                      </motion.div>
-                    ))}
-                  </div>
-                </motion.div>
-              )}
-
-              {/* Design & Animation */}
-              {activeTab === "design" && (
-                <motion.div
-                  key="design"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -20 }}
-                  transition={{ duration: 0.4 }}
-                >
-                  {displayDesign.length === 0 && <EmptyState>Design work will appear here soon.</EmptyState>}
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {displayDesign.map((project, i) => (
-                      <motion.div
-                        key={project._id}
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: i * 0.1 }}
-                        className="glass-card overflow-hidden group"
-                      >
-                        <CardLink href={itemHref("design", project.slug)} label={project.title}>
-                        <div className="flex flex-col h-full">
-                        {project.images?.[0] && (
-                          <div className="relative aspect-video">
-                            <CoverImage src={project.images[0]} alt={project.title} />
-                          </div>
-                        )}
-                        <div className="p-6 flex flex-col flex-1">
-                          {!project.images?.[0] && (
-                            <div className="w-11 h-11 rounded-xl bg-accent/10 border border-accent/15 flex items-center justify-center mb-4 group-hover:bg-accent/15 transition-colors">
-                              <Palette className="w-5 h-5 text-accent" />
-                            </div>
-                          )}
-                          <h3 className="font-heading font-semibold text-lg mb-2 group-hover:text-accent transition-colors">{project.title}</h3>
-                          <RichText html={project.description} className="rich-text-inline text-sm text-muted font-body leading-relaxed mb-4 line-clamp-4" />
-                          {(project.tools ?? []).length > 0 && (
-                            <div className="flex flex-wrap gap-1.5 mt-auto">
-                              {(project.tools ?? []).map((tool) => (
-                                <span
-                                  key={tool}
-                                  className="text-xs px-2.5 py-1 rounded-full bg-primary/8 text-primary font-body"
-                                >
-                                  {tool}
-                                </span>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                        </div>
-                        </CardLink>
-                      </motion.div>
-                    ))}
-                  </div>
-                </motion.div>
-              )}
-
-              {/* 3D Visualization */}
-              {activeTab === "3d" && (
-                <motion.div
-                  key="3d"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -20 }}
-                  transition={{ duration: 0.4 }}
-                >
-                  {display3D.length === 0 && <EmptyState>3D work will appear here soon.</EmptyState>}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {display3D.map((project, i) => (
-                      <motion.div
-                        key={project._id}
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: i * 0.1 }}
-                        className="glass-card overflow-hidden group"
-                      >
-                        <CardLink href={itemHref("3d", project.slug)} label={project.title}>
-                        <div className="relative aspect-square bg-gradient-to-br from-primary/8 to-accent/8 flex items-center justify-center">
-                          {project.images?.[0] ? (
-                            <CoverImage src={project.images[0]} alt={project.title} />
-                          ) : (
-                            <Box className="w-16 h-16 text-primary/20 group-hover:text-primary/40 transition-colors" />
-                          )}
-                        </div>
-                        <div className="p-5">
-                          <h3 className="font-heading font-semibold mb-2 group-hover:text-accent transition-colors">
-                            {project.title}
-                          </h3>
-                          <RichText html={project.description} className="rich-text-inline text-sm text-muted font-body mb-3 line-clamp-4" />
-                          <div className="flex flex-wrap gap-1.5">
-                            {(project.tools ?? []).map((tool) => (
-                              <span
-                                key={tool}
-                                className="text-xs px-2.5 py-1 rounded-full bg-primary/8 text-primary font-body"
-                              >
-                                {tool}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                        </CardLink>
-                      </motion.div>
-                    ))}
-                  </div>
-                </motion.div>
-              )}
-
-              {/* Calligraphy */}
-              {activeTab === "calligraphy" && (
-                <motion.div
-                  key="calligraphy"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -20 }}
-                  transition={{ duration: 0.4 }}
-                >
-                  {displayCalligraphy.length === 0 && <EmptyState>Calligraphy will appear here soon.</EmptyState>}
-                  <div className="columns-1 sm:columns-2 lg:columns-3 gap-6 space-y-6">
-                    {displayCalligraphy.map((work, i) => (
-                      <motion.div
-                        key={work._id}
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: i * 0.1 }}
-                        className="glass-card overflow-hidden break-inside-avoid group"
-                      >
-                        <CardLink href={itemHref("calligraphy", work.slug)} label={work.title}>
-                        {work.images?.[0] ? (
-                          // Natural height keeps the masonry layout of real artwork.
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={work.images[0]} alt={work.title} className="w-full h-auto block" loading="lazy" />
-                        ) : (
-                          <div
-                            className="bg-gradient-to-br from-primary/6 to-accent/6 flex items-center justify-center"
-                            style={{ height: `${180 + (i % 3) * 60}px` }}
-                          >
-                            <Brush className="w-12 h-12 text-accent/20 group-hover:text-accent/40 transition-colors" />
-                          </div>
-                        )}
-                        <div className="p-5">
-                          <h3 className="font-heading font-semibold mb-1 group-hover:text-accent transition-colors">
-                            {work.title}
-                          </h3>
-                          <RichText html={work.description} className="rich-text-inline text-sm text-muted font-body line-clamp-4" />
-                        </div>
-                        </CardLink>
-                      </motion.div>
-                    ))}
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
+          </ul>
         </div>
+      </nav>
 
-      </main>
-    </>
+      <section className="py-14 md:py-20">
+        <div className="section-container">
+          <HandNote className="mb-10 ml-1 text-xl" tilt={-1.5}>
+            {TAB_NOTES[activeTab]} — {counts[activeTab]} {counts[activeTab] === 1 ? "piece" : "pieces"}
+          </HandNote>
+
+          {activeTab === "films" &&
+            (films.length === 0 ? (
+              <EmptyState>Films will appear here soon.</EmptyState>
+            ) : (
+              <ScrollReveal key="films" stagger={0.06} className="grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
+                {films.map((film, i) => (
+                  <FilmFrame key={film._id} film={film} index={i} />
+                ))}
+              </ScrollReveal>
+            ))}
+
+          {(activeTab === "design" || activeTab === "3d") &&
+            (byCategory[activeTab].length === 0 ? (
+              <EmptyState>{activeTab === "3d" ? "3D work" : "Design work"} will appear here soon.</EmptyState>
+            ) : (
+              <ScrollReveal
+                key={activeTab}
+                stagger={0.05}
+                className={cn("gap-7", activeTab === "3d" ? "grid grid-cols-2 gap-y-10 lg:grid-cols-3" : "columns-1 sm:columns-2 lg:columns-3")}
+              >
+                {byCategory[activeTab].map((project, i) => (
+                  <div key={project._id} data-reveal className={cn(activeTab === "design" && "mb-10 break-inside-avoid")}>
+                    <Print
+                      href={itemHref(activeTab, project.slug)}
+                      index={i}
+                      image={project.images?.[0]}
+                      alt={project.title}
+                      square={activeTab === "3d"}
+                      stamp={activeTab === "3d" ? "Render" : "Design"}
+                      caption={project.title}
+                      placeholder={activeTab === "3d" ? <Box className="size-14" /> : <Palette className="size-12" />}
+                    >
+                      {activeTab === "design" && project.description && (
+                        <span className="mt-1.5 line-clamp-3 block text-sm leading-relaxed text-muted">{plainText(project.description, 180)}</span>
+                      )}
+                      <Tools tools={project.tools} />
+                    </Print>
+                  </div>
+                ))}
+              </ScrollReveal>
+            ))}
+
+          {activeTab === "calligraphy" &&
+            (byCategory.calligraphy.length === 0 ? (
+              <EmptyState>Calligraphy will appear here soon.</EmptyState>
+            ) : (
+              <ScrollReveal key="calligraphy" stagger={0.05} className="columns-1 gap-8 pt-4 sm:columns-2 lg:columns-3">
+                {byCategory.calligraphy.map((work, i) => (
+                  <div key={work._id} data-reveal className="relative mb-14 break-inside-avoid pt-3">
+                    {/* The line the work hangs from */}
+                    <span aria-hidden className="absolute inset-x-[-1rem] top-0 h-px bg-ink/30" />
+                    <Clothespin index={i} />
+                    <Print
+                      href={itemHref("calligraphy", work.slug)}
+                      index={i}
+                      image={work.images?.[0]}
+                      alt={work.title}
+                      caption={work.title}
+                      placeholder={<Brush className="size-12" />}
+                      className="[&_.tape]:hidden"
+                    />
+                  </div>
+                ))}
+              </ScrollReveal>
+            ))}
+        </div>
+      </section>
+    </main>
   );
 }
