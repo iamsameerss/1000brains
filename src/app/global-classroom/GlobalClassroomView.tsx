@@ -6,6 +6,7 @@ import GradientTitle from "@/components/ui/GradientTitle";
 import RichText from "@/components/ui/RichText";
 import EmptyState from "@/components/ui/EmptyState";
 import type { BlogPostSummary } from "@/lib/data";
+import BlogCard from "@/components/blog/BlogCard";
 import Link from "next/link";
 import { itemPath } from "@/lib/items";
 import { motion } from "framer-motion";
@@ -17,7 +18,6 @@ import {
   ExternalLink,
   Star,
   Quote,
-  PenTool,
   ArrowRight,
 } from "lucide-react";
 
@@ -266,29 +266,14 @@ export default function GlobalClassroomView({
             )}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {blogList.map((post, i) => (
-                <Link key={post.id} href={post.url} className="block">
-                  <motion.article
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={isBlogVisible ? { opacity: 1, y: 0 } : {}}
-                    transition={{ delay: i * 0.1 }}
-                    className="glass-card p-6 group cursor-pointer h-full"
-                  >
-                    <div className="flex items-center gap-2 mb-3">
-                      <PenTool className="w-4 h-4 text-accent" />
-                      <span className="text-xs text-muted font-body">{post.date}</span>
-                    </div>
-                    <h3 className="font-heading font-semibold mb-2 group-hover:text-accent transition-colors">
-                      {post.title}
-                    </h3>
-                    <p className="text-sm text-muted font-body mb-4">
-                      {post.excerpt}
-                    </p>
-                    <span className="inline-flex items-center gap-1.5 text-sm text-accent font-body font-medium">
-                      Read more
-                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                    </span>
-                  </motion.article>
-                </Link>
+                <motion.div
+                  key={post.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={isBlogVisible ? { opacity: 1, y: 0 } : {}}
+                  transition={{ delay: i * 0.1 }}
+                >
+                  <BlogCard post={post} />
+                </motion.div>
               ))}
             </div>
             {blogList.length > 0 && (

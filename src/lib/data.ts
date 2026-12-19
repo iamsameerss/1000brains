@@ -15,8 +15,11 @@ import connectDB from "@/lib/mongodb";
 import { DEFAULT_SETTINGS } from "@/lib/site-defaults";
 import { PUBLISHED } from "@/lib/drafts";
 import { resolveBlocks, type PageBlocks } from "@/lib/page-content";
+import { decodeEntities, wordpressApiBase } from "@/lib/wordpress";
+import { toPlainText } from "@/lib/sanitize";
+import { truncate } from "@/lib/utils";
 import Page from "@/models/Page";
-import Post from "@/models/Post";
+import Post, { firstImage } from "@/models/Post";
 import PageContent from "@/models/PageContent";
 import Course from "@/models/Course";
 import Film from "@/models/Film";
@@ -130,63 +133,111 @@ export const getPageSlugs = cache(async (): Promise<string[]> => {
 
 export interface BlogPostSummary {
   id: string;
-  slug: string;
   title: string;
   excerpt: string;
   /** Formatted for display, e.g. "Dec 19, 2026". */
   date: string;
   coverImage?: string;
+  /** The post on WordPress, where it is read. */
   url: string;
 }
 
-export const formatPostDate = (date: Date | string) =>
+const formatPostDate = (date: Date | string) =>
   new Date(date).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
 
-const toSummary = (post: Serialized<IPost>): BlogPostSummary => ({
-  id: String(post._id),
-  slug: post.slug ?? "",
-  title: post.title,
-  excerpt: post.excerpt ?? "",
-  date: formatPostDate(post.date),
-  coverImage: post.coverImage || undefined,
-  url: `/global-classroom/blog/${post.slug}`,
+interface WpPostCard {
+  id: number;
+  link: string;
+  date_gmt: string;
+  title: { rendered: string };
+  excerpt: { rendered: string };
+  content?: { rendered: string };
+  jetpack_featured_media_url?: string;
+}
+
+/** A card-sized copy of a WordPress image (the site resizes on request). */
+function cardImage(url: string | undefined): string | undefined {
+  if (!url) return undefined;
+  try {
+    const u = new URL(url);
+    if (!/(^|\.)(wordpress\.com|wp\.com)$/.test(u.hostname)) return url;
+    u.search = "";
+    u.searchParams.set("w", "800");
+    return u.toString();
+  } catch {
+    return undefined;
+  }
+}
+
+const excerptOf = (html: string) => truncate(decodeEntities(toPlainText(html)).replace(/\s*\[…\]$|\s*\[&hellip;\]$/, ""), 220);
+
+function wpCard(post: WpPostCard): BlogPostSummary {
+  return {
+    id: String(post.id),
+    title: decodeEntities(post.title.rendered) || "Untitled",
+    excerpt: excerptOf(post.excerpt.rendered || post.content?.rendered || ""),
+    date: formatPostDate(`${post.date_gmt}Z`),
+    coverImage: cardImage(post.jetpack_featured_media_url || firstImage(post.content?.rendered ?? "")),
+    url: post.link,
+  };
+}
+
+/**
+ * A page of blog posts, newest first, read live from WordPress (cached for 5
+ * minutes) so new posts appear on their own. If WordPress cannot be reached,
+ * the copy saved in the database is shown instead.
+ */
+export const getBlogPage = cache(async (page = 1, perPage = 12) => {
+  const apiBase = wordpressApiBase();
+  if (apiBase) {
+    try {
+      const query = new URLSearchParams({
+        page: String(page),
+        per_page: String(perPage),
+        _fields: "id,link,date_gmt,title,excerpt,content,jetpack_featured_media_url",
+      });
+      const res = await fetch(`${apiBase}/posts?${query}`, { next: { revalidate: 300 } });
+      // WordPress answers 400 for a page past the end.
+      if (res.status === 400) return { posts: [], total: Number(res.headers.get("X-WP-Total") || 0), pages: 1 };
+      if (!res.ok) throw new Error(`WordPress returned ${res.status}`);
+      const total = Number(res.headers.get("X-WP-Total") || 0);
+      const posts = ((await res.json()) as WpPostCard[]).map(wpCard);
+      return { posts, total, pages: Math.max(1, Number(res.headers.get("X-WP-TotalPages") || 1)) };
+    } catch (error) {
+      console.error("[data] WordPress blog unavailable, using the saved copy:", error instanceof Error ? error.message : error);
+    }
+  }
+  return savedBlogPage(page, perPage);
 });
 
-/** The newest published blog posts. */
-export const getBlogPosts = cache(async (limit = 3): Promise<BlogPostSummary[]> => {
-  const posts = await query<Serialized<IPost>[]>("posts", [], () =>
-    Post.find(PUBLISHED).select("-content").sort({ date: -1 }).limit(limit).lean()
-  );
-  return posts.map(toSummary);
-});
+/** The newest blog posts, for the Global Classroom page. */
+export const getBlogPosts = cache(async (limit = 3) => (await getBlogPage(1, limit)).posts);
 
-/** One page of published blog posts, newest first. */
-export const getBlogPage = cache(async (page: number, perPage = 12) => {
+async function savedBlogPage(page: number, perPage: number) {
   const [posts, total] = await Promise.all([
-    query<Serialized<IPost>[]>(`posts page ${page}`, [], () =>
-      Post.find(PUBLISHED).select("-content").sort({ date: -1 }).skip((page - 1) * perPage).limit(perPage).lean()
+    query<Serialized<IPost>[]>(`saved posts page ${page}`, [], () =>
+      Post.find({ ...PUBLISHED, "source.link": { $exists: true } })
+        .select("title excerpt date coverImage source")
+        .sort({ date: -1 })
+        .skip((page - 1) * perPage)
+        .limit(perPage)
+        .lean()
     ),
-    query<number>("posts count", 0, () => Post.countDocuments(PUBLISHED)),
+    query<number>("saved posts count", 0, () => Post.countDocuments({ ...PUBLISHED, "source.link": { $exists: true } })),
   ]);
-  return { posts: posts.map(toSummary), total, pages: Math.max(1, Math.ceil(total / perPage)) };
-});
-
-export const getPost = cache((slug: string) =>
-  query<Serialized<IPost> | null>(`post ${slug}`, null, () => Post.findOne({ slug, ...PUBLISHED }).lean())
-);
-
-/** The posts just before and after a post, for "previous / next" links. */
-export const getAdjacentPosts = cache(async (date: Date | string) => {
-  const [older, newer] = await Promise.all([
-    query<Serialized<IPost> | null>("older post", null, () =>
-      Post.findOne({ ...PUBLISHED, date: { $lt: new Date(date) } }).select("title slug").sort({ date: -1 }).lean()
-    ),
-    query<Serialized<IPost> | null>("newer post", null, () =>
-      Post.findOne({ ...PUBLISHED, date: { $gt: new Date(date) } }).select("title slug").sort({ date: 1 }).lean()
-    ),
-  ]);
-  return { older, newer };
-});
+  return {
+    posts: posts.map((post) => ({
+      id: String(post._id),
+      title: post.title,
+      excerpt: post.excerpt ?? "",
+      date: formatPostDate(post.date),
+      coverImage: cardImage(post.coverImage || undefined),
+      url: post.source?.link ?? "",
+    })),
+    total,
+    pages: Math.max(1, Math.ceil(total / perPage)),
+  };
+}
 
 // ---------- single items by URL slug (drafts are not found) ----------
 export const getFilm = cache((slug: string) =>

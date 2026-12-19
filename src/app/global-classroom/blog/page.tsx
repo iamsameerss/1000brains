@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ChevronRight, PenTool } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronRight } from "lucide-react";
 import SiteShell from "@/components/layout/SiteShell";
-import CoverImage from "@/components/ui/CoverImage";
+import BlogCard from "@/components/blog/BlogCard";
 import EmptyState from "@/components/ui/EmptyState";
-import { getBlogPage } from "@/lib/data";
+import { getBlogPage, getSettings } from "@/lib/data";
 
+// The posts come from WordPress, refreshed every 5 minutes.
 export const metadata: Metadata = {
   title: "Blog · Global Classroom",
   description: "Writing by Prof. Sameer Sahasrabudhe on learning, design, films and more.",
@@ -18,7 +19,8 @@ type Props = { searchParams: Promise<{ page?: string }> };
 export default async function BlogPage({ searchParams }: Props) {
   const requested = Number.parseInt((await searchParams).page ?? "1", 10);
   const page = Number.isFinite(requested) && requested > 0 ? requested : 1;
-  const { posts, total, pages } = await getBlogPage(page, PER_PAGE);
+  const [{ posts, total, pages }, settings] = await Promise.all([getBlogPage(page, PER_PAGE), getSettings()]);
+  const blogUrl = settings?.socialLinks?.blog || process.env.WORDPRESS_URL;
   const pageHref = (n: number) => (n === 1 ? "/global-classroom/blog" : `/global-classroom/blog?page=${n}`);
 
   return (
@@ -45,37 +47,21 @@ export default async function BlogPage({ searchParams }: Props) {
               <p className="text-muted font-body">
                 {total} {total === 1 ? "post" : "posts"}
                 {pages > 1 && ` · page ${page} of ${pages}`}
+                {blogUrl && (
+                  <>
+                    {" · "}
+                    <a href={blogUrl} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
+                      Follow the blog
+                    </a>
+                  </>
+                )}
               </p>
             </header>
 
             {posts.length === 0 && <EmptyState>No posts here yet.</EmptyState>}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {posts.map((post) => (
-                <Link key={post.id} href={post.url} className="block group">
-                  <article className="glass-card overflow-hidden h-full flex flex-col">
-                    <div className="relative aspect-video bg-gradient-to-br from-primary/10 to-accent/15 flex items-center justify-center overflow-hidden">
-                      {post.coverImage ? (
-                        <CoverImage src={post.coverImage} alt="" className="group-hover:scale-105 transition-transform duration-500" />
-                      ) : (
-                        <PenTool className="w-10 h-10 text-accent/30" aria-hidden />
-                      )}
-                    </div>
-                    <div className="p-6 flex flex-col flex-1">
-                      <div className="flex items-center gap-2 mb-3">
-                        <PenTool className="w-4 h-4 text-accent" />
-                        <time className="text-xs text-muted font-body">{post.date}</time>
-                      </div>
-                      <h2 className="font-heading font-semibold text-lg mb-2 group-hover:text-accent transition-colors">
-                        {post.title}
-                      </h2>
-                      {post.excerpt && <p className="text-sm text-muted font-body line-clamp-3 mb-4">{post.excerpt}</p>}
-                      <span className="mt-auto inline-flex items-center gap-1.5 text-sm text-accent font-body font-medium">
-                        Read more
-                        <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                      </span>
-                    </div>
-                  </article>
-                </Link>
+                <BlogCard key={post.id} post={post} />
               ))}
             </div>
 
