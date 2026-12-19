@@ -1,36 +1,37 @@
 "use client";
 
-// Hero layout after the platform landing hero (badge eyebrow, line-by-line
-// .enter-text headline, lead, CTAs, a visual over a faded grid). The trait
-// orbit and the rotating word are our own. Everything is in the server HTML;
-// motion only runs when the visitor hasn't asked for reduced motion.
+// The studio desk: his name written in ink (Devanagari, drawn stroke by stroke),
+// the English name with a hand-drawn underline, a rotating trait in his
+// handwriting, and a cube of his real work beside a film-leader countdown.
+// Everything is in the server HTML; motion stops under reduced motion.
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowDown, ArrowRight, Brain } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { TRAITS } from "@/types";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { EASE } from "@/components/motion/tokens";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import DynamicIcon from "@/components/ui/DynamicIcon";
-import CoverImage from "@/components/ui/CoverImage";
+import { Scribble } from "@/components/studio/Scribble";
+import { WorkCube, type CubeFace } from "@/components/studio/WorkCube";
+import { FilmLeader } from "@/components/studio/FilmLeader";
 
 interface HeroTrait {
   name: string;
-  icon: string;
 }
 
 interface DBSettings {
   heroTitle?: string;
   heroSubtitle?: string;
-  profileImage?: string;
 }
+
+/** His name in Devanagari, written in ink above the English one. */
+const NAME_DEVANAGARI = "समीर सहस्रबुद्धे";
 
 const delay = (ms: number) => ({ ["--enter-delay" as string]: `${ms}ms` });
 
 /** Cycles through the trait names, one every few seconds. */
-function useRotatingIndex(length: number, ms = 2400) {
+function useRotatingIndex(length: number, ms = 2600) {
   const reduced = useReducedMotion();
   const [index, setIndex] = useState(0);
   useEffect(() => {
@@ -41,124 +42,78 @@ function useRotatingIndex(length: number, ms = 2400) {
   return index;
 }
 
-function TraitOrbit({ traits, active, image, name }: { traits: HeroTrait[]; active: number; image?: string; name: string }) {
-  const initials = name
-    .split(" ")
-    .map((part) => part[0])
-    .join("")
-    .slice(0, 2);
-  return (
-    <div className="relative mx-auto aspect-square w-full max-w-[min(30rem,88vw)]" aria-hidden>
-      {/* Glow and rings */}
-      <div className="absolute inset-[-12%] bg-glow" />
-      <div className="absolute inset-[8%] rounded-full border border-dashed border-primary/20" />
-      <div className="absolute inset-[24%] rounded-full border border-accent/25" />
-
-      {/* Portrait, or a monogram until one is uploaded in Settings */}
-      <div className="absolute inset-[29%] overflow-hidden rounded-full bg-gradient-to-br from-accent to-primary shadow-2xl shadow-accent/25 ring-8 ring-background">
-        {image ? (
-          <CoverImage src={image} alt="" />
-        ) : (
-          <div className="grid size-full place-items-center">
-            <span className="font-heading text-[clamp(2.5rem,9vw,4.5rem)] font-bold tracking-tight text-white">{initials}</span>
-            <Brain className="absolute right-[18%] bottom-[16%] size-[14%] text-white/50" />
-          </div>
-        )}
-      </div>
-
-      {/* Trait icons on a slowly turning ring; each icon turns back so it stays upright */}
-      <div className="animate-orbit absolute inset-[8%]" style={{ ["--orbit-duration" as string]: "90s" }}>
-        {traits.map((trait, i) => {
-          const angle = (i / traits.length) * Math.PI * 2 - Math.PI / 2;
-          const on = i === active;
-          return (
-            <div
-              key={trait.name}
-              className="absolute size-11 -translate-x-1/2 -translate-y-1/2 md:size-12"
-              style={{ left: `${50 + 50 * Math.cos(angle)}%`, top: `${50 + 50 * Math.sin(angle)}%` }}
-            >
-              <div className="animate-orbit-reverse size-full" style={{ ["--orbit-duration" as string]: "90s" }}>
-                <div
-                  className={
-                    "grid size-full place-items-center rounded-full border shadow-lg transition-all duration-500 " +
-                    (on
-                      ? "scale-115 border-accent bg-accent text-white shadow-accent/30"
-                      : "border-card-border bg-surface text-primary shadow-[var(--shadow-color)]")
-                  }
-                >
-                  <DynamicIcon name={trait.icon} className="size-5" />
-                </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
 export default function HeroSection({
   traits,
   settings,
   lead,
+  cube,
 }: {
   traits: HeroTrait[];
   settings: DBSettings | null;
   /** A short plain-text introduction (the bio's opening, or the tagline). */
   lead: string;
+  /** Six pieces of work for the cube's faces. */
+  cube: CubeFace[];
 }) {
   const list = traits.length > 0 ? traits : TRAITS;
   const index = useRotatingIndex(list.length);
   const reduced = useReducedMotion();
-
   const title = settings?.heroTitle || "Sameer Sahasrabudhe";
-  const [firstName, ...rest] = title.split(" ");
-  const lastName = rest.join(" ");
   const current = list[index]?.name ?? "";
 
   return (
-    <section className="relative isolate overflow-hidden pt-28 pb-16 md:pt-36 lg:min-h-[100svh]">
-      {/* Backdrop: a faded blueprint grid and two warm lights */}
-      <div className="absolute inset-0 -z-10 bg-grid mask-fade-radial" />
+    <section className="relative isolate overflow-hidden pt-28 pb-20 md:pt-32 lg:min-h-[100svh]">
+      <div className="absolute inset-0 -z-10 bg-graph opacity-60 mask-fade-radial" />
       <div className="absolute -top-40 -right-40 -z-10 size-[36rem] bg-glow opacity-70" />
-      <div
-        className="absolute -bottom-48 -left-48 -z-10 size-[32rem] opacity-60"
-        style={{ backgroundImage: "radial-gradient(closest-side, color-mix(in srgb, var(--primary) 22%, transparent), transparent)" }}
-      />
 
-      <div className="section-container grid items-center gap-14 lg:grid-cols-[1.15fr_1fr]">
+      <div className="section-container grid items-center gap-16 lg:grid-cols-[1.25fr_1fr]">
         <div className="text-center lg:text-left">
-          <Badge variant="outline" className="enter mb-7 px-3.5 py-1.5 text-[0.8rem]" style={delay(0)}>
-            <span className="relative flex size-2">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-60 motion-reduce:animate-none" />
-              <span className="relative inline-flex size-2 rounded-full bg-accent" />
-            </span>
+          <p className="enter font-mono text-[0.72rem] tracking-[0.28em] text-muted uppercase" style={delay(0)}>
             {settings?.heroSubtitle || "Professor of Practice in Design · IIT Gandhinagar"}
-          </Badge>
+          </p>
 
-          <h1 className="font-heading text-hero font-bold text-heading">
-            <span className="enter-text block" style={delay(80)}>
-              {firstName}
+          {/* The name, written in ink */}
+          <svg viewBox="0 0 720 150" aria-hidden className="mx-auto mt-6 h-auto w-full max-w-[34rem] overflow-visible text-accent lg:mx-0">
+            <text
+              x="0"
+              y="112"
+              className="ink-write"
+              style={{ fontFamily: "var(--font-yatra)", fontSize: 118 }}
+              fill="currentColor"
+              stroke="currentColor"
+              strokeWidth={1.4}
+            >
+              {NAME_DEVANAGARI}
+            </text>
+          </svg>
+
+          <h1 className="relative mt-1 font-heading text-hero font-bold text-heading">
+            <span className="enter-text inline-block" style={delay(500)}>
+              {title}
             </span>
-            {lastName && (
-              <span className="enter-text block gradient-text pb-[0.06em]" style={delay(180)}>
-                {lastName}
-              </span>
-            )}
+            <Scribble
+              shape="double"
+              delay={1600}
+              strokeWidth={3}
+              className="absolute -bottom-3 left-1/2 h-5 w-[min(100%,34rem)] -translate-x-1/2 lg:left-0 lg:translate-x-0"
+            />
           </h1>
 
-          {/* Rotating trait. The full list is announced once for screen readers. */}
-          <p className="enter mt-6 flex flex-wrap items-baseline justify-center gap-x-3 font-heading text-[clamp(1.5rem,1.1rem+1.6vw,2.5rem)] font-semibold lg:justify-start" style={delay(320)}>
-            <span className="text-muted italic">the</span>
+          {/* Rotating trait, in handwriting. All of them are read once to screen readers. */}
+          <p
+            className="enter mt-8 flex items-baseline justify-center gap-3 font-hand text-[clamp(2rem,1.5rem+2vw,3.25rem)] leading-none font-bold lg:justify-start"
+            style={delay(800)}
+          >
+            <span className="text-muted">the</span>
             <span className="relative inline-grid text-accent">
               <span className="sr-only">{list.map((t) => t.name).join(", ")}</span>
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.span
                   key={current}
                   aria-hidden
-                  initial={reduced ? false : { opacity: 0, y: "0.45em", filter: "blur(8px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  exit={reduced ? undefined : { opacity: 0, y: "-0.45em", filter: "blur(8px)" }}
+                  initial={reduced ? false : { opacity: 0, y: "0.4em", rotate: -4, filter: "blur(6px)" }}
+                  animate={{ opacity: 1, y: 0, rotate: -2, filter: "blur(0px)" }}
+                  exit={reduced ? undefined : { opacity: 0, y: "-0.4em", filter: "blur(6px)" }}
                   transition={{ duration: 0.5, ease: EASE.enter }}
                   className="col-start-1 row-start-1 whitespace-nowrap"
                 >
@@ -168,14 +123,14 @@ export default function HeroSection({
             </span>
           </p>
 
-          <p className="enter mx-auto mt-6 max-w-xl font-body text-lead text-muted lg:mx-0" style={delay(420)}>
+          <p className="enter mx-auto mt-7 max-w-xl font-body text-lead text-muted lg:mx-0" style={delay(950)}>
             {lead}
           </p>
 
-          <div className="enter mt-9 flex flex-wrap items-center justify-center gap-3 lg:justify-start" style={delay(520)}>
+          <div className="enter mt-9 flex flex-wrap items-center justify-center gap-3 lg:justify-start" style={delay(1050)}>
             <Button asChild size="xl">
-              <Link href="#portfolio">
-                Explore the work
+              <Link href="#work">
+                See the work
                 <ArrowRight className="transition-transform group-hover/button:translate-x-0.5" />
               </Link>
             </Button>
@@ -185,19 +140,19 @@ export default function HeroSection({
           </div>
         </div>
 
-        <div className="enter" style={delay(260)}>
-          <TraitOrbit traits={list} active={index} image={settings?.profileImage} name={title} />
+        {/* The desk: a cube of work, the film leader and a pencilled hint */}
+        <div className="enter relative mx-auto grid place-items-center py-10" style={delay(400)}>
+          <div className="absolute inset-[-10%] -z-10 bg-glow" />
+          <WorkCube faces={cube} />
+          <FilmLeader className="absolute -top-2 -left-4 scale-75 sm:-left-10 sm:scale-90" />
+          <div className="absolute -right-2 -bottom-6 flex items-end gap-1 sm:-right-10">
+            <Scribble shape="arrow" strokeWidth={2.5} delay={2200} className="mb-6 h-10 w-14 -scale-x-100 rotate-[200deg]" />
+            <span className="font-hand text-2xl font-bold text-accent" style={{ rotate: "-6deg" }}>
+              drag me
+            </span>
+          </div>
         </div>
       </div>
-
-      <Link
-        href="#traits"
-        className="enter absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 font-mono text-[0.7rem] tracking-[0.25em] text-muted uppercase hover:text-accent lg:flex"
-        style={delay(900)}
-      >
-        Scroll
-        <ArrowDown className="size-4 motion-safe:animate-bounce" />
-      </Link>
     </section>
   );
 }

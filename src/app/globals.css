@@ -85,6 +85,8 @@
 
   --font-heading: var(--font-playfair);
   --font-body: var(--font-inter);
+  --font-hand: var(--font-caveat);
+  --font-brush: var(--font-yatra);
 
   /* Type scale, from the platform design system (fluid, clamp-based). */
   --text-hero: clamp(3rem, 1.4rem + 6.5vw, 7.25rem);
@@ -558,4 +560,155 @@ html[data-theme-reveal]::view-transition-new(root) {
   .t-panel {
     animation: none !important;
   }
+}
+
+/* ============================================
+   Studio layer: paper, ink, film and chalk.
+   ============================================ */
+:root {
+  --paper: #FBF7EF;
+  --ink: #23201C;
+  --film: #17130F;
+  --chalk: #2E4A3C;
+  --blueprint: #1F3C6E;
+  --tape: rgba(222, 205, 160, 0.72);
+}
+.dark {
+  --paper: #1B2544;
+  --ink: #EDE6DA;
+  --film: #0A0805;
+  --chalk: #243B30;
+  --blueprint: #172E57;
+  --tape: rgba(196, 170, 120, 0.45);
+}
+@theme inline {
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-film: var(--film);
+  --color-chalk: var(--chalk);
+  --color-blueprint: var(--blueprint);
+}
+
+/* Paper grain over the whole site (an SVG noise tile, no image request). */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  opacity: 0.32;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.38 0 0 0 0 0.3 0 0 0 0.35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.dark body::after {
+  mix-blend-mode: soft-light;
+  opacity: 0.5;
+}
+
+/* Graph paper, for notes and the lab. */
+@utility bg-graph {
+  background-image:
+    linear-gradient(to right, var(--pattern) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--pattern) 1px, transparent 1px),
+    linear-gradient(to right, color-mix(in srgb, var(--pattern) 50%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--pattern) 50%, transparent) 1px, transparent 1px);
+  background-size: 5rem 5rem, 5rem 5rem, 1rem 1rem, 1rem 1rem;
+}
+
+/* A strip of masking tape; position it with top/left and a rotate. */
+.tape {
+  position: absolute;
+  width: 6.5rem;
+  height: 1.6rem;
+  background: var(--tape);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  clip-path: polygon(2% 8%, 98% 0, 100% 92%, 0 100%);
+  z-index: 2;
+}
+
+/* A row of film sprocket holes; the holes show the page colour. */
+.sprocket-row {
+  height: 0.9rem;
+  background-image: radial-gradient(closest-side, var(--background) 92%, transparent 100%);
+  background-size: 1.7rem 0.75rem;
+  background-repeat: repeat-x;
+  background-position: 0.4rem center;
+}
+
+/* Clapperboard stripes. */
+@utility bg-clapper {
+  background-image: repeating-linear-gradient(-55deg, #f4efe6 0 1.1rem, #1b1712 1.1rem 2.2rem);
+}
+
+/* Hand-drawn strokes draw themselves once visible (see <Scribble>). */
+.scribble path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scribble[data-armed] path {
+    stroke-dashoffset: 1;
+  }
+  .scribble[data-drawn] path {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 900ms cubic-bezier(0.65, 0, 0.35, 1);
+    transition-delay: var(--draw-delay, 150ms);
+  }
+}
+
+/* The Devanagari name: ink strokes draw, then the fill soaks in. */
+@media (prefers-reduced-motion: no-preference) {
+  .ink-write {
+    stroke-dasharray: 900;
+    stroke-dashoffset: 900;
+    fill-opacity: 0;
+    animation:
+      ink-stroke 2.4s cubic-bezier(0.65, 0, 0.35, 1) 0.3s forwards,
+      ink-fill 1s ease 2s forwards;
+  }
+}
+@keyframes ink-stroke {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes ink-fill {
+  to { fill-opacity: 1; }
+}
+
+/* Film-leader countdown: 3, 2, 1, then rest. */
+@media (prefers-reduced-motion: no-preference) {
+  .leader-sweep {
+    animation: leader-sweep 1s linear 3 both;
+    transform-origin: 50% 50%;
+  }
+  .leader-num {
+    opacity: 0;
+    animation: leader-num 1s steps(1) forwards;
+  }
+  .leader-done {
+    opacity: 0;
+    animation: t-fade-in 0.5s ease 3s forwards;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .leader-num { display: none; }
+}
+@keyframes leader-sweep {
+  from { rotate: 0deg; }
+  to { rotate: 360deg; }
+}
+@keyframes leader-num {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* 3D work cube. */
+.cube-scene { perspective: 1100px; }
+.cube {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.cube-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
 }

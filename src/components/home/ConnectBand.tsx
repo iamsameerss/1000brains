@@ -1,38 +1,75 @@
-// Closing call to action, after the platform landing's CTA band (a soft light
-// from below over a faded grid).
+// The closing call to action as a postcard: a handwritten note on the left,
+// a stamp, a postmark and the "address" (his email and the About page) on the right.
 import Link from "next/link";
-import { ArrowRight, Mail } from "lucide-react";
-import { InViewTitle } from "@/components/motion/InViewTitle";
-import { ScrollReveal } from "@/components/motion/ScrollReveal";
+import { ArrowRight, Brain, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ScrollReveal } from "@/components/motion/ScrollReveal";
+import { Scribble } from "@/components/studio/Scribble";
 
 export default function ConnectBand({ email }: { email: string }) {
   return (
-    <section className="section-container pt-24 pb-4 md:pt-32 md:pb-8">
-      <div className="relative isolate overflow-hidden rounded-[2.5rem] bg-primary px-6 py-20 text-center text-white md:px-16 md:py-28 dark:border dark:border-card-border dark:bg-surface">
-        <div className="absolute inset-0 -z-10 bg-grid opacity-30 mask-fade-radial [--pattern:rgba(255,255,255,0.12)]" />
-        <div className="absolute -bottom-1/2 left-1/2 -z-10 size-[44rem] -translate-x-1/2 bg-glow opacity-90" />
-        <p className="mb-5 font-mono text-xs tracking-[0.25em] text-accent-light uppercase">Let&apos;s connect</p>
-        <InViewTitle text="Teach, build, film or" highlight="collaborate?"
-          highlightClassName="bg-gradient-to-r from-accent-light to-accent bg-clip-text text-transparent"
-          className="mx-auto max-w-3xl font-heading text-display font-bold text-white" />
-        <ScrollReveal delay={0.15}>
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-            <Button asChild size="xl">
-              <Link href="/about">
-                About &amp; connect
-                <ArrowRight className="transition-transform group-hover/button:translate-x-0.5" />
-              </Link>
-            </Button>
-            <Button asChild size="xl" variant="outline" className="border-white/25 bg-white/10 text-white hover:border-white/50 hover:text-white">
-              <a href={`mailto:${email}`}>
-                <Mail />
-                {email}
-              </a>
-            </Button>
+    <section className="section-container pt-16 pb-12 md:pt-24 md:pb-16">
+      <ScrollReveal>
+        <div className="relative mx-auto max-w-5xl rotate-[1deg] bg-paper shadow-[0_30px_60px_var(--shadow-color),0_2px_4px_rgba(0,0,0,0.06)] transition-transform duration-500 hover:rotate-0">
+          <span className="tape -top-3 left-1/2 -translate-x-1/2 -rotate-2" aria-hidden />
+          {/* Airmail edge */}
+          <div aria-hidden className="h-2.5 bg-[repeating-linear-gradient(-45deg,var(--accent)_0_14px,transparent_14px_28px,var(--primary)_28px_42px,transparent_42px_56px)]" />
+
+          <div className="grid md:grid-cols-[1.2fr_1fr]">
+            {/* The message */}
+            <div className="border-b border-dashed border-border p-8 md:border-r md:border-b-0 md:p-12">
+              <p className="font-mono text-xs tracking-[0.25em] text-accent uppercase">Let&apos;s connect</p>
+              <p className="mt-5 font-hand text-[clamp(2rem,1.6rem+1.8vw,3rem)] leading-[1.05] font-bold text-ink">
+                Teaching, a film, a design problem, or a wild idea —{" "}
+                <span className="relative inline-block whitespace-nowrap text-accent">
+                  write to me.
+                  <Scribble shape="underline" delay={400} className="absolute -bottom-1 left-0 h-3 w-full" />
+                </span>
+              </p>
+              <p className="mt-6 -rotate-2 font-hand text-2xl text-muted">— Sameer</p>
+            </div>
+
+            {/* Stamp, postmark and address */}
+            <div className="relative p-8 md:p-12">
+              <div className="flex items-start justify-between">
+                <span className="grid size-24 -rotate-12 place-items-center rounded-full border-2 border-dashed border-primary/40 text-center font-mono text-[0.55rem] leading-tight tracking-[0.18em] text-primary/60 uppercase">
+                  1000 brains
+                  <br />
+                  IIT · GN
+                </span>
+                {/* Stamp: a dotted paper edge reads as perforation */}
+                <div className="rotate-3 bg-paper p-1 shadow-sm">
+                  <div className="grid size-20 place-items-center border-4 border-dotted border-paper bg-accent text-white outline outline-1 outline-accent/40">
+                    <Brain className="size-8" />
+                    <span className="-mt-3 font-mono text-[0.55rem] tracking-widest">₹ 1000</span>
+                  </div>
+                </div>
+              </div>
+
+              <p className="mt-8 font-hand text-2xl text-muted">To,</p>
+              <ul className="mt-1">
+                <li className="border-b border-border py-3">
+                  <Button asChild size="lg">
+                    <a href={`mailto:${email}`}>
+                      <Mail />
+                      {email}
+                    </a>
+                  </Button>
+                </li>
+                <li className="border-b border-border py-3">
+                  <Button asChild variant="link" className="h-auto px-0 text-base">
+                    <Link href="/about">
+                      About &amp; connect
+                      <ArrowRight className="transition-transform group-hover/button:translate-x-0.5" />
+                    </Link>
+                  </Button>
+                </li>
+                <li className="border-b border-border py-3 font-hand text-xl text-muted">IIT Gandhinagar, Gujarat</li>
+              </ul>
+            </div>
           </div>
-        </ScrollReveal>
-      </div>
+        </div>
+      </ScrollReveal>
     </section>
   );
 }

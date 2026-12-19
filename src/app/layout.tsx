@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { Playfair_Display, Inter } from "next/font/google";
+import { Playfair_Display, Inter, Caveat, Yatra_One } from "next/font/google";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
+import { FilmCut } from "@/components/studio/FilmCut";
 import "./globals.css";
 
 const playfair = Playfair_Display({
@@ -15,6 +16,22 @@ const inter = Inter({
   subsets: ["latin"],
   display: "swap",
   weight: ["300", "400", "500", "600", "700"],
+});
+
+// Handwriting for notes and captions, and a brush Devanagari for his name.
+const caveat = Caveat({
+  variable: "--font-caveat",
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["500", "700"],
+});
+
+const yatra = Yatra_One({
+  variable: "--font-yatra",
+  subsets: ["devanagari"],
+  display: "swap",
+  weight: "400",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -62,7 +79,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${playfair.variable} ${inter.variable}`}
+      className={`${playfair.variable} ${inter.variable} ${caveat.variable} ${yatra.variable}`}
     >
       <body className="min-h-screen flex flex-col antialiased">
         <ThemeProvider
@@ -72,6 +89,7 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           {children}
+          <FilmCut />
         </ThemeProvider>
       </body>
     </html>
