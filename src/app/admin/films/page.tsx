@@ -26,6 +26,7 @@ export default function AdminFilmsPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
+  const [formError, setFormError] = useState("");
   const [editingItem, setEditingItem] = useState<FilmItem | null>(null);
   const [formData, setFormData] = useState({
     published: true,
@@ -68,6 +69,7 @@ export default function AdminFilmsPage() {
       thumbnail: "",
       videoUrl: "",
     });
+    setFormError("");
     setModalOpen(true);
   };
 
@@ -85,11 +87,13 @@ export default function AdminFilmsPage() {
       thumbnail: film.thumbnail || "",
       videoUrl: film.videoUrl || "",
     });
+    setFormError("");
     setModalOpen(true);
   };
 
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError("");
     const payload = {
       ...formData,
       // 0 / empty means no known year.
@@ -116,9 +120,12 @@ export default function AdminFilmsPage() {
           setFilms([data, ...films]);
         }
         setModalOpen(false);
+      } else {
+        const data = await res.json().catch(() => null);
+        setFormError(data?.error || "Could not save. Please check the fields and try again.");
       }
-    } catch (err) {
-      console.error("Failed to save film", err);
+    } catch {
+      setFormError("Could not save. Check your connection and try again.");
     }
   };
 
@@ -127,6 +134,7 @@ export default function AdminFilmsPage() {
     try {
       const res = await fetch(`/api/films/${id}`, { method: "DELETE" });
       if (res.ok) setFilms(films.filter((f) => f._id !== id));
+      else alert("Could not delete this item. Please try again.");
     } catch (e) {
       console.error("Failed to delete film", e);
     }
@@ -353,6 +361,12 @@ export default function AdminFilmsPage() {
                 checked={formData.published}
                 onChange={(published) => setFormData({ ...formData, published })}
               />
+              {formError && (
+                <p role="alert" className="text-sm text-red-600 dark:text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl px-3 py-2">
+                  {formError}
+                </p>
+              )}
+
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"

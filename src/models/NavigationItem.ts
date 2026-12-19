@@ -1,4 +1,5 @@
-import { Schema, model, models } from "mongoose";
+import { Schema } from "mongoose";
+import { defineModel } from "@/lib/model";
 import type { INavigationItem } from "@/types";
 
 const NavigationItemSchema = new Schema<INavigationItem>(
@@ -11,5 +12,5 @@ const NavigationItemSchema = new Schema<INavigationItem>(
   { timestamps: true }
 );
 
-export const NavigationItem = models.NavigationItem || model<INavigationItem>("NavigationItem", NavigationItemSchema);
+export const NavigationItem = defineModel<INavigationItem>("NavigationItem", NavigationItemSchema);
 export default NavigationItem;

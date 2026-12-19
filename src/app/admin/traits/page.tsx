@@ -18,6 +18,7 @@ export default function AdminTraitsPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
+  const [formError, setFormError] = useState("");
   const [editingItem, setEditingItem] = useState<TraitItem | null>(null);
   const [formData, setFormData] = useState({
     name: "",
@@ -49,6 +50,7 @@ export default function AdminTraitsPage() {
       targetUrl: "/visual-narrative",
       order: items.length,
     });
+    setFormError("");
     setModalOpen(true);
   };
 
@@ -61,11 +63,13 @@ export default function AdminTraitsPage() {
       targetUrl: item.targetUrl,
       order: item.order || 0,
     });
+    setFormError("");
     setModalOpen(true);
   };
 
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError("");
     try {
       const res = await fetch(
         editingItem ? `/api/traits/${editingItem._id}` : "/api/traits",
@@ -83,9 +87,12 @@ export default function AdminTraitsPage() {
           setItems([...items, data]);
         }
         setModalOpen(false);
+      } else {
+        const data = await res.json().catch(() => null);
+        setFormError(data?.error || "Could not save. Please check the fields and try again.");
       }
-    } catch (err) {
-      console.error("Failed to save trait", err);
+    } catch {
+      setFormError("Could not save. Check your connection and try again.");
     }
   };
 
@@ -93,6 +100,7 @@ export default function AdminTraitsPage() {
     if (!confirm("Are you sure you want to delete this trait?")) return;
     const res = await fetch(`/api/traits/${id}`, { method: "DELETE" });
     if (res.ok) setItems(items.filter((i) => i._id !== id));
+    else alert("Could not delete this item. Please try again.");
   }
 
   const filtered = items.filter((f) =>
@@ -316,6 +324,12 @@ export default function AdminTraitsPage() {
                   placeholder="Fine arts & calligraphy..."
                 />
               </div>
+
+              {formError && (
+                <p role="alert" className="text-sm text-red-600 dark:text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl px-3 py-2">
+                  {formError}
+                </p>
+              )}
 
               <div className="flex justify-end gap-2 pt-2">
                 <button

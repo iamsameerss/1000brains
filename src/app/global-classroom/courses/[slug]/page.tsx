@@ -1,0 +1,61 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { ExternalLink, Users } from "lucide-react";
+import DetailPage, { ActionLink, MetaChip } from "@/components/detail/DetailPage";
+import RichText from "@/components/ui/RichText";
+import CoverImage from "@/components/ui/CoverImage";
+import { getCourse } from "@/lib/data";
+import { plainText } from "@/lib/text";
+import { formatNumber } from "@/lib/utils";
+
+export const revalidate = 300;
+
+type Props = { params: Promise<{ slug: string }> };
+
+// Pages render on first visit and are then cached; admin edits revalidate them.
+export function generateStaticParams() {
+  return [];
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const course = await getCourse((await params).slug);
+  if (!course) return {};
+  return { title: `${course.title} · Courses`, description: plainText(course.description, 160) || undefined };
+}
+
+export default async function CoursePage({ params }: Props) {
+  const course = await getCourse((await params).slug);
+  if (!course) notFound();
+
+  return (
+    <DetailPage
+      crumbs={[
+        { label: "Global Classroom", href: "/global-classroom" },
+        { label: "Courses", href: "/global-classroom#courses" },
+      ]}
+      eyebrow={course.platform === "other" ? "Course" : course.platform}
+      title={course.title}
+      meta={
+        course.enrollments > 0 ? (
+          <MetaChip tone="accent">
+            <Users className="w-3.5 h-3.5" />
+            {formatNumber(course.enrollments)} learners
+          </MetaChip>
+        ) : undefined
+      }
+    >
+      {course.thumbnail && (
+        <div className="relative aspect-video w-full rounded-2xl overflow-hidden mb-10 shadow-xl">
+          <CoverImage src={course.thumbnail} alt={course.title} />
+        </div>
+      )}
+      <RichText html={course.description} className="font-body leading-relaxed text-foreground/90 mb-8" />
+      {course.url && course.url !== "#" && (
+        <ActionLink href={course.url}>
+          View course
+          <ExternalLink className="w-4 h-4" />
+        </ActionLink>
+      )}
+    </DetailPage>
+  );
+}

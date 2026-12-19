@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { saveErrorResponse } from "@/lib/api-errors";
 import connectDB from "@/lib/mongodb";
 import Course from "@/models/Course";
 import { auth } from "@/lib/auth";
@@ -26,7 +27,7 @@ export async function POST(request: NextRequest) {
     const course = await Course.create(body);
     revalidateSite();
     return NextResponse.json(course, { status: 201 });
-  } catch {
-    return NextResponse.json({ error: "Failed to create course" }, { status: 500 });
+  } catch (error) {
+    return saveErrorResponse(error, "Failed to create course");
   }
 }

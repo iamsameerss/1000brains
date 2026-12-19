@@ -6,6 +6,8 @@ import GradientTitle from "@/components/ui/GradientTitle";
 import RichText from "@/components/ui/RichText";
 import EmptyState from "@/components/ui/EmptyState";
 import type { BlogPostSummary } from "@/lib/data";
+import Link from "next/link";
+import { itemPath } from "@/lib/items";
 import { motion } from "framer-motion";
 import { useIntersectionObserver } from "@/hooks/useIntersectionObserver";
 import { useAnimatedCounter } from "@/hooks/useAnimatedCounter";
@@ -113,7 +115,7 @@ export default function GlobalClassroomView({
         </section>
 
         {/* MOOCs Hub */}
-        <section className="py-20 px-6" ref={refCourses}>
+        <section id="courses" className="py-20 px-6 scroll-mt-24" ref={refCourses}>
           <div className="section-container">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -155,7 +157,13 @@ export default function GlobalClassroomView({
                   </div>
 
                   <h3 className="text-lg font-heading font-semibold mb-2 group-hover:text-accent transition-colors">
-                    {course.title}
+                    {course.slug ? (
+                      <Link href={itemPath.course(course.slug)!} className="hover:underline underline-offset-4">
+                        {course.title}
+                      </Link>
+                    ) : (
+                      course.title
+                    )}
                   </h3>
 
                   <RichText html={course.description} className="text-sm text-muted font-body leading-relaxed mb-4 flex-1" />
@@ -234,7 +242,7 @@ export default function GlobalClassroomView({
         </section>
 
         {/* Blog Integration */}
-        <section className="py-20 px-6" ref={refBlog}>
+        <section id="blog" className="py-20 px-6 scroll-mt-24" ref={refBlog}>
           <div className="section-container">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -258,13 +266,7 @@ export default function GlobalClassroomView({
             )}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {blogList.map((post, i) => (
-                <a
-                  key={post.id}
-                  href={post.url || blogUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block"
-                >
+                <Link key={post.id} href={post.url} className="block">
                   <motion.article
                     initial={{ opacity: 0, y: 20 }}
                     animate={isBlogVisible ? { opacity: 1, y: 0 } : {}}
@@ -286,9 +288,20 @@ export default function GlobalClassroomView({
                       <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                     </span>
                   </motion.article>
-                </a>
+                </Link>
               ))}
             </div>
+            {blogList.length > 0 && (
+              <div className="text-center mt-10">
+                <Link
+                  href="/global-classroom/blog"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-[var(--border)] font-body font-medium text-sm hover:border-accent hover:text-accent transition-colors"
+                >
+                  View all posts
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+            )}
           </div>
         </section>
       </main>

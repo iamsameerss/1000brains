@@ -1,4 +1,5 @@
-import { Schema, model, models } from "mongoose";
+import { Schema } from "mongoose";
+import { defineModel } from "@/lib/model";
 import { sanitizeRichText } from "@/lib/sanitize";
 import type { ITestimonial } from "@/types";
 
@@ -17,7 +18,5 @@ const TestimonialSchema = new Schema<ITestimonial>(
   { timestamps: true }
 );
 
-export const Testimonial =
-  models.Testimonial ||
-  model<ITestimonial>("Testimonial", TestimonialSchema);
+export const Testimonial = defineModel<ITestimonial>("Testimonial", TestimonialSchema);
 export default Testimonial;

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { saveErrorResponse } from "@/lib/api-errors";
 import connectDB from "@/lib/mongodb";
 import Research from "@/models/Research";
 import { auth } from "@/lib/auth";
@@ -26,7 +27,7 @@ export async function POST(request: NextRequest) {
     const paper = await Research.create(body);
     revalidateSite();
     return NextResponse.json(paper, { status: 201 });
-  } catch {
-    return NextResponse.json({ error: "Failed to create research" }, { status: 500 });
+  } catch (error) {
+    return saveErrorResponse(error, "Failed to create research");
   }
 }

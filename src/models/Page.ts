@@ -1,4 +1,5 @@
-import { Schema, model, models } from "mongoose";
+import { Schema } from "mongoose";
+import { defineModel } from "@/lib/model";
 import { sanitizeRichText } from "@/lib/sanitize";
 import type { IPage } from "@/types";
 
@@ -26,5 +27,5 @@ const PageSchema = new Schema<IPage>(
   { timestamps: true }
 );
 
-export const Page = models.Page || model<IPage>("Page", PageSchema);
+export const Page = defineModel<IPage>("Page", PageSchema);
 export default Page;

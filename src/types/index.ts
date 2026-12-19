@@ -6,6 +6,8 @@
 export interface IFilm {
   _id?: string;
   title: string;
+  /** URL slug, made from the title when first saved. */
+  slug?: string;
   subtitle: string;
   description: string;
   category: "documentary" | "educational" | "short";
@@ -23,6 +25,8 @@ export interface IFilm {
 export interface IProject {
   _id?: string;
   title: string;
+  /** URL slug, made from the title when first saved. */
+  slug?: string;
   description: string;
   category: "3d-visualization" | "calligraphy" | "design";
   images: string[];
@@ -37,6 +41,8 @@ export interface IProject {
 export interface ICourse {
   _id?: string;
   title: string;
+  /** URL slug, made from the title when first saved. */
+  slug?: string;
   platform: "SWAYAM" | "NPTEL" | "IITBombayX" | "edX" | "other";
   enrollments: number;
   description: string;
@@ -52,6 +58,8 @@ export interface ICourse {
 export interface IResearch {
   _id?: string;
   title: string;
+  /** URL slug, made from the title when first saved. */
+  slug?: string;
   authors: string[];
   journal: string;
   year: number;
@@ -83,6 +91,8 @@ export interface ITestimonial {
 export interface ITalk {
   _id?: string;
   title: string;
+  /** URL slug, made from the title when first saved. */
+  slug?: string;
   type: "keynote" | "workshop" | "panel" | "guest-lecture";
   event: string;
   venue: string;
@@ -211,6 +221,22 @@ export interface IContactMessage {
   message: string;
   read: boolean;
   createdAt: Date;
+}
+
+// ---------- Blog post ----------
+export interface IPost {
+  _id?: string;
+  title: string;
+  slug?: string;
+  excerpt?: string;
+  content: string;
+  date: Date;
+  coverImage?: string;
+  published: boolean;
+  /** Set when the post was imported from WordPress. */
+  source?: { wpId?: number; link?: string };
+  createdAt: Date;
+  updatedAt?: Date;
 }
 
 // ---------- Page (rich content page, e.g. imported from WordPress) ----------

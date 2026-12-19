@@ -24,6 +24,7 @@ export default function AdminImportPage() {
         </p>
       </div>
       <WordPressImport />
+      <BlogImport />
       <BuiltinImport />
       <SiteSetup />
     </div>
@@ -197,6 +198,70 @@ function WordPressImport() {
       ) : (
         !error && <p className="text-sm text-muted">No pages found on the WordPress site.</p>
       )}
+    </section>
+  );
+}
+
+function BlogImport() {
+  const [status, setStatus] = useState<{ total: number; imported: number } | null>(null);
+  const [running, setRunning] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+
+  const load = () =>
+    fetch("/api/admin/wordpress/posts")
+      .then((r) => (r.ok ? r.json() : null))
+      .then(setStatus)
+      .catch(() => setStatus(null));
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  async function run() {
+    setRunning(true);
+    setMessage("");
+    setError("");
+    try {
+      const res = await fetch("/api/admin/wordpress/posts", { method: "POST" });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(data?.error || "Import failed");
+      setMessage(data.added ? `Imported ${data.added} new ${data.added === 1 ? "post" : "posts"}.` : "Nothing new: every post was already imported.");
+      load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Import failed");
+    } finally {
+      setRunning(false);
+    }
+  }
+
+  const missing = status ? Math.max(0, status.total - status.imported) : null;
+
+  return (
+    <section className="glass-card p-6 space-y-3">
+      <h2 className="font-heading font-semibold text-lg">Blog posts from WordPress</h2>
+      <p className="text-sm text-muted">
+        Copies the WordPress blog into the site, so Global Classroom › Blog keeps working without WordPress. Posts
+        already imported are skipped, so run it again after posting on WordPress. Blog posts are published straight
+        away; edit or hide them under <Link href="/admin/posts" className="underline">Blog</Link>.
+      </p>
+      {status && (
+        <p className="text-sm">
+          {status.imported} of {status.total} posts imported
+          {missing === 0 && <CheckCircle className="inline w-4 h-4 ml-1.5 text-emerald-500 align-[-3px]" />}
+        </p>
+      )}
+      {error && <p className="p-3 rounded-xl bg-red-500/10 text-red-600 dark:text-red-400 text-sm">{error}</p>}
+      {message && <p className="p-3 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-sm">{message}</p>}
+      <button
+        type="button"
+        onClick={run}
+        disabled={running || missing === 0}
+        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[var(--border)] text-sm font-medium hover:border-accent/40 hover:text-accent transition-colors disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+      >
+        {running ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+        {running ? "Importing… this can take a few minutes" : missing ? `Import ${missing} new posts` : "Import new posts"}
+      </button>
     </section>
   );
 }

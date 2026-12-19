@@ -1,4 +1,6 @@
-import { Schema, model, models } from "mongoose";
+import { Schema } from "mongoose";
+import { defineModel } from "@/lib/model";
+import { slugPlugin } from "@/lib/slug";
 import { sanitizeRichText } from "@/lib/sanitize";
 import type { IProject } from "@/types";
 
@@ -21,6 +23,7 @@ const ProjectSchema = new Schema<IProject>(
   { timestamps: true }
 );
 
-export const Project =
-  models.Project || model<IProject>("Project", ProjectSchema);
+ProjectSchema.plugin(slugPlugin);
+
+export const Project = defineModel<IProject>("Project", ProjectSchema);
 export default Project;

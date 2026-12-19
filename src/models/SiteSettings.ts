@@ -1,4 +1,5 @@
-import { Schema, model, models } from "mongoose";
+import { Schema } from "mongoose";
+import { defineModel } from "@/lib/model";
 import { sanitizeRichText } from "@/lib/sanitize";
 import type { ISiteSettings } from "@/types";
 
@@ -39,7 +40,5 @@ const SiteSettingsSchema = new Schema<ISiteSettings>(
   { timestamps: true }
 );
 
-export const SiteSettings =
-  models.SiteSettings ||
-  model<ISiteSettings>("SiteSettings", SiteSettingsSchema);
+export const SiteSettings = defineModel<ISiteSettings>("SiteSettings", SiteSettingsSchema);
 export default SiteSettings;

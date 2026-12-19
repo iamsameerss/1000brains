@@ -1,4 +1,6 @@
-import { Schema, model, models } from "mongoose";
+import { Schema } from "mongoose";
+import { defineModel } from "@/lib/model";
+import { slugPlugin } from "@/lib/slug";
 import { sanitizeRichText } from "@/lib/sanitize";
 import type { ICourse } from "@/types";
 
@@ -22,5 +24,7 @@ const CourseSchema = new Schema<ICourse>(
   { timestamps: true }
 );
 
-export const Course = models.Course || model<ICourse>("Course", CourseSchema);
+CourseSchema.plugin(slugPlugin);
+
+export const Course = defineModel<ICourse>("Course", CourseSchema);
 export default Course;

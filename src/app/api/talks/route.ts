@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { saveErrorResponse } from "@/lib/api-errors";
 import connectDB from "@/lib/mongodb";
 import Talk from "@/models/Talk";
 import { auth } from "@/lib/auth";
@@ -26,7 +27,7 @@ export async function POST(request: NextRequest) {
     const talk = await Talk.create(body);
     revalidateSite();
     return NextResponse.json(talk, { status: 201 });
-  } catch {
-    return NextResponse.json({ error: "Failed to create talk" }, { status: 500 });
+  } catch (error) {
+    return saveErrorResponse(error, "Failed to create talk");
   }
 }

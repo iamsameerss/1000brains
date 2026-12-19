@@ -10,17 +10,11 @@ import GradientTitle from "@/components/ui/GradientTitle";
 import RichText from "@/components/ui/RichText";
 import DynamicIcon from "@/components/ui/DynamicIcon";
 import EmptyState from "@/components/ui/EmptyState";
+import Link from "next/link";
+import { formatTalkDate, itemPath } from "@/lib/items";
 
 type TalkItem = Serialized<ITalk>;
 
-/** Show talk dates as "Month YYYY". */
-function formatTalkDate(date: string): string {
-  return new Date(date).toLocaleDateString("en-US", {
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  });
-}
 
 const typeStyles: Record<string, string> = {
   keynote: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
@@ -172,7 +166,7 @@ export default function InterdisciplinaryView({ talks: talksList, content }: { t
         )}
 
         {/* Design Thinking Keynotes */}
-        <section className="py-20 px-6 bg-[var(--surface-alt)]" ref={refTalks}>
+        <section id="talks" className="py-20 px-6 bg-[var(--surface-alt)] scroll-mt-24" ref={refTalks}>
           <div className="section-container">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -206,7 +200,13 @@ export default function InterdisciplinaryView({ talks: talksList, content }: { t
                   </div>
 
                   <h3 className="text-lg font-heading font-semibold mb-2 group-hover:text-accent transition-colors">
-                    {talk.title}
+                    {itemPath.talk(talk.slug) ? (
+                      <Link href={itemPath.talk(talk.slug)!} className="hover:underline underline-offset-4">
+                        {talk.title}
+                      </Link>
+                    ) : (
+                      talk.title
+                    )}
                   </h3>
 
                   {talk.description && (

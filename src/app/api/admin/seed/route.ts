@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth";
 import Trait from "@/models/Trait";
 import NavigationItem from "@/models/NavigationItem";
 import { revalidateSite } from "@/lib/revalidate";
+import { TRAIT_TARGETS } from "@/lib/traits";
 
 /**
  * Seeds only the site's structure: navigation and the 10 traits.
@@ -24,16 +25,16 @@ const DEFAULT_NAV = [
 ];
 
 const DEFAULT_TRAITS = [
-  { name: "Designer", description: "Visual/spatial design, BFA background", icon: "Palette", targetUrl: "/visual-narrative", order: 0 },
-  { name: "Film-maker", description: "Award-nominated documentary & educational films", icon: "Film", targetUrl: "/visual-narrative", order: 1 },
-  { name: "Animator", description: "3D visualization, ZICA-trained", icon: "Box", targetUrl: "/visual-narrative", order: 2 },
-  { name: "EdTech Researcher", description: "ICSSR-funded research, augmented podcasts", icon: "FlaskConical", targetUrl: "/edtech-lab", order: 3 },
-  { name: "Professor", description: "Professor of Practice in Design at IIT Gandhinagar", icon: "GraduationCap", targetUrl: "/about", order: 4 },
-  { name: "Blogger", description: "1000 Brains blog — 176,181+ total visits", icon: "PenTool", targetUrl: "/global-classroom", order: 5 },
-  { name: "Speaker", description: "Design thinking keynotes & workshops", icon: "Mic", targetUrl: "/interdisciplinary", order: 6 },
-  { name: "Percussionist", description: "Rhythmic patterns intersecting design", icon: "Music", targetUrl: "/interdisciplinary", order: 7 },
-  { name: "Ideator", description: "Creative chaos and concept ideation", icon: "Lightbulb", targetUrl: "/interdisciplinary", order: 8 },
-  { name: "Calligrapher", description: "Fine arts & lettering", icon: "Brush", targetUrl: "/visual-narrative", order: 9 },
+  { name: "Designer", description: "Visual/spatial design, BFA background", icon: "Palette", targetUrl: TRAIT_TARGETS["Designer"], order: 0 },
+  { name: "Film-maker", description: "Award-nominated documentary & educational films", icon: "Film", targetUrl: TRAIT_TARGETS["Film-maker"], order: 1 },
+  { name: "Animator", description: "3D visualization, ZICA-trained", icon: "Box", targetUrl: TRAIT_TARGETS["Animator"], order: 2 },
+  { name: "EdTech Researcher", description: "ICSSR-funded research, augmented podcasts", icon: "FlaskConical", targetUrl: TRAIT_TARGETS["EdTech Researcher"], order: 3 },
+  { name: "Professor", description: "Professor of Practice in Design at IIT Gandhinagar", icon: "GraduationCap", targetUrl: TRAIT_TARGETS["Professor"], order: 4 },
+  { name: "Blogger", description: "1000 Brains blog — 176,181+ total visits", icon: "PenTool", targetUrl: TRAIT_TARGETS["Blogger"], order: 5 },
+  { name: "Speaker", description: "Design thinking keynotes & workshops", icon: "Mic", targetUrl: TRAIT_TARGETS["Speaker"], order: 6 },
+  { name: "Percussionist", description: "Rhythmic patterns intersecting design", icon: "Music", targetUrl: TRAIT_TARGETS["Percussionist"], order: 7 },
+  { name: "Ideator", description: "Creative chaos and concept ideation", icon: "Lightbulb", targetUrl: TRAIT_TARGETS["Ideator"], order: 8 },
+  { name: "Calligrapher", description: "Fine arts & lettering", icon: "Brush", targetUrl: TRAIT_TARGETS["Calligrapher"], order: 9 },
 ];
 
 export async function GET() {

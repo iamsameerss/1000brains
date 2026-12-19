@@ -60,6 +60,7 @@ export default function AdminSettingsPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [saveError, setSaveError] = useState("");
 
   useEffect(() => {
     fetch("/api/settings")
@@ -90,6 +91,7 @@ export default function AdminSettingsPage() {
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
+    setSaveError("");
     try {
       const res = await fetch("/api/settings", {
         method: "PUT",
@@ -100,7 +102,12 @@ export default function AdminSettingsPage() {
       if (res.ok) {
         setSaved(true);
         setTimeout(() => setSaved(false), 2000);
+      } else {
+        const data = await res.json().catch(() => null);
+        setSaveError(data?.error || "Could not save the settings. Please try again.");
       }
+    } catch {
+      setSaveError("Could not save the settings. Check your connection and try again.");
     } finally {
       setSaving(false);
     }
@@ -252,6 +259,12 @@ export default function AdminSettingsPage() {
             </div>
           ))}
         </div>
+
+        {saveError && (
+          <p role="alert" className="text-sm text-red-600 dark:text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl px-3 py-2">
+            {saveError}
+          </p>
+        )}
 
         {/* Save button */}
         <button

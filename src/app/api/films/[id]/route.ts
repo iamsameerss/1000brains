@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { saveErrorResponse } from "@/lib/api-errors";
 import connectDB from "@/lib/mongodb";
 import Film from "@/models/Film";
 import { auth } from "@/lib/auth";
@@ -37,14 +38,14 @@ export async function PUT(
     const { id } = await params;
     await connectDB();
     const body = await request.json();
-    const film = await Film.findByIdAndUpdate(id, body, { new: true });
+    const film = await Film.findByIdAndUpdate(id, body, { new: true, runValidators: true });
     if (!film) {
       return NextResponse.json({ error: "Film not found" }, { status: 404 });
     }
     revalidateSite();
     return NextResponse.json(film);
-  } catch {
-    return NextResponse.json({ error: "Failed to update film" }, { status: 500 });
+  } catch (error) {
+    return saveErrorResponse(error, "Failed to update film");
   }
 }
 

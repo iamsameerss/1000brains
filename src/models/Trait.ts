@@ -1,4 +1,5 @@
-import { Schema, model, models } from "mongoose";
+import { Schema } from "mongoose";
+import { defineModel } from "@/lib/model";
 import { sanitizeRichText } from "@/lib/sanitize";
 import type { ITrait } from "@/types";
 
@@ -13,5 +14,5 @@ const TraitSchema = new Schema<ITrait>(
   { timestamps: true }
 );
 
-export const Trait = models.Trait || model<ITrait>("Trait", TraitSchema);
+export const Trait = defineModel<ITrait>("Trait", TraitSchema);
 export default Trait;

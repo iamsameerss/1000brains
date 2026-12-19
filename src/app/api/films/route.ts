@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { saveErrorResponse } from "@/lib/api-errors";
 import connectDB from "@/lib/mongodb";
 import Film from "@/models/Film";
 import { auth } from "@/lib/auth";
@@ -34,10 +35,7 @@ export async function POST(request: NextRequest) {
     const film = await Film.create(body);
     revalidateSite();
     return NextResponse.json(film, { status: 201 });
-  } catch {
-    return NextResponse.json(
-      { error: "Failed to create film" },
-      { status: 500 }
-    );
+  } catch (error) {
+    return saveErrorResponse(error, "Failed to create film");
   }
 }

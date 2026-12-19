@@ -1,4 +1,6 @@
-import { Schema, model, models } from "mongoose";
+import { Schema } from "mongoose";
+import { defineModel } from "@/lib/model";
+import { slugPlugin } from "@/lib/slug";
 import { sanitizeRichText } from "@/lib/sanitize";
 import type { IFilm } from "@/types";
 
@@ -25,5 +27,7 @@ const FilmSchema = new Schema<IFilm>(
   { timestamps: true }
 );
 
-export const Film = models.Film || model<IFilm>("Film", FilmSchema);
+FilmSchema.plugin(slugPlugin);
+
+export const Film = defineModel<IFilm>("Film", FilmSchema);
 export default Film;

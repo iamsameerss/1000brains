@@ -22,6 +22,7 @@ export default function AdminCoursesPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
+  const [formError, setFormError] = useState("");
   const [editingItem, setEditingItem] = useState<CourseItem | null>(null);
   const [formData, setFormData] = useState({
     published: true,
@@ -55,6 +56,7 @@ export default function AdminCoursesPage() {
       url: "",
       featured: false,
     });
+    setFormError("");
     setModalOpen(true);
   };
 
@@ -69,11 +71,13 @@ export default function AdminCoursesPage() {
       url: item.url,
       featured: item.featured,
     });
+    setFormError("");
     setModalOpen(true);
   };
 
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError("");
     try {
       const res = await fetch(
         editingItem ? `/api/courses/${editingItem._id}` : "/api/courses",
@@ -91,9 +95,12 @@ export default function AdminCoursesPage() {
           setItems([data, ...items]);
         }
         setModalOpen(false);
+      } else {
+        const data = await res.json().catch(() => null);
+        setFormError(data?.error || "Could not save. Please check the fields and try again.");
       }
-    } catch (err) {
-      console.error("Failed to save course", err);
+    } catch {
+      setFormError("Could not save. Check your connection and try again.");
     }
   };
 
@@ -101,6 +108,7 @@ export default function AdminCoursesPage() {
     if (!confirm("Delete this course?")) return;
     const res = await fetch(`/api/courses/${id}`, { method: "DELETE" });
     if (res.ok) setItems(items.filter((i) => i._id !== id));
+    else alert("Could not delete this item. Please try again.");
   }
 
   const filtered = items.filter((f) =>
@@ -311,6 +319,12 @@ export default function AdminCoursesPage() {
                 checked={formData.published}
                 onChange={(published) => setFormData({ ...formData, published })}
               />
+              {formError && (
+                <p role="alert" className="text-sm text-red-600 dark:text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl px-3 py-2">
+                  {formError}
+                </p>
+              )}
+
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"

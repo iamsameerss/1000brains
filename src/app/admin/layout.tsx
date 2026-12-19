@@ -21,6 +21,7 @@ import {
   ChevronRight,
   Inbox,
   Files,
+  PenTool,
   Type,
   Download,
 } from "lucide-react";
@@ -32,6 +33,7 @@ const sidebarItems = [
   { label: "Messages", href: "/admin/messages", icon: Inbox },
   { label: "Page Text", href: "/admin/page-text", icon: Type },
   { label: "Pages", href: "/admin/pages", icon: Files },
+  { label: "Blog", href: "/admin/posts", icon: PenTool },
   { label: "Films", href: "/admin/films", icon: Film },
   { label: "Projects", href: "/admin/projects", icon: Box },
   { label: "Courses", href: "/admin/courses", icon: BookOpen },

@@ -12,13 +12,13 @@ import Page from "@/models/Page";
 import Contact from "@/models/Contact";
 
 const COLLECTIONS: Record<string, Model<unknown>> = {
-  films: Film as Model<unknown>,
-  projects: Project as Model<unknown>,
-  courses: Course as Model<unknown>,
-  research: Research as Model<unknown>,
-  testimonials: Testimonial as Model<unknown>,
-  talks: Talk as Model<unknown>,
-  pages: Page as Model<unknown>,
+  films: Film as unknown as Model<unknown>,
+  projects: Project as unknown as Model<unknown>,
+  courses: Course as unknown as Model<unknown>,
+  research: Research as unknown as Model<unknown>,
+  testimonials: Testimonial as unknown as Model<unknown>,
+  talks: Talk as unknown as Model<unknown>,
+  pages: Page as unknown as Model<unknown>,
 };
 
 // GET /api/admin/stats — Item and draft counts for the dashboard (admin only)

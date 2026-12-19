@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { saveErrorResponse } from "@/lib/api-errors";
 import connectDB from "@/lib/mongodb";
 import Research from "@/models/Research";
 import { auth } from "@/lib/auth";
@@ -24,12 +25,12 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     const { id } = await params;
     await connectDB();
     const body = await request.json();
-    const paper = await Research.findByIdAndUpdate(id, body, { new: true });
+    const paper = await Research.findByIdAndUpdate(id, body, { new: true, runValidators: true });
     if (!paper) return NextResponse.json({ error: "Not found" }, { status: 404 });
     revalidateSite();
     return NextResponse.json(paper);
-  } catch {
-    return NextResponse.json({ error: "Failed to update" }, { status: 500 });
+  } catch (error) {
+    return saveErrorResponse(error, "Failed to update");
   }
 }
 

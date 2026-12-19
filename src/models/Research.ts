@@ -1,4 +1,6 @@
-import { Schema, model, models } from "mongoose";
+import { Schema } from "mongoose";
+import { defineModel } from "@/lib/model";
+import { slugPlugin } from "@/lib/slug";
 import { sanitizeRichText } from "@/lib/sanitize";
 import type { IResearch } from "@/types";
 
@@ -24,6 +26,7 @@ const ResearchSchema = new Schema<IResearch>(
   { timestamps: true }
 );
 
-export const Research =
-  models.Research || model<IResearch>("Research", ResearchSchema);
+ResearchSchema.plugin(slugPlugin);
+
+export const Research = defineModel<IResearch>("Research", ResearchSchema);
 export default Research;

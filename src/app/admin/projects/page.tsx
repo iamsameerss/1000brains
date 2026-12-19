@@ -22,6 +22,7 @@ export default function AdminProjectsPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
+  const [formError, setFormError] = useState("");
   const [editingItem, setEditingItem] = useState<ProjectItem | null>(null);
   const [formData, setFormData] = useState({
     published: true,
@@ -55,6 +56,7 @@ export default function AdminProjectsPage() {
       image: "",
       featured: false,
     });
+    setFormError("");
     setModalOpen(true);
   };
 
@@ -69,11 +71,13 @@ export default function AdminProjectsPage() {
       image: item.images?.[0] || "",
       featured: item.featured,
     });
+    setFormError("");
     setModalOpen(true);
   };
 
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError("");
     // The form edits the main image; any further images are kept as they are.
     const { image, ...fields } = formData;
     const otherImages = (editingItem?.images ?? []).slice(1);
@@ -102,9 +106,12 @@ export default function AdminProjectsPage() {
           setItems([data, ...items]);
         }
         setModalOpen(false);
+      } else {
+        const data = await res.json().catch(() => null);
+        setFormError(data?.error || "Could not save. Please check the fields and try again.");
       }
-    } catch (err) {
-      console.error("Failed to save project", err);
+    } catch {
+      setFormError("Could not save. Check your connection and try again.");
     }
   };
 
@@ -112,6 +119,7 @@ export default function AdminProjectsPage() {
     if (!confirm("Delete this project?")) return;
     const res = await fetch(`/api/projects/${id}`, { method: "DELETE" });
     if (res.ok) setItems(items.filter((i) => i._id !== id));
+    else alert("Could not delete this item. Please try again.");
   }
 
   const filtered = items.filter((f) =>
@@ -317,6 +325,12 @@ export default function AdminProjectsPage() {
                 checked={formData.published}
                 onChange={(published) => setFormData({ ...formData, published })}
               />
+              {formError && (
+                <p role="alert" className="text-sm text-red-600 dark:text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl px-3 py-2">
+                  {formError}
+                </p>
+              )}
+
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"

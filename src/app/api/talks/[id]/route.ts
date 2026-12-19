@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { saveErrorResponse } from "@/lib/api-errors";
 import connectDB from "@/lib/mongodb";
 import Talk from "@/models/Talk";
 import { auth } from "@/lib/auth";
@@ -24,12 +25,12 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     const { id } = await params;
     await connectDB();
     const body = await request.json();
-    const talk = await Talk.findByIdAndUpdate(id, body, { new: true });
+    const talk = await Talk.findByIdAndUpdate(id, body, { new: true, runValidators: true });
     if (!talk) return NextResponse.json({ error: "Not found" }, { status: 404 });
     revalidateSite();
     return NextResponse.json(talk);
-  } catch {
-    return NextResponse.json({ error: "Failed to update" }, { status: 500 });
+  } catch (error) {
+    return saveErrorResponse(error, "Failed to update");
   }
 }
 

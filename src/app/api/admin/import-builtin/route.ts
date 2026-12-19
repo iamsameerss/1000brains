@@ -37,12 +37,12 @@ export async function POST() {
     await connectDB();
 
     const added = {
-      films: await importDrafts(Film as Model<unknown>, BUILTIN_FILMS, "title"),
-      projects: await importDrafts(Project as Model<unknown>, BUILTIN_PROJECTS, "title"),
-      courses: await importDrafts(Course as Model<unknown>, BUILTIN_COURSES, "title"),
-      research: await importDrafts(Research as Model<unknown>, BUILTIN_RESEARCH, "title"),
-      testimonials: await importDrafts(Testimonial as Model<unknown>, BUILTIN_TESTIMONIALS, "name"),
-      talks: await importDrafts(Talk as Model<unknown>, BUILTIN_TALKS, "title"),
+      films: await importDrafts(Film as unknown as Model<unknown>, BUILTIN_FILMS, "title"),
+      projects: await importDrafts(Project as unknown as Model<unknown>, BUILTIN_PROJECTS, "title"),
+      courses: await importDrafts(Course as unknown as Model<unknown>, BUILTIN_COURSES, "title"),
+      research: await importDrafts(Research as unknown as Model<unknown>, BUILTIN_RESEARCH, "title"),
+      testimonials: await importDrafts(Testimonial as unknown as Model<unknown>, BUILTIN_TESTIMONIALS, "name"),
+      talks: await importDrafts(Talk as unknown as Model<unknown>, BUILTIN_TALKS, "title"),
     };
 
     revalidateSite();

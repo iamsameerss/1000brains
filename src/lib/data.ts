@@ -15,8 +15,8 @@ import connectDB from "@/lib/mongodb";
 import { DEFAULT_SETTINGS } from "@/lib/site-defaults";
 import { PUBLISHED } from "@/lib/drafts";
 import { resolveBlocks, type PageBlocks } from "@/lib/page-content";
-import { decodeEntities, wordpressApiBase } from "@/lib/wordpress";
 import Page from "@/models/Page";
+import Post from "@/models/Post";
 import PageContent from "@/models/PageContent";
 import Course from "@/models/Course";
 import Film from "@/models/Film";
@@ -32,6 +32,7 @@ import type {
   IFilm,
   INavigationItem,
   IPage,
+  IPost,
   IProject,
   IResearch,
   ISiteSettings,
@@ -128,49 +129,78 @@ export const getPageSlugs = cache(async (): Promise<string[]> => {
 });
 
 export interface BlogPostSummary {
-  id: number;
+  id: string;
+  slug: string;
   title: string;
   excerpt: string;
+  /** Formatted for display, e.g. "Dec 19, 2026". */
   date: string;
+  coverImage?: string;
   url: string;
 }
 
-interface WordPressPost {
-  id: number;
-  title?: { rendered?: string } | string;
-  excerpt?: { rendered?: string };
-  date: string;
-  link?: string;
-}
+export const formatPostDate = (date: Date | string) =>
+  new Date(date).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
 
-/** Latest posts from the WordPress blog, cached for an hour. */
-export async function getBlogPosts(perPage = 3): Promise<BlogPostSummary[]> {
-  const apiBase = wordpressApiBase();
-  if (!apiBase) return [];
+const toSummary = (post: Serialized<IPost>): BlogPostSummary => ({
+  id: String(post._id),
+  slug: post.slug ?? "",
+  title: post.title,
+  excerpt: post.excerpt ?? "",
+  date: formatPostDate(post.date),
+  coverImage: post.coverImage || undefined,
+  url: `/global-classroom/blog/${post.slug}`,
+});
 
-  try {
-    const fields = "id,title,excerpt,date,link";
-    const res = await fetch(`${apiBase}/posts?page=1&per_page=${perPage}&_fields=${fields}`, {
-      next: { revalidate: 3600 },
-    });
-    if (!res.ok) return [];
-    const posts: WordPressPost[] = await res.json();
+/** The newest published blog posts. */
+export const getBlogPosts = cache(async (limit = 3): Promise<BlogPostSummary[]> => {
+  const posts = await query<Serialized<IPost>[]>("posts", [], () =>
+    Post.find(PUBLISHED).select("-content").sort({ date: -1 }).limit(limit).lean()
+  );
+  return posts.map(toSummary);
+});
 
-    return posts.map((post) => ({
-      id: post.id,
-      title: decodeEntities((typeof post.title === "string" ? post.title : post.title?.rendered) || "") || "No Title",
-      excerpt: post.excerpt?.rendered
-        ? decodeEntities(post.excerpt.rendered.replace(/<[^>]*>/g, "")).slice(0, 120) + "..."
-        : "Read the full post on our blog.",
-      date: new Date(post.date).toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-      }),
-      url: post.link || "",
-    }));
-  } catch (error) {
-    console.error("[data] Failed to load blog posts:", error instanceof Error ? error.message : error);
-    return [];
-  }
-}
+/** One page of published blog posts, newest first. */
+export const getBlogPage = cache(async (page: number, perPage = 12) => {
+  const [posts, total] = await Promise.all([
+    query<Serialized<IPost>[]>(`posts page ${page}`, [], () =>
+      Post.find(PUBLISHED).select("-content").sort({ date: -1 }).skip((page - 1) * perPage).limit(perPage).lean()
+    ),
+    query<number>("posts count", 0, () => Post.countDocuments(PUBLISHED)),
+  ]);
+  return { posts: posts.map(toSummary), total, pages: Math.max(1, Math.ceil(total / perPage)) };
+});
+
+export const getPost = cache((slug: string) =>
+  query<Serialized<IPost> | null>(`post ${slug}`, null, () => Post.findOne({ slug, ...PUBLISHED }).lean())
+);
+
+/** The posts just before and after a post, for "previous / next" links. */
+export const getAdjacentPosts = cache(async (date: Date | string) => {
+  const [older, newer] = await Promise.all([
+    query<Serialized<IPost> | null>("older post", null, () =>
+      Post.findOne({ ...PUBLISHED, date: { $lt: new Date(date) } }).select("title slug").sort({ date: -1 }).lean()
+    ),
+    query<Serialized<IPost> | null>("newer post", null, () =>
+      Post.findOne({ ...PUBLISHED, date: { $gt: new Date(date) } }).select("title slug").sort({ date: 1 }).lean()
+    ),
+  ]);
+  return { older, newer };
+});
+
+// ---------- single items by URL slug (drafts are not found) ----------
+export const getFilm = cache((slug: string) =>
+  query<Serialized<IFilm> | null>(`film ${slug}`, null, () => Film.findOne({ slug, ...PUBLISHED }).lean())
+);
+export const getProject = cache((slug: string) =>
+  query<Serialized<IProject> | null>(`project ${slug}`, null, () => Project.findOne({ slug, ...PUBLISHED }).lean())
+);
+export const getPaper = cache((slug: string) =>
+  query<Serialized<IResearch> | null>(`paper ${slug}`, null, () => Research.findOne({ slug, ...PUBLISHED }).lean())
+);
+export const getTalk = cache((slug: string) =>
+  query<Serialized<ITalk> | null>(`talk ${slug}`, null, () => Talk.findOne({ slug, ...PUBLISHED }).lean())
+);
+export const getCourse = cache((slug: string) =>
+  query<Serialized<ICourse> | null>(`course ${slug}`, null, () => Course.findOne({ slug, ...PUBLISHED }).lean())
+);

@@ -1,4 +1,6 @@
-import { Schema, model, models } from "mongoose";
+import { Schema } from "mongoose";
+import { defineModel } from "@/lib/model";
+import { slugPlugin } from "@/lib/slug";
 import { sanitizeRichText } from "@/lib/sanitize";
 import type { ITalk } from "@/types";
 
@@ -23,5 +25,7 @@ const TalkSchema = new Schema<ITalk>(
   { timestamps: true }
 );
 
-export const Talk = models.Talk || model<ITalk>("Talk", TalkSchema);
+TalkSchema.plugin(slugPlugin);
+
+export const Talk = defineModel<ITalk>("Talk", TalkSchema);
 export default Talk;

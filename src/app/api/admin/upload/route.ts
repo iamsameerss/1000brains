@@ -40,7 +40,16 @@ export async function POST(request: NextRequest) {
       contentType: file.type,
     });
     return NextResponse.json({ url: blob.url }, { status: 201 });
-  } catch {
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    if (/private store/i.test(message)) {
+      // Site images must be publicly readable; a private store cannot serve them.
+      return NextResponse.json(
+        { error: "The Vercel Blob store is private. Connect a store with public access to upload images." },
+        { status: 500 }
+      );
+    }
+    console.error("Upload failed", error);
     return NextResponse.json({ error: "Upload failed. Please try again." }, { status: 500 });
   }
 }

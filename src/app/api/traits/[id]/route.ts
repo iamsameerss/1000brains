@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { saveErrorResponse } from "@/lib/api-errors";
 import connectDB from "@/lib/mongodb";
 import Trait from "@/models/Trait";
 import { auth } from "@/lib/auth";
@@ -23,12 +24,12 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     const { id } = await params;
     await connectDB();
     const body = await request.json();
-    const trait = await Trait.findByIdAndUpdate(id, body, { new: true });
+    const trait = await Trait.findByIdAndUpdate(id, body, { new: true, runValidators: true });
     if (!trait) return NextResponse.json({ error: "Not found" }, { status: 404 });
     revalidateSite();
     return NextResponse.json(trait);
-  } catch {
-    return NextResponse.json({ error: "Failed to update" }, { status: 500 });
+  } catch (error) {
+    return saveErrorResponse(error, "Failed to update");
   }
 }
 

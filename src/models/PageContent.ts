@@ -1,4 +1,5 @@
-import { Schema, model, models } from "mongoose";
+import { Schema } from "mongoose";
+import { defineModel } from "@/lib/model";
 import type { PageBlocks } from "@/lib/page-content";
 
 export interface IPageContent {
@@ -18,5 +19,5 @@ const PageContentSchema = new Schema<IPageContent>(
   { timestamps: true, minimize: false }
 );
 
-export const PageContent = models.PageContent || model<IPageContent>("PageContent", PageContentSchema);
+export const PageContent = defineModel<IPageContent>("PageContent", PageContentSchema);
 export default PageContent;

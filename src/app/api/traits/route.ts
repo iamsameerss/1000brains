@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { saveErrorResponse } from "@/lib/api-errors";
 import connectDB from "@/lib/mongodb";
 import Trait from "@/models/Trait";
 import { auth } from "@/lib/auth";
@@ -23,7 +24,7 @@ export async function POST(request: NextRequest) {
     const trait = await Trait.create(body);
     revalidateSite();
     return NextResponse.json(trait, { status: 201 });
-  } catch {
-    return NextResponse.json({ error: "Failed to create trait" }, { status: 500 });
+  } catch (error) {
+    return saveErrorResponse(error, "Failed to create trait");
   }
 }

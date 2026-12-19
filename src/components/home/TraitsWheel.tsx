@@ -8,30 +8,11 @@ import GradientTitle from "@/components/ui/GradientTitle";
 import * as LucideIcons from "lucide-react";
 import { useIntersectionObserver } from "@/hooks/useIntersectionObserver";
 import { useRouter } from "next/navigation";
-
-function getStaticTraitUrl(name: string): string {
-  const lowercase = name.toLowerCase();
-  if (["animator", "film-maker", "designer", "calligrapher"].some((k) => lowercase.includes(k))) {
-    return "/visual-narrative";
-  }
-  if (["edtech researcher"].some((k) => lowercase.includes(k))) {
-    return "/edtech-lab";
-  }
-  if (["blogger"].some((k) => lowercase.includes(k))) {
-    return "/global-classroom";
-  }
-  if (["professor"].some((k) => lowercase.includes(k))) {
-    return "/about";
-  }
-  if (["percussionist", "ideator", "speaker"].some((k) => lowercase.includes(k))) {
-    return "/interdisciplinary";
-  }
-  return "/";
-}
+import { TRAIT_TARGETS, targetPageTitle } from "@/lib/traits";
 
 const FALLBACK_TRAITS: ITrait[] = TRAITS.map((t) => ({
   ...t,
-  targetUrl: getStaticTraitUrl(t.name),
+  targetUrl: TRAIT_TARGETS[t.name] ?? "/",
 }));
 
 export default function TraitsWheel({ traits, heading }: { traits: ITrait[]; heading: PageBlock }) {
@@ -128,15 +109,6 @@ export default function TraitsWheel({ traits, heading }: { traits: ITrait[]; hea
         {selectedTrait && (() => {
           const IconComponent = IconMap[selectedTrait.icon] || LucideIcons.HelpCircle;
           
-          const getTargetPageTitle = (url?: string): string => {
-            if (!url) return "Home";
-            if (url === "/visual-narrative") return "Visual Narrative & Design";
-            if (url === "/edtech-lab") return "EdTech & Pedagogy Lab";
-            if (url === "/global-classroom") return "The Global Classroom";
-            if (url === "/interdisciplinary") return "Interdisciplinary Expression";
-            if (url === "/about") return "About & Connect";
-            return "Explore Section";
-          };
 
           return (
             <motion.div
@@ -195,7 +167,7 @@ export default function TraitsWheel({ traits, heading }: { traits: ITrait[]; hea
                       }}
                       className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-accent text-white font-body text-sm font-semibold hover:bg-accent-dark transition-colors shadow-lg shadow-accent/20 cursor-pointer"
                     >
-                      Explore {getTargetPageTitle(selectedTrait.targetUrl)}
+                      Explore {targetPageTitle(selectedTrait.targetUrl)}
                       <LucideIcons.ArrowRight className="w-4 h-4" />
                     </button>
                   </div>

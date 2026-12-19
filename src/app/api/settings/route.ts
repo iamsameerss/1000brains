@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { saveErrorResponse } from "@/lib/api-errors";
 import connectDB from "@/lib/mongodb";
 import SiteSettings from "@/models/SiteSettings";
 import { auth } from "@/lib/auth";
@@ -9,11 +10,8 @@ import { revalidateSite } from "@/lib/revalidate";
 export async function GET() {
   try {
     await connectDB();
-    let settings = await SiteSettings.findOne();
-    if (!settings) {
-      // Return default settings if none exist
-      settings = DEFAULT_SETTINGS;
-    }
+    // Default settings until the admin saves some.
+    const settings = (await SiteSettings.findOne()) ?? DEFAULT_SETTINGS;
     return NextResponse.json(settings);
   } catch {
     return NextResponse.json({ error: "Failed to fetch settings" }, { status: 500 });
@@ -31,11 +29,11 @@ export async function PUT(request: NextRequest) {
     const settings = await SiteSettings.findOneAndUpdate(
       {},
       body,
-      { new: true, upsert: true }
+      { new: true, upsert: true, runValidators: true }
     );
     revalidateSite();
     return NextResponse.json(settings);
-  } catch {
-    return NextResponse.json({ error: "Failed to update settings" }, { status: 500 });
+  } catch (error) {
+    return saveErrorResponse(error, "Failed to update settings");
   }
 }

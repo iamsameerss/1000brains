@@ -1,4 +1,5 @@
-import { Schema, model, models } from "mongoose";
+import { Schema } from "mongoose";
+import { defineModel } from "@/lib/model";
 import type { IContactMessage } from "@/types";
 
 export const CONTACT_LIMITS = { name: 100, email: 254, message: 5000 } as const;
@@ -14,5 +15,5 @@ const ContactSchema = new Schema<IContactMessage>(
 );
 
 // Same collection the old inline schema in /api/contact used ("contacts").
-export const Contact = models.Contact || model<IContactMessage>("Contact", ContactSchema);
+export const Contact = defineModel<IContactMessage>("Contact", ContactSchema);
 export default Contact;

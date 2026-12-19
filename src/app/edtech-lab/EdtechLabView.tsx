@@ -10,17 +10,13 @@ import GradientTitle from "@/components/ui/GradientTitle";
 import RichText from "@/components/ui/RichText";
 import DynamicIcon from "@/components/ui/DynamicIcon";
 import EmptyState from "@/components/ui/EmptyState";
+import Link from "next/link";
+import { itemPath, paperLink } from "@/lib/items";
 
 type ResearchItem = Serialized<IResearch>;
 
 const PAPERS_SHOWN = 9;
 
-/** Where "Read paper" goes: the PDF/web link, else the DOI. */
-function paperLink(paper: { pdfUrl?: string; doi?: string }): string | undefined {
-  if (paper.pdfUrl) return paper.pdfUrl;
-  if (!paper.doi) return undefined;
-  return /^https?:\/\//.test(paper.doi) ? paper.doi : `https://doi.org/${paper.doi}`;
-}
 
 export default function EdtechLabView({ research: researchList, content }: { research: ResearchItem[]; content: PageBlocks }) {
   const { hero, lcm, society, workshops, research: researchHeading } = content;
@@ -251,7 +247,7 @@ export default function EdtechLabView({ research: researchList, content }: { res
         )}
 
         {/* Research Feed */}
-        <section className="py-20 px-6 bg-[var(--surface-alt)]" ref={refResearch}>
+        <section id="research" className="py-20 px-6 bg-[var(--surface-alt)] scroll-mt-24" ref={refResearch}>
           <div className="section-container">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -302,7 +298,13 @@ export default function EdtechLabView({ research: researchList, content }: { res
                     </div>
 
                     <h3 className="font-heading font-bold text-base mb-2 leading-snug text-foreground group-hover:text-accent transition-colors duration-300">
-                      {paper.title}
+                      {itemPath.paper(paper.slug) ? (
+                        <Link href={itemPath.paper(paper.slug)!} className="hover:underline underline-offset-4">
+                          {paper.title}
+                        </Link>
+                      ) : (
+                        paper.title
+                      )}
                     </h3>
 
                     <p className="text-sm text-muted font-body mb-2">
