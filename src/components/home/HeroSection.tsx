@@ -13,7 +13,8 @@ import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { EASE } from "@/components/motion/tokens";
 import { Button } from "@/components/ui/button";
 import { Scribble } from "@/components/studio/Scribble";
-import { WorkCube, type CubeFace } from "@/components/studio/WorkCube";
+import { PrintStack } from "@/components/studio/PrintStack";
+import type { WorkPiece } from "@/lib/studio";
 import { FilmLeader } from "@/components/studio/FilmLeader";
 
 interface HeroTrait {
@@ -23,6 +24,29 @@ interface HeroTrait {
 interface DBSettings {
   heroTitle?: string;
   heroSubtitle?: string;
+}
+
+/** Words in the introduction that get a highlighter swipe. */
+const HIGHLIGHT = /(design|filmmaking|film-making|3D animation|animation|educational technology|EdTech|research|calligraphy|teaching)/gi;
+
+/** The introduction with his disciplines marked as if with a highlighter pen. */
+function Highlighted({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(HIGHLIGHT).map((part, i) =>
+        i % 2 === 1 ? (
+          <mark
+            key={i}
+            className="rounded-[0.2em] bg-transparent bg-[linear-gradient(104deg,transparent_0.2em,color-mix(in_srgb,var(--accent)_26%,transparent)_0.35em,color-mix(in_srgb,var(--accent)_18%,transparent)_92%,transparent)] px-[0.15em] text-foreground [box-decoration-break:clone]"
+          >
+            {part}
+          </mark>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  );
 }
 
 /** His name in Devanagari, written in ink above the English one. */
@@ -46,14 +70,14 @@ export default function HeroSection({
   traits,
   settings,
   lead,
-  cube,
+  prints,
 }: {
   traits: HeroTrait[];
   settings: DBSettings | null;
   /** A short plain-text introduction (the bio's opening, or the tagline). */
   lead: string;
-  /** Six pieces of work for the cube's faces. */
-  cube: CubeFace[];
+  /** A few pieces of work for the stack of prints. */
+  prints: WorkPiece[];
 }) {
   const list = traits.length > 0 ? traits : TRAITS;
   const index = useRotatingIndex(list.length);
@@ -123,8 +147,11 @@ export default function HeroSection({
             </span>
           </p>
 
-          <p className="enter mx-auto mt-7 max-w-xl font-body text-lead text-muted lg:mx-0" style={delay(950)}>
-            {lead}
+          <p
+            className="enter mx-auto mt-7 max-w-xl font-heading text-[clamp(1.1rem,1rem+0.45vw,1.35rem)] leading-relaxed text-foreground/75 italic lg:mx-0"
+            style={delay(950)}
+          >
+            <Highlighted text={lead} />
           </p>
 
           <div className="enter mt-9 flex flex-wrap items-center justify-center gap-3 lg:justify-start" style={delay(1050)}>
@@ -140,16 +167,16 @@ export default function HeroSection({
           </div>
         </div>
 
-        {/* The desk: a cube of work, the film leader and a pencilled hint */}
-        <div className="enter relative mx-auto grid place-items-center py-10" style={delay(400)}>
-          <div className="absolute inset-[-10%] -z-10 bg-glow" />
-          <WorkCube faces={cube} />
-          <FilmLeader className="absolute -top-2 -left-4 scale-75 sm:-left-10 sm:scale-90" />
-          <div className="absolute -right-2 -bottom-6 flex items-end gap-1 sm:-right-10">
-            <Scribble shape="arrow" strokeWidth={2.5} delay={2200} className="mb-6 h-10 w-14 -scale-x-100 rotate-[200deg]" />
-            <span className="font-hand text-2xl font-bold text-accent" style={{ rotate: "-6deg" }}>
-              drag me
+        {/* The desk: a pile of prints, the film leader and a pencilled hint */}
+        <div className="enter relative mx-auto grid place-items-center pt-6" style={delay(400)}>
+          <div className="absolute inset-[-15%] -z-10 bg-glow" />
+          <PrintStack pieces={prints} />
+          <FilmLeader className="absolute bottom-14 -left-6 z-[70] scale-75 sm:-left-20 sm:scale-90" />
+          <div className="pointer-events-none absolute top-[18%] -right-4 z-[70] hidden flex-col items-center sm:-right-32 sm:flex">
+            <span className="font-hand text-2xl font-bold text-accent" style={{ rotate: "8deg" }}>
+              flick me!
             </span>
+            <Scribble shape="arrow" strokeWidth={2.5} delay={2200} className="h-10 w-14 rotate-[100deg]" />
           </div>
         </div>
       </div>

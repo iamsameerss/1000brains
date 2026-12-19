@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight, Mail, Heart } from "lucide-react";
 import { Logo } from "@/components/layout/Navbar";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
+import { Scribble } from "@/components/studio/Scribble";
 import { NAV_ITEMS, type INavigationItem } from "@/types";
 import type { BlockItem } from "@/lib/page-content";
 
@@ -122,11 +123,11 @@ export default function Footer({
           {/* Brand */}
           <div className="max-w-sm">
             <Logo text={logoText} />
-            <p className="mt-5 font-body text-sm leading-relaxed text-muted">
+            <p className="mt-5 -rotate-1 font-hand text-[1.45rem] leading-snug text-muted">
               The digital identity of Prof. Sameer Sahasrabudhe — {settings?.tagline || "10 traits, 1 digital identity"}.
             </p>
 
-            <div className="mt-6 space-y-2 font-body text-sm">
+            <div className="mt-6 space-y-2 font-mono text-[0.8rem]">
               {[email, gmail].map((address) => (
                 <a key={address} href={`mailto:${address}`} className="group flex items-center gap-2.5 text-foreground/80 hover:text-accent">
                   <Mail className="size-4 shrink-0 text-accent" />
@@ -157,8 +158,11 @@ export default function Footer({
           <div className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3">
             {columns.map((col) => (
               <nav key={col.title} aria-label={col.title}>
-                <h2 className="mb-5 font-mono text-xs font-medium tracking-[0.2em] text-accent uppercase">{col.title}</h2>
-                <ul className="space-y-3">
+                <h2 className="relative mb-5 w-fit font-hand text-[1.7rem] leading-none font-bold text-heading">
+                  {col.title}
+                  <Scribble shape="underline" strokeWidth={3} className="absolute -bottom-2 left-0 h-2.5 w-full" />
+                </h2>
+                <ul className="space-y-2">
                   {col.links.map((link) => (
                     <li key={link.label}>
                       {link.external ? (
@@ -166,13 +170,13 @@ export default function Footer({
                           href={link.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="group inline-flex items-center gap-1 font-body text-sm text-foreground/80 hover:text-accent"
+                          className="group inline-flex items-center gap-1 font-hand text-[1.3rem] leading-tight text-foreground/80 hover:text-accent bg-[linear-gradient(var(--accent),var(--accent))] bg-[length:0%_2px] bg-[position:0_100%] bg-no-repeat transition-[background-size,color] duration-300 hover:bg-[length:100%_2px]"
                         >
                           {link.label}
                           <ArrowUpRight className="size-3.5 opacity-0 transition-opacity group-hover:opacity-100" />
                         </a>
                       ) : (
-                        <Link href={link.href} className="font-body text-sm text-foreground/80 hover:text-accent">
+                        <Link href={link.href} className="font-hand text-[1.3rem] leading-tight text-foreground/80 hover:text-accent bg-[linear-gradient(var(--accent),var(--accent))] bg-[length:0%_2px] bg-[position:0_100%] bg-no-repeat transition-[background-size,color] duration-300 hover:bg-[length:100%_2px]">
                           {link.label}
                         </Link>
                       )}
@@ -186,10 +190,10 @@ export default function Footer({
 
         {/* Bottom bar */}
         <div className="mt-14 flex flex-col items-center justify-between gap-2 border-t border-border pt-6 text-center sm:flex-row sm:text-left">
-          <p className="font-body text-xs text-muted">
+          <p className="font-mono text-[0.7rem] tracking-wide text-muted">
             &copy; {new Date().getFullYear()} Prof. Sameer Sahasrabudhe &middot; {logoText}. All rights reserved.
           </p>
-          <p className="flex shrink-0 items-center gap-1.5 font-body text-xs text-muted">
+          <p className="flex shrink-0 -rotate-2 items-center gap-1.5 font-hand text-xl text-muted">
             Crafted with <Heart className="size-3 fill-accent text-accent" /> by{" "}
             <a href="https://github.com/RutikKulkarni" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
               Rutik Kulkarni

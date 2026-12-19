@@ -104,18 +104,23 @@ export default function Navbar({ navigation, settings }: { navigation: INavigati
                     onFocus={() => setHovered(item.href)}
                     onBlur={() => setHovered(null)}
                     className={cn(
-                      "relative isolate flex h-9 items-center rounded-full px-3.5 font-body text-sm font-medium transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                      active ? "text-accent" : "text-foreground/70 hover:text-foreground",
+                      "relative isolate flex h-10 items-center px-3 font-hand text-[1.4rem] leading-none font-bold transition-[color,rotate] duration-200 outline-none hover:-rotate-2 focus-visible:ring-2 focus-visible:ring-ring rounded-md",
+                      active ? "text-accent" : "text-foreground/75 hover:text-foreground",
                     )}
                   >
                     {item.label}
                     {highlighted === item.href && (
-                      <motion.span
+                      <motion.svg
                         layoutId="nav-indicator"
                         aria-hidden
-                        className={cn("absolute inset-0 -z-10 rounded-full", active ? "bg-accent/12" : "bg-surface-alt")}
+                        viewBox="0 0 100 12"
+                        preserveAspectRatio="none"
+                        className={cn("absolute bottom-0.5 left-2 -z-10 h-2.5 w-[calc(100%-1rem)]", active ? "text-accent" : "text-accent/45")}
                         transition={reduced ? { duration: 0 } : SPRING.morph}
-                      />
+                      >
+                        {/* A brush stroke: thick in the middle, tapering at both ends */}
+                        <path d="M2 8 C 20 3, 45 4, 60 5 S 90 4, 98 6 C 85 9, 55 9.5, 35 10 S 10 10, 2 8 Z" fill="currentColor" />
+                      </motion.svg>
                     )}
                   </Link>
                 </li>
@@ -147,7 +152,7 @@ export default function Navbar({ navigation, settings }: { navigation: INavigati
                             href={item.href}
                             aria-current={active ? "page" : undefined}
                             className={cn(
-                              "group flex items-center justify-between py-4 font-heading text-3xl font-bold transition-colors",
+                              "group flex items-center justify-between py-3.5 font-hand text-[2.6rem] leading-none font-bold transition-colors",
                               active ? "text-accent" : "text-foreground hover:text-accent",
                             )}
                           >

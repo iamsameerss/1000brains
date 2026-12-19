@@ -8,7 +8,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, useScroll, useTransform } from "motion/react";
-import { ArrowRight, Volume2, VolumeX } from "lucide-react";
+import { ArrowRight, Drum, VolumeX } from "lucide-react";
 import { TRAITS, type ITrait } from "@/types";
 import type { PageBlock } from "@/lib/page-content";
 import { TRAIT_TARGETS, targetPageTitle } from "@/lib/traits";
@@ -17,7 +17,7 @@ import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { InViewTitle } from "@/components/motion/InViewTitle";
 import { HandNote } from "@/components/studio/HandNote";
-import { enableTabla, playTabla } from "@/components/studio/tabla";
+import { playTabla, useTabla } from "@/components/studio/tabla";
 import DynamicIcon from "@/components/ui/DynamicIcon";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -79,7 +79,7 @@ export default function TraitsWheel({ traits, heading }: { traits: HomeTrait[]; 
   const pinned = wide && !reduced;
 
   const [open, setOpen] = useState<HomeTrait | null>(null);
-  const [sound, setSound] = useState(false);
+  const tabla = useTabla();
 
   // Sticky scene: the strip moves left by however much wider it is than the screen.
   const scene = useRef<HTMLElement>(null);
@@ -101,11 +101,6 @@ export default function TraitsWheel({ traits, heading }: { traits: HomeTrait[]; 
   const { scrollYProgress } = useScroll({ target: scene, offset: ["start start", "end end"] });
   const x = useTransform(scrollYProgress, [0.05, 0.95], [0, -distance]);
 
-  const toggleSound = () => {
-    if (!sound) enableTabla();
-    setSound(!sound);
-  };
-
   const header = (
     <div className="section-container flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
       <div className="max-w-2xl">
@@ -114,12 +109,35 @@ export default function TraitsWheel({ traits, heading }: { traits: HomeTrait[]; 
         {heading.subtitle && <p className="mt-4 max-w-xl font-body text-lead text-muted">{heading.subtitle}</p>}
       </div>
       <div className="flex flex-col items-start gap-2 md:items-end">
-        <Button type="button" variant="outline" onClick={toggleSound} aria-pressed={sound}>
-          {sound ? <Volume2 /> : <VolumeX />}
-          {sound ? "Tabla on" : "Tabla off"}
+        <Button type="button" variant="outline" onClick={tabla.toggle} aria-pressed={tabla.on} className="gap-2.5">
+          {tabla.on ? (
+            <>
+              <Drum />
+              Tabla on
+              {/* Little sound bars that dance while it can play */}
+              <span aria-hidden className="flex h-3.5 items-end gap-[2px]">
+                {[0, 1, 2].map((n) => (
+                  <span
+                    key={n}
+                    className={cn("w-[3px] rounded-full bg-accent", tabla.ready ? "motion-safe:animate-[tabla-bar_0.9s_ease-in-out_infinite]" : "h-1")}
+                    style={{ animationDelay: `${n * 0.15}s`, height: tabla.ready ? undefined : 4 }}
+                  />
+                ))}
+              </span>
+            </>
+          ) : (
+            <>
+              <VolumeX />
+              Tabla off
+            </>
+          )}
         </Button>
         <HandNote className="text-xl" tilt={2}>
-          {pinned ? "scroll to roll the film →" : "swipe the reel →"}
+          {tabla.on && !tabla.ready
+            ? "click anywhere, then hover a frame ♪"
+            : pinned
+              ? "scroll to roll the film →"
+              : "swipe the reel →"}
         </HandNote>
       </div>
     </div>
@@ -142,7 +160,7 @@ export default function TraitsWheel({ traits, heading }: { traits: HomeTrait[]; 
             trait={trait}
             index={i}
             onOpen={() => setOpen(trait)}
-            onHover={() => sound && playTabla(i)}
+            onHover={() => tabla.on && playTabla(i)}
           />
         ))}
       </motion.ul>
