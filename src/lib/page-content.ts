@@ -314,6 +314,19 @@ export const PAGE_DEFS: PageDef[] = [
         },
       },
       {
+        key: "recognitions",
+        label: "Awards & recognition",
+        help: "One card per group. Put each entry on its own line. Hidden on the site until it has a group.",
+        fields: HEADING,
+        items: { label: "Group", fields: { title: "Group name", icon: "Icon", text: "Entries (one per line)" } },
+        defaults: {
+          title: "Awards &",
+          highlight: "Recognition",
+          subtitle: "Awards, certifications, positions held, invited lectures and panels",
+          items: [],
+        },
+      },
+      {
         key: "scholars",
         label: "PhD scholars section",
         help: "The scholars themselves are edited under Settings → PhD Scholars.",

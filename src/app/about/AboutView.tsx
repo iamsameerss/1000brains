@@ -32,7 +32,8 @@ export default function AboutView({
   settings: Serialized<ISiteSettings> | null;
   content: PageBlocks;
 }) {
-  const { hero, journey, scholars, projects, contact } = content;
+  const { hero, journey, recognitions, scholars, projects, contact } = content;
+  const recognitionGroups = (recognitions?.items ?? []).filter((group) => group.title || group.text);
   const projectItems = projects?.items ?? [];
   const [showAllProjects, setShowAllProjects] = useState(false);
   const visibleProjects = showAllProjects ? projectItems : projectItems.slice(0, PROJECTS_SHOWN);
@@ -225,6 +226,56 @@ export default function AboutView({
           </div>
         </section>
 
+        )}
+
+        {/* Awards & recognition */}
+        {recognitionGroups.length > 0 && (
+          <section className="py-20 px-6">
+            <div className="section-container">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.3 }}
+                className="text-center mb-12"
+              >
+                <h2 className="text-3xl md:text-4xl font-heading font-bold mb-3">
+                  <GradientTitle title={recognitions.title} highlight={recognitions.highlight} />
+                </h2>
+                {recognitions.subtitle && <p className="text-muted font-body max-w-lg mx-auto">{recognitions.subtitle}</p>}
+              </motion.div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {recognitionGroups.map((group, i) => {
+                  const entries = (group.text ?? "").split("\n").map((line) => line.trim()).filter(Boolean);
+                  return (
+                    <motion.div
+                      key={`${group.title}-${i}`}
+                      initial={{ opacity: 0, y: 20 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.2 }}
+                      transition={{ delay: Math.min(i % 3, 2) * 0.1 }}
+                      className="glass-card p-6"
+                    >
+                      <div className="flex items-center gap-3 mb-4">
+                        <div className="w-10 h-10 rounded-xl bg-accent/10 border border-accent/15 flex items-center justify-center flex-shrink-0">
+                          <DynamicIcon name={group.icon || "Award"} className="w-5 h-5 text-accent" />
+                        </div>
+                        <h3 className="font-heading font-semibold text-lg">{group.title}</h3>
+                      </div>
+                      <ul className="space-y-2.5">
+                        {entries.map((entry) => (
+                          <li key={entry} className="flex gap-2.5 text-sm text-muted font-body leading-relaxed">
+                            <span className="mt-2 w-1.5 h-1.5 rounded-full bg-accent/60 flex-shrink-0" />
+                            <span>{entry}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </motion.div>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
         )}
 
         {/* PhD Scholars */}
