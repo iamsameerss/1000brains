@@ -321,6 +321,17 @@ export const PAGE_DEFS: PageDef[] = [
         defaults: { title: "PhD", highlight: "Scholars", subtitle: "Guiding the next generation of researchers" },
       },
       {
+        key: "projects",
+        label: "Student projects",
+        help: "Hidden on the site until it has at least one project.",
+        fields: HEADING,
+        items: {
+          label: "Project",
+          fields: { title: "Project title", meta: "Type and year (e.g. UG project · 2014)", text: "Students and description", link: "Link (optional)" },
+        },
+        defaults: { title: "Student", highlight: "Projects", subtitle: "Research, UG projects and internships I have guided", items: [] },
+      },
+      {
         key: "contact",
         label: "Contact section",
         fields: { ...HEADING, meta: "Location" },

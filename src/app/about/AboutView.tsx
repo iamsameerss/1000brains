@@ -19,7 +19,11 @@ import {
   User,
   Building,
   CheckCircle,
+  ExternalLink,
+  FolderOpen,
 } from "lucide-react";
+
+const PROJECTS_SHOWN = 6;
 
 export default function AboutView({
   settings,
@@ -28,7 +32,10 @@ export default function AboutView({
   settings: Serialized<ISiteSettings> | null;
   content: PageBlocks;
 }) {
-  const { hero, journey, scholars, contact } = content;
+  const { hero, journey, scholars, projects, contact } = content;
+  const projectItems = projects?.items ?? [];
+  const [showAllProjects, setShowAllProjects] = useState(false);
+  const visibleProjects = showAllProjects ? projectItems : projectItems.slice(0, PROJECTS_SHOWN);
   const milestones = journey.items ?? [];
   const [formState, setFormState] = useState({ name: "", email: "", message: "", website: "" });
   const [formError, setFormError] = useState("");
@@ -264,6 +271,72 @@ export default function AboutView({
         )}
 
         {/* Contact Form */}
+        {/* Student projects */}
+        {projectItems.length > 0 && (
+          <section className="py-20 px-6">
+            <div className="section-container">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.3 }}
+                className="text-center mb-12"
+              >
+                <h2 className="text-3xl md:text-4xl font-heading font-bold mb-3">
+                  <GradientTitle title={projects.title} highlight={projects.highlight} />
+                </h2>
+                {projects.subtitle && <p className="text-muted font-body max-w-lg mx-auto">{projects.subtitle}</p>}
+              </motion.div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {visibleProjects.map((project, i) => (
+                  <motion.div
+                    key={`${project.title}-${i}`}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ delay: Math.min(i % 3, 2) * 0.1 }}
+                    className="glass-card p-6 flex flex-col group transition-all duration-300 hover:border-accent/40"
+                  >
+                    <div className="flex items-center gap-2 mb-3 text-xs text-accent font-body">
+                      <FolderOpen className="w-3.5 h-3.5" />
+                      {project.meta}
+                    </div>
+                    <h3 className="font-heading font-semibold mb-2 leading-snug group-hover:text-accent transition-colors">
+                      {project.title}
+                    </h3>
+                    {project.text && (
+                      <p className="text-sm text-muted font-body leading-relaxed whitespace-pre-line mb-4">{project.text}</p>
+                    )}
+                    {project.link && (
+                      <a
+                        href={project.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-auto inline-flex items-center gap-1.5 text-sm font-body font-medium"
+                      >
+                        View project
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    )}
+                  </motion.div>
+                ))}
+              </div>
+
+              {projectItems.length > PROJECTS_SHOWN && (
+                <div className="mt-10 text-center">
+                  <button
+                    type="button"
+                    onClick={() => setShowAllProjects((value) => !value)}
+                    className="px-5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-sm font-body font-medium hover:border-accent/40 hover:text-accent transition-colors cursor-pointer"
+                  >
+                    {showAllProjects ? "Show fewer" : `Show all ${projectItems.length} projects`}
+                  </button>
+                </div>
+              )}
+            </div>
+          </section>
+        )}
+
         <section id="contact" className="py-20 px-6 bg-[var(--surface-alt)]" ref={refContact}>
           <div className="section-container max-w-3xl">
             <motion.div
