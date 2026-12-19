@@ -1,5 +1,10 @@
+// Layout pattern: Arc UI "site-footer" (free tier), https://uiarc.dev, via the platform
+// design system. Licence: MIT. Adapted: link columns from the CMS, contact and social
+// links, and a large wordmark that fades into the page.
 import Link from "next/link";
-import { Brain, Mail, Heart } from "lucide-react";
+import { ArrowUpRight, Mail, Heart } from "lucide-react";
+import { Logo } from "@/components/layout/Navbar";
+import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { NAV_ITEMS, type INavigationItem } from "@/types";
 import type { BlockItem } from "@/lib/page-content";
 
@@ -80,19 +85,9 @@ export default function Footer({
   settings: DBSettings | null;
   portfolio: BlockItem[];
 }) {
-
-
   const logoText = settings?.logoText || "1000brains";
-  const spaceIdx = logoText.indexOf(" ");
-  let prefix = logoText;
-  let suffix = "";
-  if (spaceIdx !== -1) {
-    prefix = logoText.substring(0, spaceIdx);
-    suffix = logoText.substring(spaceIdx + 1);
-  } else if (logoText.toLowerCase().startsWith("1000")) {
-    prefix = "1000";
-    suffix = logoText.substring(4);
-  }
+  const email = settings?.socialLinks?.email || "sameerss@iitgn.ac.in";
+  const gmail = settings?.socialLinks?.gmail || "iamsameerss@gmail.com";
 
   const socialLinks = [
     { icon: LinkedinIcon, href: settings?.socialLinks?.linkedin || "https://www.linkedin.com/in/sssameer/", label: "LinkedIn" },
@@ -105,142 +100,113 @@ export default function Footer({
 
   const activeNavList = navigationList.length > 0 ? navigationList : NAV_ITEMS;
 
+  const columns: { title: string; links: { label: string; href: string; external?: boolean }[] }[] = [
+    { title: "Portfolio", links: portfolio.filter((p) => p.title).map((p) => ({ label: p.title ?? "", href: p.link || "/" })) },
+    { title: "Explore", links: activeNavList.filter((n) => n.href !== "/").map((n) => ({ label: n.label, href: n.href })) },
+    {
+      title: "Affiliations",
+      links: [
+        { label: "IIT Gandhinagar", href: "https://iitgn.ac.in", external: true },
+        { label: "NPTEL / SWAYAM", href: "https://nptel.ac.in", external: true },
+        { label: "EdTech Society", href: "#", external: true },
+        { label: "1000 Brains Blog", href: settings?.socialLinks?.blog || "https://ssameers.wordpress.com/", external: true },
+      ],
+    },
+  ];
+
   return (
-    <div className="pt-8">
-      <footer>
-        <div className="section-container pt-12 pb-10">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
-            {/* Brand */}
-            <div className="lg:col-span-1">
-              <Link href="/" className="flex items-center gap-2 mb-4 group">
-                <Brain className="w-7 h-7 text-accent group-hover:scale-110 transition-transform duration-300 flex-shrink-0" />
-                <span className="font-heading font-bold text-lg text-foreground">
-                  {prefix}
-                  {suffix && <span className="text-accent">{suffix}</span>}
-                </span>
-              </Link>
-              <p className="text-sm text-muted font-body leading-relaxed mb-5">
-                The digital identity of Prof. Sameer Sahasrabudhe — {settings?.tagline || "10 traits, 1 digital identity"}.
-              </p>
+    <footer className="relative mt-8 overflow-hidden rounded-t-[2rem] border-t border-card-border bg-[var(--footer-bg)] md:rounded-t-[3rem]">
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-dots opacity-60 mask-fade-b" />
+      <div className="section-container relative pt-16 pb-8 md:pt-20">
+        <div className="grid gap-12 lg:grid-cols-[1.2fr_2fr] lg:gap-16">
+          {/* Brand */}
+          <div className="max-w-sm">
+            <Logo text={logoText} />
+            <p className="mt-5 font-body text-sm leading-relaxed text-muted">
+              The digital identity of Prof. Sameer Sahasrabudhe — {settings?.tagline || "10 traits, 1 digital identity"}.
+            </p>
 
-              {/* Emails */}
-              <div className="mb-5 space-y-2 font-body text-sm text-muted">
-                <a href={`mailto:${settings?.socialLinks?.email || "sameerss@iitgn.ac.in"}`} className="flex items-center gap-2.5 hover:text-accent transition-colors">
-                  <Mail className="w-4 h-4 text-accent flex-shrink-0" />
-                  <span className="truncate">{settings?.socialLinks?.email || "sameerss@iitgn.ac.in"}</span>
+            <div className="mt-6 space-y-2 font-body text-sm">
+              {[email, gmail].map((address) => (
+                <a key={address} href={`mailto:${address}`} className="group flex items-center gap-2.5 text-foreground/80 hover:text-accent">
+                  <Mail className="size-4 shrink-0 text-accent" />
+                  <span className="truncate underline-offset-4 group-hover:underline">{address}</span>
                 </a>
-                <a href={`mailto:${settings?.socialLinks?.gmail || "iamsameerss@gmail.com"}`} className="flex items-center gap-2.5 hover:text-accent transition-colors">
-                  <Mail className="w-4 h-4 text-accent flex-shrink-0" />
-                  <span className="truncate">{settings?.socialLinks?.gmail || "iamsameerss@gmail.com"}</span>
-                </a>
-              </div>
+              ))}
+            </div>
 
-              {/* Social Links */}
-              <div className="flex flex-wrap items-center gap-2.5">
-                {socialLinks.map(({ icon: Icon, href, label }) => (
+            <ul className="mt-6 flex flex-wrap items-center gap-2" aria-label="Social links">
+              {socialLinks.map(({ icon: Icon, href, label }) => (
+                <li key={label}>
                   <a
-                    key={label}
                     href={href}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={label}
-                    className="w-9 h-9 rounded-xl border border-[var(--card-border)] bg-[var(--card-bg)] flex items-center justify-center text-muted hover:text-accent hover:border-accent/30 hover:shadow-md transition-all duration-200 hover:scale-105"
+                    title={label}
+                    className="grid size-10 place-items-center rounded-full border border-card-border bg-background/60 text-foreground/70 transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/40 hover:bg-accent hover:text-white"
                   >
-                    <Icon className="w-4 h-4" />
+                    <Icon className="size-4" />
                   </a>
-                ))}
-              </div>
-            </div>
-
-            {/* Portfolio */}
-            <div>
-              <h4 className="font-heading font-semibold text-sm uppercase tracking-wider text-foreground mb-5">
-                Portfolio
-              </h4>
-              <ul className="space-y-3">
-                {portfolio.map((head, i) => (
-                  <li key={i}>
-                    <Link
-                      href={head.link || "/"}
-                      className="text-sm text-muted hover:text-accent transition-colors duration-200 font-body flex items-center gap-2 group"
-                    >
-                      <span className="w-1.5 h-1.5 rounded-full bg-accent/40 group-hover:bg-accent transition-colors duration-200" />
-                      {head.title}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Quick Links */}
-            <div>
-              <h4 className="font-heading font-semibold text-sm uppercase tracking-wider text-foreground mb-5">
-                Quick Links
-              </h4>
-              <ul className="space-y-3">
-                {activeNavList.filter((n) => n.href !== "/").map((item) => (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      className="text-sm text-muted hover:text-accent transition-colors duration-200 font-body flex items-center gap-2 group"
-                    >
-                      <span className="w-1.5 h-1.5 rounded-full bg-primary/40 group-hover:bg-primary transition-colors duration-200" />
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Affiliations */}
-            <div>
-              <h4 className="font-heading font-semibold text-sm uppercase tracking-wider text-foreground mb-5">
-                Affiliations
-              </h4>
-              <ul className="space-y-3">
-                {[
-                  { name: "IIT Gandhinagar", href: "https://iitgn.ac.in" },
-                  { name: "NPTEL / SWAYAM", href: "https://nptel.ac.in" },
-                  { name: "EdTech Society", href: "#" },
-                  { name: "1000 Brains Blog", href: settings?.socialLinks?.blog || "#" },
-                ].map((item) => (
-                  <li key={item.name}>
-                    <a
-                      href={item.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-sm text-muted hover:text-accent transition-colors duration-200 font-body flex items-center gap-2 group"
-                    >
-                      <span className="w-1.5 h-1.5 rounded-full bg-accent/20 group-hover:bg-accent/60 transition-colors duration-200" />
-                      {item.name}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
+                </li>
+              ))}
+            </ul>
           </div>
 
-          {/* Bottom Bar */}
-          <div className="mt-10 pt-3 pb-3 border-t border-[var(--border)] flex flex-col sm:flex-row items-center justify-between gap-3">
-            <p className="text-xs text-muted font-body">
-              &copy; {new Date().getFullYear()} Prof. Sameer Sahasrabudhe
-              &middot; {logoText}. All rights reserved.
-            </p>
-            <p className="text-xs text-muted font-body flex items-center gap-1.5 shrink-0">
-              Crafted with <Heart className="w-3 h-3 text-accent fill-accent" />{" "}
-              by{" "}
-              <a
-                href="https://github.com/RutikKulkarni"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-accent hover:underline"
-              >
-                Rutik Kulkarni
-              </a>
-            </p>
+          {/* Link columns */}
+          <div className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3">
+            {columns.map((col) => (
+              <nav key={col.title} aria-label={col.title}>
+                <h2 className="mb-5 font-mono text-xs font-medium tracking-[0.2em] text-accent uppercase">{col.title}</h2>
+                <ul className="space-y-3">
+                  {col.links.map((link) => (
+                    <li key={link.label}>
+                      {link.external ? (
+                        <a
+                          href={link.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="group inline-flex items-center gap-1 font-body text-sm text-foreground/80 hover:text-accent"
+                        >
+                          {link.label}
+                          <ArrowUpRight className="size-3.5 opacity-0 transition-opacity group-hover:opacity-100" />
+                        </a>
+                      ) : (
+                        <Link href={link.href} className="font-body text-sm text-foreground/80 hover:text-accent">
+                          {link.label}
+                        </Link>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
           </div>
         </div>
-      </footer>
-    </div>
+
+        {/* Bottom bar */}
+        <div className="mt-14 flex flex-col items-center justify-between gap-2 border-t border-border pt-6 text-center sm:flex-row sm:text-left">
+          <p className="font-body text-xs text-muted">
+            &copy; {new Date().getFullYear()} Prof. Sameer Sahasrabudhe &middot; {logoText}. All rights reserved.
+          </p>
+          <p className="flex shrink-0 items-center gap-1.5 font-body text-xs text-muted">
+            Crafted with <Heart className="size-3 fill-accent text-accent" /> by{" "}
+            <a href="https://github.com/RutikKulkarni" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
+              Rutik Kulkarni
+            </a>
+          </p>
+        </div>
+      </div>
+
+      {/* Wordmark */}
+      <ScrollReveal className="pointer-events-none relative select-none" delay={0.1}>
+        <p
+          aria-hidden
+          className="mask-fade-b -mb-[0.22em] text-center font-heading leading-none font-bold tracking-tighter text-primary/10 text-[clamp(4.5rem,19vw,17rem)] dark:text-primary/15"
+        >
+          {logoText}
+        </p>
+      </ScrollReveal>
+    </footer>
   );
 }

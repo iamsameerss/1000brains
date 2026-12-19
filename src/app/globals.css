@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
 /* ============================================
    1000brains Portfolio — Design System
@@ -27,6 +28,9 @@
   --grid-line: rgba(44, 62, 107, 0.06);
   --heading-color: #2C3E6B;
   --link-color: #C47344;
+  --ring: #C47344;
+  --pattern: rgba(44, 62, 107, 0.09);
+  --glow: rgba(196, 115, 68, 0.28);
 }
 
 /* ---------- Dark Mode ---------- */
@@ -51,6 +55,9 @@
   --grid-line: rgba(123, 147, 204, 0.06);
   --heading-color: #96ABD9;
   --link-color: #D4895E;
+  --ring: #D4895E;
+  --pattern: rgba(123, 147, 204, 0.1);
+  --glow: rgba(212, 137, 94, 0.22);
 }
 
 /* ---------- Tailwind v4 Theme ---------- */
@@ -73,8 +80,27 @@
   --color-heading: var(--heading-color);
   --color-link: var(--link-color);
 
+  --color-ring: var(--ring);
+  --color-footer: var(--footer-bg);
+
   --font-heading: var(--font-playfair);
   --font-body: var(--font-inter);
+
+  /* Type scale, from the platform design system (fluid, clamp-based). */
+  --text-hero: clamp(3rem, 1.4rem + 6.5vw, 7.25rem);
+  --text-hero--line-height: 0.95;
+  --text-hero--letter-spacing: -0.035em;
+  --text-display: clamp(2.5rem, 1.6rem + 4vw, 5rem);
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.03em;
+  --text-stat: clamp(2rem, 1.4rem + 1.6vw, 3.25rem);
+  --text-stat--line-height: 1;
+  --text-stat--letter-spacing: -0.03em;
+  --text-headline: clamp(2rem, 1.4rem + 2.4vw, 3.5rem);
+  --text-headline--line-height: 1.05;
+  --text-headline--letter-spacing: -0.025em;
+  --text-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --text-lead--line-height: 1.6;
 }
 
 /* ---------- Global Styles ---------- */
@@ -119,10 +145,13 @@ body::before {
 }
 
 /* ---------- Typography ---------- */
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-heading, 'Playfair Display', serif);
-  color: var(--heading-color);
-  line-height: 1.2;
+/* In the base layer so font and colour utilities on a heading still apply. */
+@layer base {
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading, 'Playfair Display', serif);
+    color: var(--heading-color);
+    line-height: 1.2;
+  }
 }
 
 /* Tailwind v4 gives buttons the default arrow cursor; show the hand on
@@ -195,22 +224,23 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* ---------- Utility Classes ---------- */
+/* Horizontal only, so py-* / pt-* utilities on the same element still work. */
 .section-container {
   width: 100%;
   max-width: 1280px;
-  margin: 0 auto;
-  padding: 0 1.5rem;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
 }
 
 @media (min-width: 768px) {
   .section-container {
-    padding: 0 2rem;
+    padding-inline: 2rem;
   }
 }
 
 @media (min-width: 1280px) {
   .section-container {
-    padding: 0 3rem;
+    padding-inline: 3rem;
   }
 }
 
@@ -332,3 +362,200 @@ h1, h2, h3, h4, h5, h6 {
 }
 .rich-text .ProseMirror-selectednode { outline: 2px solid var(--accent); border-radius: 0.5rem; }
 .rich-text .selectedCell { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+
+/* ============================================
+   Redesign layer: utilities and motion adapted from the platform
+   design system (Arc UI, beUI and Transitions.dev, all MIT/free).
+   ============================================ */
+
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, var(--pattern) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--pattern) 1px, transparent 1px);
+  background-size: 4rem 4rem;
+}
+
+@utility bg-dots {
+  background-image: radial-gradient(var(--pattern) 1px, transparent 1px);
+  background-size: 1.5rem 1.5rem;
+}
+
+@utility bg-glow {
+  background-image: radial-gradient(closest-side, var(--glow), transparent);
+}
+
+@utility mask-fade-radial {
+  mask-image: radial-gradient(ellipse at center, black 20%, transparent 72%);
+}
+
+@utility mask-fade-b {
+  mask-image: linear-gradient(to bottom, black 40%, transparent);
+}
+
+@utility mask-fade-x {
+  mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+}
+
+/* Entrance animations for content that is above the fold on load. */
+@media (prefers-reduced-motion: no-preference) {
+  .enter-text {
+    animation: enter-text 800ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: var(--enter-delay, 0ms);
+  }
+  .enter {
+    animation: enter 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: var(--enter-delay, 0ms);
+  }
+}
+@keyframes enter-text {
+  from {
+    translate: 0 0.35em;
+    filter: blur(8px);
+  }
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+    filter: blur(6px);
+  }
+}
+
+/* beUI scroll-progress: a reading bar driven by the scroll timeline. */
+.scroll-progress {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-progress {
+      display: block;
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: 60;
+      height: 3px;
+      transform-origin: left;
+      background: linear-gradient(90deg, var(--accent), var(--primary));
+      animation: scroll-progress linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+@keyframes scroll-progress {
+  from {
+    scale: 0 1;
+  }
+}
+
+/* Slow drift for the hero orbits and the marquee. */
+@keyframes orbit {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes marquee {
+  to {
+    translate: -50% 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .animate-orbit {
+    animation: orbit var(--orbit-duration, 80s) linear infinite;
+  }
+  .animate-orbit-reverse {
+    animation: orbit var(--orbit-duration, 80s) linear infinite reverse;
+  }
+  .animate-marquee {
+    animation: marquee var(--marquee-duration, 40s) linear infinite;
+  }
+  .animate-marquee:hover {
+    animation-play-state: paused;
+  }
+}
+
+/* ---------- Arc UI theme switch (MIT) ---------- */
+.theme-icon {
+  grid-area: 1 / 1;
+  transition: opacity 150ms;
+}
+.theme-icon-moon,
+.dark .theme-icon-sun {
+  opacity: 0;
+}
+.dark .theme-icon-moon {
+  opacity: 1;
+}
+[data-animate] .theme-icon-sun {
+  animation: theme-icon-in 300ms cubic-bezier(0.16, 1, 0.3, 1);
+  --theme-icon-angle: 30deg;
+}
+.dark [data-animate] .theme-icon-moon {
+  animation: theme-icon-in 300ms cubic-bezier(0.16, 1, 0.3, 1);
+  --theme-icon-angle: -30deg;
+}
+.dark [data-animate] .theme-icon-sun {
+  animation: none;
+}
+@keyframes theme-icon-in {
+  from {
+    opacity: 0;
+    scale: 0.7;
+    rotate: var(--theme-icon-angle);
+    filter: blur(2px);
+  }
+}
+/* The next theme grows out of the button as a circle. */
+html[data-theme-reveal]::view-transition-old(root),
+html[data-theme-reveal]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-theme-reveal]::view-transition-new(root) {
+  animation: theme-reveal 450ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--theme-x) var(--theme-y));
+  }
+  to {
+    clip-path: circle(var(--theme-r) at var(--theme-x) var(--theme-y));
+  }
+}
+
+/* ---------- Transitions.dev: modal and panel (free transitions) ----------
+   https://transitions.dev/transitions/modal-open-close/ and /panel-reveal/
+   Free transitions: commercial use and modification allowed; keep this comment.
+   Run as keyframes because Radix waits for CSS animations before unmounting. */
+:root {
+  --modal-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes t-fade-in { from { opacity: 0; } }
+@keyframes t-fade-out { to { opacity: 0; } }
+@keyframes t-modal-in { from { opacity: 0; scale: 0.96; } }
+@keyframes t-modal-out { to { opacity: 0; scale: 0.96; } }
+@keyframes t-panel-in {
+  from { opacity: 0; translate: var(--panel-x, 0) var(--panel-y, 0); filter: blur(2px); }
+}
+@keyframes t-panel-out {
+  to { opacity: 0; translate: var(--panel-x, 0) var(--panel-y, 0); filter: blur(2px); }
+}
+.t-overlay[data-state="open"] { animation: t-fade-in 250ms var(--modal-ease); }
+.t-overlay[data-state="closed"] { animation: t-fade-out 150ms var(--modal-ease) forwards; }
+.t-modal[data-state="open"] { animation: t-modal-in 250ms var(--modal-ease); }
+.t-modal[data-state="closed"] { animation: t-modal-out 150ms var(--modal-ease) forwards; }
+.t-panel[data-side="right"] { --panel-x: 50%; }
+.t-panel[data-side="left"] { --panel-x: -50%; }
+.t-panel[data-side="top"] { --panel-y: -12%; }
+.t-panel[data-side="bottom"] { --panel-y: 50%; }
+.t-panel[data-state="open"] { animation: t-panel-in 400ms var(--modal-ease); }
+.t-panel[data-state="closed"] { animation: t-panel-out 300ms var(--modal-ease) forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .t-overlay,
+  .t-modal,
+  .t-panel {
+    animation: none !important;
+  }
+}

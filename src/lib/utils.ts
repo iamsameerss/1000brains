@@ -1,5 +1,11 @@
 import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { extendTailwindMerge } from "tailwind-merge";
+
+// Teach tailwind-merge the custom type scale in globals.css, so `text-display`
+// is read as a font size and not dropped next to a colour like `text-white`.
+const twMerge = extendTailwindMerge({
+  extend: { classGroups: { "font-size": [{ text: ["hero", "display", "stat", "headline", "lead"] }] } },
+});
 
 /**
  * Merge Tailwind classes with clsx — avoids conflicts like
