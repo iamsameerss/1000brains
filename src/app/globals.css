@@ -156,14 +156,18 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
-a {
-  color: var(--link-color);
-  text-decoration: none;
-  transition: color 0.2s ease;
-}
+/* In the base layer so colour utilities on a link (text-white, text-muted…)
+   take precedence; unlayered rules would override every Tailwind class. */
+@layer base {
+  a {
+    color: var(--link-color);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
 
-a:hover {
-  color: var(--accent-light);
+  a:hover {
+    color: var(--accent-light);
+  }
 }
 
 /* ---------- Scrollbar ---------- */
