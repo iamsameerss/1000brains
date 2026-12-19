@@ -12,6 +12,7 @@ import {
   Film,
   Box,
   Brush,
+  Palette,
   Play,
   Award,
   X,
@@ -29,6 +30,7 @@ type ProjectItem = Serialized<IProject>;
 
 const tabs = [
   { id: "films", label: "Films Archive", icon: Film },
+  { id: "design", label: "Design & Animation", icon: Palette },
   { id: "3d", label: "3D Visualization", icon: Box },
   { id: "calligraphy", label: "Calligraphy", icon: Brush },
 ] as const;
@@ -51,6 +53,7 @@ export default function VisualNarrativeView({
   const displayFilms = filmsList;
   const display3D = projectsList.filter((p) => p.category === "3d-visualization");
   const displayCalligraphy = projectsList.filter((p) => p.category === "calligraphy");
+  const displayDesign = projectsList.filter((p) => p.category === "design");
 
   return (
     <>
@@ -133,9 +136,11 @@ export default function VisualNarrativeView({
                           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center">
                             <Play className="w-12 h-12 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
                           </div>
-                          <span className="absolute top-3 right-3 px-2 py-1 rounded-lg bg-black/50 text-white text-xs font-body">
-                            {film.year}
-                          </span>
+                          {film.year ? (
+                            <span className="absolute top-3 right-3 px-2 py-1 rounded-lg bg-black/50 text-white text-xs font-body">
+                              {film.year}
+                            </span>
+                          ) : null}
                         </div>
                         <div className="p-5">
                           <h3 className="font-heading font-semibold text-lg mb-1">
@@ -157,6 +162,57 @@ export default function VisualNarrativeView({
                                 >
                                   <Award className="w-3 h-3" />
                                   {award}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </motion.div>
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+
+              {/* Design & Animation */}
+              {activeTab === "design" && (
+                <motion.div
+                  key="design"
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -20 }}
+                  transition={{ duration: 0.4 }}
+                >
+                  {displayDesign.length === 0 && <EmptyState>Design work will appear here soon.</EmptyState>}
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {displayDesign.map((project, i) => (
+                      <motion.div
+                        key={project._id}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: i * 0.1 }}
+                        className="glass-card overflow-hidden group flex flex-col"
+                      >
+                        {project.images?.[0] && (
+                          <div className="relative aspect-video">
+                            <CoverImage src={project.images[0]} alt={project.title} />
+                          </div>
+                        )}
+                        <div className="p-6 flex flex-col flex-1">
+                          {!project.images?.[0] && (
+                            <div className="w-11 h-11 rounded-xl bg-accent/10 border border-accent/15 flex items-center justify-center mb-4 group-hover:bg-accent/15 transition-colors">
+                              <Palette className="w-5 h-5 text-accent" />
+                            </div>
+                          )}
+                          <h3 className="font-heading font-semibold text-lg mb-2">{project.title}</h3>
+                          <RichText html={project.description} className="text-sm text-muted font-body leading-relaxed mb-4" />
+                          {(project.tools ?? []).length > 0 && (
+                            <div className="flex flex-wrap gap-1.5 mt-auto">
+                              {(project.tools ?? []).map((tool) => (
+                                <span
+                                  key={tool}
+                                  className="text-xs px-2.5 py-1 rounded-full bg-primary/8 text-primary font-body"
+                                >
+                                  {tool}
                                 </span>
                               ))}
                             </div>
@@ -324,9 +380,11 @@ export default function VisualNarrativeView({
                           {filmItem.subtitle}
                         </p>
                       </div>
-                      <span className="px-3.5 py-1.5 rounded-xl bg-accent/10 text-accent font-mono text-xs font-semibold border border-accent/20">
-                        Released in {filmItem.year}
-                      </span>
+                      {filmItem.year ? (
+                        <span className="px-3.5 py-1.5 rounded-xl bg-accent/10 text-accent font-mono text-xs font-semibold border border-accent/20">
+                          Released in {filmItem.year}
+                        </span>
+                      ) : null}
                     </div>
 
                     {/* Description */}

@@ -3,6 +3,7 @@ import connectDB from "@/lib/mongodb";
 import NavigationItem from "@/models/NavigationItem";
 import { auth } from "@/lib/auth";
 import { revalidateSite } from "@/lib/revalidate";
+import { pickNavFields } from "@/lib/navigation";
 
 export async function GET() {
   try {
@@ -19,8 +20,9 @@ export async function POST(request: NextRequest) {
     const session = await auth();
     if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     await connectDB();
-    const body = await request.json();
-    const navItem = await NavigationItem.create(body);
+    const fields = pickNavFields(await request.json().catch(() => null), false);
+    if (typeof fields === "string") return NextResponse.json({ error: fields }, { status: 400 });
+    const navItem = await NavigationItem.create(fields);
     revalidateSite();
     return NextResponse.json(navItem, { status: 201 });
   } catch {

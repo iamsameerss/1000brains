@@ -265,7 +265,7 @@ export default function AdminProjectsPage() {
                   >
                     <option value="3d-visualization">3D Visualization</option>
                     <option value="calligraphy">Calligraphy</option>
-                    <option value="design">Design</option>
+                    <option value="design">Design &amp; Animation</option>
                   </select>
                 </div>
                 <div className="flex items-center gap-2 pt-6">

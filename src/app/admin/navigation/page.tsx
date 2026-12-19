@@ -24,6 +24,7 @@ export default function AdminNavigationPage() {
     order: 0,
     active: true,
   });
+  const [formError, setFormError] = useState("");
 
   const fetchItems = () => {
     fetch("/api/navigation")
@@ -46,6 +47,7 @@ export default function AdminNavigationPage() {
       order: items.length,
       active: true,
     });
+    setFormError("");
     setModalOpen(true);
   };
 
@@ -57,6 +59,7 @@ export default function AdminNavigationPage() {
       order: item.order || 0,
       active: item.active !== false,
     });
+    setFormError("");
     setModalOpen(true);
   };
 
@@ -79,9 +82,12 @@ export default function AdminNavigationPage() {
           setItems([...items, data]);
         }
         setModalOpen(false);
+      } else {
+        const data = await res.json().catch(() => ({}));
+        setFormError(data.error || "Could not save this link.");
       }
-    } catch (err) {
-      console.error("Failed to save menu link", err);
+    } catch {
+      setFormError("Could not save this link. Check your connection and try again.");
     }
   };
 
@@ -270,6 +276,12 @@ export default function AdminNavigationPage() {
                   </label>
                 </div>
               </div>
+
+              {formError && (
+                <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+                  {formError}
+                </p>
+              )}
 
               <div className="flex justify-end gap-2 pt-2">
                 <button

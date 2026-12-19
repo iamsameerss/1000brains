@@ -276,7 +276,6 @@ export default function AdminCoursesPage() {
                 </label>
                 <input
                   type="text"
-                  required
                   value={formData.url}
                   onChange={(e) => setFormData({ ...formData, url: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-sm focus:outline-none focus:ring-2 focus:ring-accent/40"

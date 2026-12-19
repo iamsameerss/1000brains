@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { IResearch, Serialized } from "@/types";
 import { motion } from "framer-motion";
 import { useIntersectionObserver } from "@/hooks/useIntersectionObserver";
-import { Users } from "lucide-react";
+import { ExternalLink, Users } from "lucide-react";
 import type { PageBlocks } from "@/lib/page-content";
 import GradientTitle from "@/components/ui/GradientTitle";
 import RichText from "@/components/ui/RichText";
@@ -13,10 +13,22 @@ import EmptyState from "@/components/ui/EmptyState";
 
 type ResearchItem = Serialized<IResearch>;
 
+const PAPERS_SHOWN = 9;
+
+/** Where "Read paper" goes: the PDF/web link, else the DOI. */
+function paperLink(paper: { pdfUrl?: string; doi?: string }): string | undefined {
+  if (paper.pdfUrl) return paper.pdfUrl;
+  if (!paper.doi) return undefined;
+  return /^https?:\/\//.test(paper.doi) ? paper.doi : `https://doi.org/${paper.doi}`;
+}
+
 export default function EdtechLabView({ research: researchList, content }: { research: ResearchItem[]; content: PageBlocks }) {
-  const { hero, lcm, society, research: researchHeading } = content;
+  const { hero, lcm, society, workshops, research: researchHeading } = content;
+  const workshopItems = workshops?.items ?? [];
   const lcmSteps = lcm.items ?? [];
   const [activeLCM, setActiveLCM] = useState(0);
+  const [showAllPapers, setShowAllPapers] = useState(false);
+  const visiblePapers = showAllPapers ? researchList : researchList.slice(0, PAPERS_SHOWN);
   const [refLCM, isLCMVisible] = useIntersectionObserver<HTMLDivElement>({ threshold: 0.2 });
   const [refResearch, isResearchVisible] = useIntersectionObserver<HTMLDivElement>({ threshold: 0.1 });
 
@@ -175,6 +187,69 @@ export default function EdtechLabView({ research: researchList, content }: { res
         </section>
         )}
 
+        {/* Active Learning workshops */}
+        {(workshopItems.length > 0 || workshops?.body) && (
+          <section className="py-20 px-6">
+            <div className="section-container">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.3 }}
+                className="text-center mb-10"
+              >
+                <h2 className="text-3xl md:text-4xl font-heading font-bold mb-3">
+                  <GradientTitle title={workshops.title} highlight={workshops.highlight} />
+                </h2>
+                {workshops.subtitle && <p className="text-muted font-body max-w-lg mx-auto">{workshops.subtitle}</p>}
+              </motion.div>
+
+              {workshops.body && (
+                <RichText
+                  html={workshops.body}
+                  className="max-w-3xl mx-auto mb-10 text-muted font-body leading-relaxed text-sm md:text-base"
+                />
+              )}
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {workshopItems.map((item, i) => (
+                  <motion.div
+                    key={item.title || i}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ delay: i * 0.1 }}
+                    className="glass-card p-6 flex flex-col group transition-all duration-300 hover:border-accent/40"
+                  >
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="w-11 h-11 rounded-xl bg-accent/10 border border-accent/15 flex items-center justify-center flex-shrink-0">
+                        <DynamicIcon name={item.icon || "Users"} className="w-5 h-5 text-accent" />
+                      </div>
+                      {item.meta && <span className="text-xs text-muted font-body">{item.meta}</span>}
+                    </div>
+                    <h3 className="text-lg font-heading font-semibold mb-2 group-hover:text-accent transition-colors">
+                      {item.title}
+                    </h3>
+                    {item.text && (
+                      <p className="text-sm text-muted font-body leading-relaxed whitespace-pre-line mb-4">{item.text}</p>
+                    )}
+                    {item.link && (
+                      <a
+                        href={item.link}
+                        target={item.link.startsWith("/") ? undefined : "_blank"}
+                        rel={item.link.startsWith("/") ? undefined : "noopener noreferrer"}
+                        className="mt-auto inline-flex items-center gap-1.5 text-sm font-body font-medium"
+                      >
+                        Learn more
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    )}
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
         {/* Research Feed */}
         <section className="py-20 px-6 bg-[var(--surface-alt)]" ref={refResearch}>
           <div className="section-container">
@@ -194,12 +269,12 @@ export default function EdtechLabView({ research: researchList, content }: { res
             {researchList.length === 0 && <EmptyState>Research will appear here soon.</EmptyState>}
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {researchList.map((paper, i) => (
+              {visiblePapers.map((paper, i) => (
                 <motion.div
                   key={paper._id}
                   initial={{ opacity: 0, y: 20 }}
                   animate={isResearchVisible ? { opacity: 1, y: 0 } : {}}
-                  transition={{ delay: i * 0.1 }}
+                  transition={{ delay: Math.min(i, 8) * 0.1 }}
                   className="relative overflow-hidden glass-card p-6 flex flex-col group rounded-2xl transition-all duration-300 hover:shadow-lg hover:shadow-accent/5 hover:border-accent/40 hover:-translate-y-1.5"
                 >
                   {/* Blueprint grid effect in background */}
@@ -237,10 +312,24 @@ export default function EdtechLabView({ research: researchList, content }: { res
                     <p className="text-sm text-muted/70 font-body italic mb-3">
                       {paper.journal}
                     </p>
-                    <RichText
-                      html={paper.abstract}
-                      className="rich-text-inline text-xs text-muted/80 font-body leading-relaxed mb-4 line-clamp-3"
-                    />
+                    {paper.abstract && (
+                      <RichText
+                        html={paper.abstract}
+                        className="rich-text-inline text-xs text-muted/80 font-body leading-relaxed mb-4 line-clamp-3"
+                      />
+                    )}
+
+                    {paperLink(paper) && (
+                      <a
+                        href={paperLink(paper)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 mb-4 text-sm font-body font-medium"
+                      >
+                        Read paper
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    )}
 
                     <div className="flex flex-wrap gap-1.5 mt-auto">
                       {paper.tags.map((tag: string) => (
@@ -256,6 +345,18 @@ export default function EdtechLabView({ research: researchList, content }: { res
                 </motion.div>
               ))}
             </div>
+
+            {researchList.length > PAPERS_SHOWN && (
+              <div className="mt-10 text-center">
+                <button
+                  type="button"
+                  onClick={() => setShowAllPapers((value) => !value)}
+                  className="px-5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-sm font-body font-medium hover:border-accent/40 hover:text-accent transition-colors cursor-pointer"
+                >
+                  {showAllPapers ? "Show fewer" : `Show all ${researchList.length} publications`}
+                </button>
+              </div>
+            )}
           </div>
         </section>
       </main>

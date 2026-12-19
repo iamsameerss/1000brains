@@ -303,7 +303,6 @@ export default function AdminTalksPage() {
                   </label>
                   <input
                     type="text"
-                    required
                     value={formData.venue}
                     onChange={(e) => setFormData({ ...formData, venue: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-sm focus:outline-none focus:ring-2 focus:ring-accent/40"
@@ -329,7 +328,6 @@ export default function AdminTalksPage() {
                 value={formData.description}
                 onChange={(val) => setFormData({ ...formData, description: val })}
                 placeholder="Enter talk summary..."
-                required
                 rows={8}
               />
               <PublishToggle

@@ -24,8 +24,13 @@ export const DEFAULT_SETTINGS = {
   },
   cvUrl: "",
   phdScholars: [
-    { name: "Adithi Iyer", institution: "IIT Gandhinagar", topic: "Augmented Podcasts in MOOC Environments" },
-    { name: "Devesh Kumar", institution: "IIT Gandhinagar", topic: "Visual Design Impact on Learning Outcomes" },
-    { name: "Pyla Gangatathalli", institution: "IIT Gandhinagar", topic: "Scalable Pedagogical Frameworks for Digital Education" },
+    // PhD students co-guided, as listed on ssameers.wordpress.com/students.
+    { name: "Meera Iyer", institution: "Amity University (graduated 2022)", topic: "Self Integration In Cyberspace Scale (SICS) for Adolescents" },
+    {
+      name: "Ganesh Lokhande",
+      institution: "Symbiosis International University (joined 2020)",
+      topic: "Instructional Design of MOOCs: Developing an Interactive Constructor for Creating eLearning Videos",
+    },
+    { name: "Jatin Ambasana", institution: "IIT Bombay (joined 2021)", topic: "" },
   ],
 };

@@ -12,7 +12,7 @@ export interface IFilm {
   thumbnail: string;
   videoUrl?: string;
   awards: string[];
-  year: number;
+  year?: number;
   featured: boolean;
   order: number;
   published?: boolean;

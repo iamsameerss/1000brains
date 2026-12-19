@@ -1,9 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import type { ITalk, Serialized } from "@/types";
 import { motion } from "framer-motion";
 import { useIntersectionObserver } from "@/hooks/useIntersectionObserver";
-import { Mic, Calendar, MapPin } from "lucide-react";
+import { Mic, Calendar, MapPin, FileText } from "lucide-react";
 import type { PageBlocks } from "@/lib/page-content";
 import GradientTitle from "@/components/ui/GradientTitle";
 import RichText from "@/components/ui/RichText";
@@ -28,7 +29,11 @@ const typeStyles: Record<string, string> = {
   "guest-lecture": "bg-purple-500/10 text-purple-600 dark:text-purple-400",
 };
 
+const TALKS_SHOWN = 6;
+
 export default function InterdisciplinaryView({ talks: talksList, content }: { talks: TalkItem[]; content: PageBlocks }) {
+  const [showAllTalks, setShowAllTalks] = useState(false);
+  const visibleTalks = showAllTalks ? talksList : talksList.slice(0, TALKS_SHOWN);
   const { hero, percussion, intersections, talks: talksHeading } = content;
   const intersectionItems = intersections.items ?? [];
   const [refPercussion, isPercussionVisible] = useIntersectionObserver<HTMLDivElement>({ threshold: 0.1 });
@@ -182,12 +187,12 @@ export default function InterdisciplinaryView({ talks: talksList, content }: { t
 
             {talksList.length === 0 && <EmptyState>Talks will appear here soon.</EmptyState>}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {talksList.map((talk, i) => (
+              {visibleTalks.map((talk, i) => (
                 <motion.div
                   key={talk._id}
                   initial={{ opacity: 0, y: 20 }}
                   animate={isTalksVisible ? { opacity: 1, y: 0 } : {}}
-                  transition={{ delay: i * 0.1 }}
+                  transition={{ delay: Math.min(i, 6) * 0.1 }}
                   className="glass-card p-6 group"
                 >
                   <div className="flex items-center gap-3 mb-4">
@@ -204,25 +209,53 @@ export default function InterdisciplinaryView({ talks: talksList, content }: { t
                     {talk.title}
                   </h3>
 
-                  <RichText html={talk.description} className="text-sm text-muted font-body leading-relaxed mb-4" />
+                  {talk.description && (
+                    <RichText html={talk.description} className="text-sm text-muted font-body leading-relaxed mb-4" />
+                  )}
 
                   <div className="flex flex-wrap gap-4 text-xs text-muted font-body">
                     <span className="flex items-center gap-1.5">
                       <Calendar className="w-3.5 h-3.5" />
                       {formatTalkDate(talk.date)}
                     </span>
-                    <span className="flex items-center gap-1.5">
-                      <MapPin className="w-3.5 h-3.5" />
-                      {talk.venue}
-                    </span>
+                    {talk.venue && (
+                      <span className="flex items-center gap-1.5">
+                        <MapPin className="w-3.5 h-3.5" />
+                        {talk.venue}
+                      </span>
+                    )}
                     <span className="flex items-center gap-1.5">
                       <Mic className="w-3.5 h-3.5" />
                       {talk.event}
                     </span>
                   </div>
+
+                  {talk.slidesUrl && (
+                    <a
+                      href={talk.slidesUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-4 inline-flex items-center gap-1.5 text-sm font-body font-medium"
+                    >
+                      <FileText className="w-3.5 h-3.5" />
+                      Slides
+                    </a>
+                  )}
                 </motion.div>
               ))}
             </div>
+
+            {talksList.length > TALKS_SHOWN && (
+              <div className="mt-10 text-center">
+                <button
+                  type="button"
+                  onClick={() => setShowAllTalks((value) => !value)}
+                  className="px-5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-sm font-body font-medium hover:border-accent/40 hover:text-accent transition-colors cursor-pointer"
+                >
+                  {showAllTalks ? "Show fewer" : `Show all ${talksList.length} talks`}
+                </button>
+              </div>
+            )}
           </div>
         </section>
       </main>

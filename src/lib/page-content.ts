@@ -172,6 +172,17 @@ export const PAGE_DEFS: PageDef[] = [
         },
       },
       {
+        key: "workshops",
+        label: "Active Learning workshops",
+        help: "Hidden on the site until it has an introduction or at least one workshop.",
+        fields: { ...HEADING, body: "Introduction" },
+        items: {
+          label: "Workshop",
+          fields: { title: "Workshop name", meta: "Format / duration", text: "Description", icon: "Icon", link: "Link (optional)" },
+        },
+        defaults: { title: "Active Learning", highlight: "Workshops", subtitle: "Faculty development workshops on learner-centred teaching", items: [] },
+      },
+      {
         key: "research",
         label: "Research section",
         help: "Papers are edited under Research.",

@@ -79,9 +79,9 @@ export default function AdminFilmsPage() {
       subtitle: film.subtitle || "",
       description: film.description || "",
       category: film.category,
-      year: film.year,
+      year: film.year ?? 0,
       featured: film.featured,
-      awards: film.awards.join(", "),
+      awards: film.awards.join("\n"),
       thumbnail: film.thumbnail || "",
       videoUrl: film.videoUrl || "",
     });
@@ -92,8 +92,10 @@ export default function AdminFilmsPage() {
     e.preventDefault();
     const payload = {
       ...formData,
+      // 0 / empty means no known year.
+      year: formData.year || null,
       awards: formData.awards
-        .split(",")
+        .split("\n")
         .map((s) => s.trim())
         .filter(Boolean),
     };
@@ -207,7 +209,7 @@ export default function AdminFilmsPage() {
                         {film.category}
                       </span>
                     </td>
-                    <td className="p-4 hidden md:table-cell text-muted">{film.year}</td>
+                    <td className="p-4 hidden md:table-cell text-muted">{film.year || "—"}</td>
                     <td className="p-4 hidden lg:table-cell">
                       <div className="flex gap-1 flex-wrap">
                         {film.awards.slice(0, 2).map((a) => (
@@ -288,12 +290,13 @@ export default function AdminFilmsPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold mb-1 text-muted">Year</label>
+                  <label className="block text-xs font-semibold mb-1 text-muted">Year (optional)</label>
                   <input
                     type="number"
-                    required
-                    value={formData.year}
-                    onChange={(e) => setFormData({ ...formData, year: parseInt(e.target.value) || 2024 })}
+                    min={1900}
+                    max={2100}
+                    value={formData.year || ""}
+                    onChange={(e) => setFormData({ ...formData, year: parseInt(e.target.value) || 0 })}
                     className="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-sm focus:outline-none focus:ring-2 focus:ring-accent/40"
                   />
                 </div>
@@ -320,11 +323,14 @@ export default function AdminFilmsPage() {
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-semibold mb-1 text-muted">Awards (comma-separated)</label>
-                <input
-                  type="text"
+                <label htmlFor="film-awards" className="block text-xs font-semibold mb-1 text-muted">
+                  Awards (one per line)
+                </label>
+                <textarea
+                  id="film-awards"
+                  rows={3}
                   value={formData.awards}
-                  placeholder="e.g. Best Film - EdTech Awards, Helsinki Nominee"
+                  placeholder={"e.g. Best Film, EdTech Awards\nNominee, Helsinki Education Film Festival"}
                   onChange={(e) => setFormData({ ...formData, awards: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-sm focus:outline-none focus:ring-2 focus:ring-accent/40"
                 />

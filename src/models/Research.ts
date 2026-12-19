@@ -8,7 +8,7 @@ const ResearchSchema = new Schema<IResearch>(
     authors: [{ type: String }],
     journal: { type: String, required: true },
     year: { type: Number, required: true },
-    abstract: { type: String, required: true, set: sanitizeRichText },
+    abstract: { type: String, default: "", set: sanitizeRichText },
     doi: { type: String },
     pdfUrl: { type: String },
     tags: [{ type: String }],

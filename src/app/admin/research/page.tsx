@@ -381,7 +381,6 @@ export default function AdminResearchPage() {
                  value={formData.abstract}
                  onChange={(val) => setFormData({ ...formData, abstract: val })}
                  placeholder="Enter research paper abstract..."
-                 required
                  rows={8}
                />
               <PublishToggle

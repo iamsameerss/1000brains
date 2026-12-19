@@ -142,14 +142,16 @@ export default function GlobalClassroomView({
                         platformColors[course.platform] || "bg-gray-500/10 text-gray-500"
                       }`}
                     >
-                      {course.platform}
+                      {course.platform === "other" ? "Course" : course.platform}
                     </span>
-                    <div className="flex items-center gap-1.5 text-muted">
-                      <Users className="w-4 h-4" />
-                      <span className="text-sm font-body">
-                        {formatNumber(course.enrollments)}
-                      </span>
-                    </div>
+                    {course.enrollments > 0 && (
+                      <div className="flex items-center gap-1.5 text-muted">
+                        <Users className="w-4 h-4" />
+                        <span className="text-sm font-body">
+                          {formatNumber(course.enrollments)}
+                        </span>
+                      </div>
+                    )}
                   </div>
 
                   <h3 className="text-lg font-heading font-semibold mb-2 group-hover:text-accent transition-colors">

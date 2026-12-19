@@ -15,7 +15,8 @@ const FilmSchema = new Schema<IFilm>(
     thumbnail: { type: String, default: "" },
     videoUrl: { type: String },
     awards: [{ type: String }],
-    year: { type: Number, required: true },
+    // Optional: some archive films have no known release year.
+    year: { type: Number, min: 1900, max: 2100 },
     featured: { type: Boolean, default: false },
     order: { type: Number, default: 0 },
     // Drafts are hidden from the public site until published.

@@ -70,7 +70,10 @@ export function sanitizeRichText(value: unknown): string {
 
 /** Plain text, for excerpts and search: tags removed, whitespace collapsed. */
 export function toPlainText(html: string): string {
-  return sanitizeHtml(html, { allowedTags: [], allowedAttributes: {} })
+  // Block boundaries (paragraphs, table cells, line breaks) become spaces so
+  // words from neighbouring blocks don't run together.
+  const spaced = html.replace(/<(?:\/?(?:p|div|li|td|th|tr|h[1-6]|blockquote|figcaption)\b[^>]*|br\s*\/?)>/gi, " $&");
+  return sanitizeHtml(spaced, { allowedTags: [], allowedAttributes: {} })
     .replace(/&nbsp;/g, " ")
     .replace(/\s+/g, " ")
     .trim();
