@@ -60,10 +60,10 @@ export default function Navbar({ navigation, settings }: { navigation: INavigati
   const highlighted = hovered ?? current;
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 md:px-5">
+    <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3">
       <div
         className={cn(
-          "mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 rounded-full border px-3 pl-4 transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300 md:h-16",
+          "mx-auto flex h-14 max-w-[1224px] items-center justify-between gap-6 rounded-full border px-3 pl-4 md:px-5 transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300 md:h-16",
           scrolled
             ? "border-card-border bg-background/75 shadow-[0_8px_30px_var(--shadow-color)] backdrop-blur-xl"
             : "border-transparent bg-transparent",
@@ -72,7 +72,7 @@ export default function Navbar({ navigation, settings }: { navigation: INavigati
         <Logo text={logoText} />
 
         <nav aria-label="Main" className="hidden lg:block" onPointerLeave={() => setHovered(null)}>
-          <ul className="flex items-center gap-0.5">
+          <ul className="flex items-center gap-1 xl:gap-2">
             {items.map((item) => {
               const active = item.href === current;
               return (
