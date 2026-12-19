@@ -34,7 +34,7 @@ const TALKS_SHOWN = 6;
 export default function InterdisciplinaryView({ talks: talksList, content }: { talks: TalkItem[]; content: PageBlocks }) {
   const [showAllTalks, setShowAllTalks] = useState(false);
   const visibleTalks = showAllTalks ? talksList : talksList.slice(0, TALKS_SHOWN);
-  const { hero, percussion, intersections, talks: talksHeading } = content;
+  const { hero, percussion, intersections, talks: talksHeading, archive } = content;
   const intersectionItems = intersections.items ?? [];
   const [refPercussion, isPercussionVisible] = useIntersectionObserver<HTMLDivElement>({ threshold: 0.1 });
   const [refIntersection, isIntersectionVisible] = useIntersectionObserver<HTMLDivElement>({ threshold: 0.1 });
@@ -255,6 +255,23 @@ export default function InterdisciplinaryView({ talks: talksList, content }: { t
                   {showAllTalks ? "Show fewer" : `Show all ${talksList.length} talks`}
                 </button>
               </div>
+            )}
+
+            {archive?.body && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                className="mt-16 max-w-4xl mx-auto"
+              >
+                {archive.title && (
+                  <h3 className="text-2xl font-heading font-bold mb-6 text-center">{archive.title}</h3>
+                )}
+                <RichText
+                  html={archive.body}
+                  className="glass-card p-6 md:p-8 text-sm text-muted font-body leading-relaxed"
+                />
+              </motion.div>
             )}
           </div>
         </section>

@@ -282,6 +282,13 @@ export const PAGE_DEFS: PageDef[] = [
         fields: HEADING,
         defaults: { title: "Speaking &", highlight: "Workshops", subtitle: "Design thinking keynotes, workshops, and guest lectures" },
       },
+      {
+        key: "archive",
+        label: "Earlier presentations",
+        help: "Shown below the talks. Hidden on the site while the list is empty.",
+        fields: { title: "Heading", body: "List of presentations" },
+        defaults: { title: "Earlier presentations", body: "" },
+      },
     ],
   },
   {
