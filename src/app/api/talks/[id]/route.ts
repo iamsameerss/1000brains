@@ -9,7 +9,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     const { id } = await params;
     await connectDB();
     const talk = await Talk.findById(id);
-    if (!talk) return NextResponse.json({ error: "Not found" }, { status: 404 });
+    // Drafts are only visible to admins.
+    if (!talk || (talk.published === false && !(await auth())?.user)) return NextResponse.json({ error: "Not found" }, { status: 404 });
     return NextResponse.json(talk);
   } catch {
     return NextResponse.json({ error: "Failed to fetch" }, { status: 500 });

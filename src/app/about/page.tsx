@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import SiteShell from "@/components/layout/SiteShell";
-import { getSettings } from "@/lib/data";
+import { getPageContent, getSettings } from "@/lib/data";
 import AboutView from "./AboutView";
 
 export const revalidate = 300;
@@ -11,11 +11,11 @@ export const metadata: Metadata = {
 };
 
 export default async function AboutPage() {
-  const settings = await getSettings();
+  const [settings, content] = await Promise.all([getSettings(), getPageContent("about")]);
 
   return (
     <SiteShell>
-      <AboutView settings={settings} />
+      <AboutView settings={settings} content={content} />
     </SiteShell>
   );
 }

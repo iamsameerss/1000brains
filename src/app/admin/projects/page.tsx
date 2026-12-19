@@ -1,15 +1,19 @@
 "use client";
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
+import { DraftBadge, PublishToggle } from "@/components/admin/PublishControls";
 import { Plus, Edit2, Trash2, Box, Search, X } from "lucide-react";
 import RichTextArea from "@/components/admin/RichTextArea";
+import ImageField from "@/components/admin/ImageField";
 
 interface ProjectItem {
+  published?: boolean;
   _id: string;
   title: string;
   category: string;
   description: string;
   tools: string[];
+  images?: string[];
   featured: boolean;
 }
 
@@ -20,10 +24,12 @@ export default function AdminProjectsPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<ProjectItem | null>(null);
   const [formData, setFormData] = useState({
+    published: true,
     title: "",
     category: "3d-visualization",
     description: "",
     tools: "",
+    image: "",
     featured: false,
   });
 
@@ -41,10 +47,12 @@ export default function AdminProjectsPage() {
   const openAddModal = () => {
     setEditingItem(null);
     setFormData({
+      published: true,
       title: "",
       category: "3d-visualization",
       description: "",
       tools: "",
+      image: "",
       featured: false,
     });
     setModalOpen(true);
@@ -53,10 +61,12 @@ export default function AdminProjectsPage() {
   const openEditModal = (item: ProjectItem) => {
     setEditingItem(item);
     setFormData({
+      published: item.published !== false,
       title: item.title,
       category: item.category,
       description: item.description || "",
       tools: item.tools.join(", "),
+      image: item.images?.[0] || "",
       featured: item.featured,
     });
     setModalOpen(true);
@@ -64,8 +74,12 @@ export default function AdminProjectsPage() {
 
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    // The form edits the main image; any further images are kept as they are.
+    const { image, ...fields } = formData;
+    const otherImages = (editingItem?.images ?? []).slice(1);
     const payload = {
-      ...formData,
+      ...fields,
+      images: image ? [image, ...otherImages] : otherImages,
       tools: formData.tools
         .split(",")
         .map((s) => s.trim())
@@ -169,7 +183,7 @@ export default function AdminProjectsPage() {
                     transition={{ delay: i * 0.03 }}
                     className="border-b border-[var(--border)] last:border-0 hover:bg-[var(--surface-alt)] transition-colors"
                   >
-                    <td className="p-4 font-medium">{item.title}</td>
+                    <td className="p-4 font-medium">{item.title}<DraftBadge published={item.published} /></td>
                     <td className="p-4 hidden md:table-cell">
                       <span className="px-2 py-1 rounded-lg bg-primary/8 text-primary text-xs capitalize">
                         {item.category}
@@ -294,6 +308,15 @@ export default function AdminProjectsPage() {
                  required
                  rows={8}
                />
+              <ImageField
+                label="Image"
+                value={formData.image}
+                onChange={(image) => setFormData({ ...formData, image })}
+              />
+              <PublishToggle
+                checked={formData.published}
+                onChange={(published) => setFormData({ ...formData, published })}
+              />
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"

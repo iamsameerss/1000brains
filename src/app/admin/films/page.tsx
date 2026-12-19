@@ -2,10 +2,13 @@
 
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
+import { DraftBadge, PublishToggle } from "@/components/admin/PublishControls";
 import { Plus, Edit2, Trash2, Film as FilmIcon, Award, Search, X } from "lucide-react";
 import RichTextArea from "@/components/admin/RichTextArea";
+import ImageField from "@/components/admin/ImageField";
 
 interface FilmItem {
+  published?: boolean;
   _id: string;
   title: string;
   subtitle: string;
@@ -25,6 +28,7 @@ export default function AdminFilmsPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<FilmItem | null>(null);
   const [formData, setFormData] = useState({
+    published: true,
     title: "",
     subtitle: "",
     description: "",
@@ -53,6 +57,7 @@ export default function AdminFilmsPage() {
   const openAddModal = () => {
     setEditingItem(null);
     setFormData({
+      published: true,
       title: "",
       subtitle: "",
       description: "",
@@ -69,6 +74,7 @@ export default function AdminFilmsPage() {
   const openEditModal = (film: FilmItem) => {
     setEditingItem(film);
     setFormData({
+      published: film.published !== false,
       title: film.title,
       subtitle: film.subtitle || "",
       description: film.description || "",
@@ -192,7 +198,7 @@ export default function AdminFilmsPage() {
                   >
                     <td className="p-4">
                       <div>
-                        <p className="font-medium">{film.title}</p>
+                        <p className="font-medium">{film.title}<DraftBadge published={film.published} /></p>
                         <p className="text-xs text-muted">{film.subtitle}</p>
                       </div>
                     </td>
@@ -332,6 +338,15 @@ export default function AdminFilmsPage() {
                  required
                  rows={8}
                />
+              <ImageField
+                label="Thumbnail (shown on the film card)"
+                value={formData.thumbnail}
+                onChange={(thumbnail) => setFormData({ ...formData, thumbnail })}
+              />
+              <PublishToggle
+                checked={formData.published}
+                onChange={(published) => setFormData({ ...formData, published })}
+              />
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"

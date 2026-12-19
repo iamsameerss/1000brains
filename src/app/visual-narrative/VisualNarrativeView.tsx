@@ -2,6 +2,11 @@
 
 import { useState } from "react";
 import type { IFilm, IProject, Serialized } from "@/types";
+import type { PageBlocks } from "@/lib/page-content";
+import GradientTitle from "@/components/ui/GradientTitle";
+import RichText from "@/components/ui/RichText";
+import CoverImage from "@/components/ui/CoverImage";
+import EmptyState from "@/components/ui/EmptyState";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Film,
@@ -19,97 +24,8 @@ function getYouTubeEmbedUrl(url?: string): string | null {
     ? `https://www.youtube.com/embed/${match[2]}`
     : null;
 }
-// Items come from the database (`_id`) or the built-in demo lists (`id`).
-type FilmItem = {
-  _id?: string;
-  id?: string;
-  title: string;
-  subtitle: string;
-  category: string;
-  year: number;
-  awards: string[];
-  description: string;
-  thumbnail?: string;
-  videoUrl?: string;
-};
-
-type ProjectItem = {
-  _id?: string;
-  id?: string;
-  title: string;
-  description: string;
-  category?: string;
-  tools?: string[];
-  images?: string[];
-};
-
-// Demo content, shown when the database has none
-const films: FilmItem[] = [
-  {
-    id: "1",
-    title: "The Quest",
-    subtitle: "Helsinki Education Film Festival Nominee",
-    category: "documentary",
-    year: 2019,
-    awards: ["Helsinki Nominee", "National Science Film Festival Nominee"],
-    description:
-      "An award-nominated documentary exploring the intersection of education and technology in modern India.",
-    thumbnail: "",
-  },
-  {
-    id: "2",
-    title: "Learning Reimagined",
-    subtitle: "Educational Film on Digital Pedagogy",
-    category: "educational",
-    year: 2021,
-    awards: ["Best Educational Film - EdTech Awards"],
-    description:
-      "A deep dive into how technology is transforming the traditional classroom experience.",
-    thumbnail: "",
-  },
-  {
-    id: "3",
-    title: "Rhythms of Design",
-    subtitle: "Short Film on Creative Process",
-    category: "short",
-    year: 2022,
-    awards: [],
-    description:
-      "A visual exploration of how rhythm and percussion influence the design process.",
-    thumbnail: "",
-  },
-];
-
-const projects3D: ProjectItem[] = [
-  {
-    id: "1",
-    title: "Architectural Visualization",
-    category: "3d-visualization",
-    tools: ["Blender", "3ds Max"],
-    description: "Photorealistic architectural renders for educational institutions.",
-  },
-  {
-    id: "2",
-    title: "Character Animation Series",
-    category: "3d-visualization",
-    tools: ["Maya", "ZBrush"],
-    description: "Educational character animations for MOOC platform content.",
-  },
-  {
-    id: "3",
-    title: "Product Visualization",
-    category: "3d-visualization",
-    tools: ["Blender", "Substance Painter"],
-    description: "High-fidelity product renders for design portfolio presentations.",
-  },
-];
-
-const calligraphyWorks: ProjectItem[] = [
-  { id: "1", title: "Devanagari Script Series", description: "Traditional Indian calligraphy exploring form and rhythm." },
-  { id: "2", title: "Modern Lettering", description: "Contemporary hand-lettering with a digital twist." },
-  { id: "3", title: "Typography Experiments", description: "Experimental letterforms blending tradition with innovation." },
-  { id: "4", title: "Festival Greetings Collection", description: "Handcrafted greeting designs for cultural celebrations." },
-];
+type FilmItem = Serialized<IFilm>;
+type ProjectItem = Serialized<IProject>;
 
 const tabs = [
   { id: "films", label: "Films Archive", icon: Film },
@@ -120,22 +36,21 @@ const tabs = [
 type TabId = (typeof tabs)[number]["id"];
 
 export default function VisualNarrativeView({
-  films: dbFilms,
-  projects: dbProjects,
+  films: filmsList,
+  projects: projectsList,
+  content,
 }: {
-  films: Serialized<IFilm>[];
-  projects: Serialized<IProject>[];
+  films: FilmItem[];
+  projects: ProjectItem[];
+  content: PageBlocks;
 }) {
   const [activeTab, setActiveTab] = useState<TabId>("films");
   const [selectedFilm, setSelectedFilm] = useState<string | null>(null);
-  const filmsList: FilmItem[] = dbFilms.length > 0 ? dbFilms : films;
-  const projectsList: ProjectItem[] = dbProjects;
+  const hero = content.hero;
 
   const displayFilms = filmsList;
-  const filtered3D = projectsList.filter((p) => p.category === "3d-visualization");
-  const display3D = filtered3D.length > 0 ? filtered3D : projects3D;
-  const filteredCalligraphy = projectsList.filter((p) => p.category === "calligraphy");
-  const displayCalligraphy = filteredCalligraphy.length > 0 ? filteredCalligraphy : calligraphyWorks;
+  const display3D = projectsList.filter((p) => p.category === "3d-visualization");
+  const displayCalligraphy = projectsList.filter((p) => p.category === "calligraphy");
 
   return (
     <>
@@ -148,16 +63,15 @@ export default function VisualNarrativeView({
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7 }}
             >
-              <p className="text-accent text-sm font-body tracking-wider uppercase mb-3">
-                Animator · Film-maker · Designer · Calligrapher
-              </p>
+              {hero.eyebrow && (
+                <p className="text-accent text-sm font-body tracking-wider uppercase mb-3">{hero.eyebrow}</p>
+              )}
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-heading font-bold mb-4">
-                Visual Narrative{" "}
-                <span className="gradient-text">& Design</span>
+                <GradientTitle title={hero.title} highlight={hero.highlight} />
               </h1>
-              <p className="text-muted font-body max-w-2xl text-lg leading-relaxed">
-                Creating compelling stories through film, 3D visualization, and the timeless art of calligraphy — where every frame and stroke carries meaning.
-              </p>
+              {hero.subtitle && (
+                <p className="text-muted font-body max-w-2xl text-lg leading-relaxed">{hero.subtitle}</p>
+              )}
             </motion.div>
           </div>
         </section>
@@ -199,19 +113,23 @@ export default function VisualNarrativeView({
                   exit={{ opacity: 0, y: -20 }}
                   transition={{ duration: 0.4 }}
                 >
+                  {displayFilms.length === 0 && <EmptyState>Films will appear here soon.</EmptyState>}
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {displayFilms.map((film, i) => (
                       <motion.div
-                        key={film.id || film._id}
+                        key={film._id}
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: i * 0.1 }}
                         className="glass-card overflow-hidden group cursor-pointer"
-                        onClick={() => setSelectedFilm(film.id || film._id || null)}
+                        onClick={() => setSelectedFilm(film._id || null)}
                       >
-                        {/* Thumbnail placeholder */}
                         <div className="relative aspect-video bg-gradient-to-br from-primary/10 to-accent/10 flex items-center justify-center">
-                          <Film className="w-12 h-12 text-primary/30" />
+                          {film.thumbnail ? (
+                            <CoverImage src={film.thumbnail} alt={film.title} />
+                          ) : (
+                            <Film className="w-12 h-12 text-primary/30" />
+                          )}
                           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center">
                             <Play className="w-12 h-12 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
                           </div>
@@ -226,12 +144,10 @@ export default function VisualNarrativeView({
                           <p className="text-sm text-muted font-body mb-3">
                             {film.subtitle}
                           </p>
-                          {film.description && (
-                            <p
-                              className="text-xs text-muted/80 font-body leading-relaxed mb-4 line-clamp-3"
-                              dangerouslySetInnerHTML={{ __html: film.description }}
-                            />
-                          )}
+                          <RichText
+                            html={film.description}
+                            className="rich-text-inline text-xs text-muted/80 font-body leading-relaxed mb-4 line-clamp-3"
+                          />
                           {film.awards.length > 0 && (
                             <div className="flex flex-wrap gap-1.5">
                               {film.awards.map((award: string) => (
@@ -261,26 +177,28 @@ export default function VisualNarrativeView({
                   exit={{ opacity: 0, y: -20 }}
                   transition={{ duration: 0.4 }}
                 >
+                  {display3D.length === 0 && <EmptyState>3D work will appear here soon.</EmptyState>}
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                     {display3D.map((project, i) => (
                       <motion.div
-                        key={project.id || project._id}
+                        key={project._id}
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: i * 0.1 }}
                         className="glass-card overflow-hidden group"
                       >
-                        <div className="aspect-square bg-gradient-to-br from-primary/8 to-accent/8 flex items-center justify-center">
-                          <Box className="w-16 h-16 text-primary/20 group-hover:text-primary/40 transition-colors" />
+                        <div className="relative aspect-square bg-gradient-to-br from-primary/8 to-accent/8 flex items-center justify-center">
+                          {project.images?.[0] ? (
+                            <CoverImage src={project.images[0]} alt={project.title} />
+                          ) : (
+                            <Box className="w-16 h-16 text-primary/20 group-hover:text-primary/40 transition-colors" />
+                          )}
                         </div>
                         <div className="p-5">
                           <h3 className="font-heading font-semibold mb-2">
                             {project.title}
                           </h3>
-                          <p
-                            className="text-sm text-muted font-body mb-3"
-                            dangerouslySetInnerHTML={{ __html: project.description }}
-                          />
+                          <RichText html={project.description} className="text-sm text-muted font-body mb-3" />
                           <div className="flex flex-wrap gap-1.5">
                             {(project.tools ?? []).map((tool) => (
                               <span
@@ -307,31 +225,33 @@ export default function VisualNarrativeView({
                   exit={{ opacity: 0, y: -20 }}
                   transition={{ duration: 0.4 }}
                 >
+                  {displayCalligraphy.length === 0 && <EmptyState>Calligraphy will appear here soon.</EmptyState>}
                   <div className="columns-1 sm:columns-2 lg:columns-3 gap-6 space-y-6">
                     {displayCalligraphy.map((work, i) => (
                       <motion.div
-                        key={work.id || work._id}
+                        key={work._id}
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: i * 0.1 }}
                         className="glass-card overflow-hidden break-inside-avoid group"
                       >
-                        <div
-                          className="bg-gradient-to-br from-primary/6 to-accent/6 flex items-center justify-center"
-                          style={{
-                            height: `${180 + (i % 3) * 60}px`,
-                          }}
-                        >
-                          <Brush className="w-12 h-12 text-accent/20 group-hover:text-accent/40 transition-colors" />
-                        </div>
+                        {work.images?.[0] ? (
+                          // Natural height keeps the masonry layout of real artwork.
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={work.images[0]} alt={work.title} className="w-full h-auto block" loading="lazy" />
+                        ) : (
+                          <div
+                            className="bg-gradient-to-br from-primary/6 to-accent/6 flex items-center justify-center"
+                            style={{ height: `${180 + (i % 3) * 60}px` }}
+                          >
+                            <Brush className="w-12 h-12 text-accent/20 group-hover:text-accent/40 transition-colors" />
+                          </div>
+                        )}
                         <div className="p-5">
                           <h3 className="font-heading font-semibold mb-1">
                             {work.title}
                           </h3>
-                          <p
-                            className="text-sm text-muted font-body"
-                            dangerouslySetInnerHTML={{ __html: work.description }}
-                          />
+                          <RichText html={work.description} className="text-sm text-muted font-body" />
                         </div>
                       </motion.div>
                     ))}
@@ -345,7 +265,7 @@ export default function VisualNarrativeView({
         {/* Film Detail Modal */}
         <AnimatePresence>
           {selectedFilm && (() => {
-            const filmItem = filmsList.find(f => (f.id || f._id) === selectedFilm) || films.find(f => f.id === selectedFilm);
+            const filmItem = filmsList.find((f) => f._id === selectedFilm);
             if (!filmItem) return null;
             const embedUrl = getYouTubeEmbedUrl(filmItem.videoUrl);
 
@@ -383,6 +303,8 @@ export default function VisualNarrativeView({
                         allowFullScreen
                         className="w-full h-full border-0"
                       />
+                    ) : filmItem.thumbnail ? (
+                      <CoverImage src={filmItem.thumbnail} alt={filmItem.title} />
                     ) : (
                       <div className="w-full h-full bg-gradient-to-br from-primary/20 to-accent/20 flex flex-col items-center justify-center text-center p-6">
                         <Film className="w-16 h-16 text-accent/30 mb-3" />
@@ -408,12 +330,7 @@ export default function VisualNarrativeView({
                     </div>
 
                     {/* Description */}
-                    <div className="prose prose-sm dark:prose-invert max-w-none">
-                      <p
-                        className="text-sm text-muted font-body leading-relaxed whitespace-pre-line"
-                        dangerouslySetInnerHTML={{ __html: filmItem.description }}
-                      />
-                    </div>
+                    <RichText html={filmItem.description} className="text-sm text-muted font-body leading-relaxed" />
 
                     {/* Awards list */}
                     {filmItem.awards && filmItem.awards.length > 0 && (

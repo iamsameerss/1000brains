@@ -1,10 +1,12 @@
 "use client";
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
+import { DraftBadge, PublishToggle } from "@/components/admin/PublishControls";
 import { Plus, Edit2, Trash2, MessageSquare, Search, Star, X } from "lucide-react";
 import RichTextArea from "@/components/admin/RichTextArea";
 
 interface TestimonialItem {
+  published?: boolean;
   _id: string;
   name: string;
   role: string;
@@ -21,6 +23,7 @@ export default function AdminTestimonialsPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<TestimonialItem | null>(null);
   const [formData, setFormData] = useState({
+    published: true,
     name: "",
     role: "",
     content: "",
@@ -43,6 +46,7 @@ export default function AdminTestimonialsPage() {
   const openAddModal = () => {
     setEditingItem(null);
     setFormData({
+      published: true,
       name: "",
       role: "",
       content: "",
@@ -56,6 +60,7 @@ export default function AdminTestimonialsPage() {
   const openEditModal = (item: TestimonialItem) => {
     setEditingItem(item);
     setFormData({
+      published: item.published !== false,
       name: item.name,
       role: item.role,
       content: item.content,
@@ -153,7 +158,7 @@ export default function AdminTestimonialsPage() {
             >
               <div className="flex items-start justify-between mb-3">
                 <div>
-                  <p className="font-medium font-body">{item.name}</p>
+                  <p className="font-medium font-body">{item.name}<DraftBadge published={item.published} /></p>
                   <p className="text-xs text-muted font-body">{item.role}</p>
                 </div>
                 <div className="flex items-center gap-1">
@@ -291,6 +296,10 @@ export default function AdminTestimonialsPage() {
                  required
                  rows={8}
                />
+              <PublishToggle
+                checked={formData.published}
+                onChange={(published) => setFormData({ ...formData, published })}
+              />
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"

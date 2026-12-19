@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { PORTFOLIO_HEADS } from "@/types";
 import { useIntersectionObserver } from "@/hooks/useIntersectionObserver";
-import { Film, FlaskConical, Globe, Sparkles, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import type { PageBlock } from "@/lib/page-content";
+import GradientTitle from "@/components/ui/GradientTitle";
+import DynamicIcon from "@/components/ui/DynamicIcon";
 
-const headIcons = [Film, FlaskConical, Globe, Sparkles];
-
-export default function PortfolioCards() {
+export default function PortfolioCards({ block }: { block: PageBlock }) {
+  const cards = block.items ?? [];
   const [ref, isVisible] = useIntersectionObserver<HTMLDivElement>({
     threshold: 0.15,
   });
@@ -23,25 +24,23 @@ export default function PortfolioCards() {
           className="text-center mb-12"
         >
           <h2 className="text-3xl md:text-4xl font-heading font-bold mb-3">
-            Explore the <span className="gradient-text">Portfolio</span>
+            <GradientTitle title={block.title} highlight={block.highlight} />
           </h2>
-          <p className="text-muted font-body max-w-lg mx-auto">
-            Four dimensions of a multidisciplinary creative practice
-          </p>
+          {block.subtitle && <p className="text-muted font-body max-w-lg mx-auto">{block.subtitle}</p>}
         </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {PORTFOLIO_HEADS.map((head, i) => {
-            const Icon = headIcons[i];
+          {cards.map((head, i) => {
+            const tags = (head.meta ?? "").split(",").map((t) => t.trim()).filter(Boolean);
             return (
               <motion.div
-                key={head.slug}
+                key={i}
                 initial={{ opacity: 0, y: 30 }}
                 animate={isVisible ? { opacity: 1, y: 0 } : {}}
                 transition={{ duration: 0.6, delay: i * 0.12 }}
               >
                 <Link
-                  href={`/${head.slug}`}
+                  href={head.link || "/"}
                   className="glass-card p-8 flex flex-col h-full group relative overflow-hidden rounded-2xl transition-all duration-300 hover:shadow-lg hover:shadow-accent/5 hover:border-accent/40 hover:-translate-y-1.5"
                 >
                   {/* Blueprint grid effect in background */}
@@ -52,7 +51,7 @@ export default function PortfolioCards() {
 
                   <div className="relative z-10 flex flex-col h-full">
                     <div className="w-12 h-12 rounded-2xl bg-accent/5 border border-accent/15 flex items-center justify-center mb-6 group-hover:bg-accent/15 group-hover:border-accent/30 group-hover:scale-110 transition-all duration-300">
-                      <Icon className="w-6 h-6 text-accent" />
+                      <DynamicIcon name={head.icon} className="w-6 h-6 text-accent" />
                     </div>
 
                     <h3 className="text-xl md:text-2xl font-heading font-bold mb-3 text-foreground group-hover:text-accent transition-colors duration-300">
@@ -60,11 +59,11 @@ export default function PortfolioCards() {
                     </h3>
 
                     <p className="text-muted text-sm mb-6 font-body leading-relaxed">
-                      {head.subtitle}
+                      {head.text}
                     </p>
 
                     <div className="flex flex-wrap gap-2 mb-6">
-                      {head.traits.map((trait) => (
+                      {tags.map((trait) => (
                         <span
                           key={trait}
                           className="text-xs px-3 py-1 rounded-lg bg-accent/5 text-accent font-mono border border-accent/10 group-hover:bg-accent/10 transition-colors"

@@ -5,6 +5,8 @@ import { useIntersectionObserver } from "@/hooks/useIntersectionObserver";
 import { useAnimatedCounter } from "@/hooks/useAnimatedCounter";
 import { Users, Eye, Clock, GraduationCap } from "lucide-react";
 import { formatNumber } from "@/lib/utils";
+import type { PageBlock } from "@/lib/page-content";
+import GradientTitle from "@/components/ui/GradientTitle";
 
 function StatCard({
   label,
@@ -68,7 +70,7 @@ const DEFAULT_STATS: Stats = {
   phdScholars: 3,
 };
 
-export default function ImpactCounter({ stats: statsProp }: { stats?: Stats | null }) {
+export default function ImpactCounter({ stats: statsProp, heading }: { stats?: Stats | null; heading: PageBlock }) {
   const [ref, isVisible] = useIntersectionObserver<HTMLDivElement>({
     threshold: 0.2,
   });
@@ -112,11 +114,9 @@ export default function ImpactCounter({ stats: statsProp }: { stats?: Stats | nu
           className="text-center mb-12"
         >
           <h2 className="text-3xl md:text-4xl font-heading font-bold mb-3">
-            Global <span className="gradient-text">Impact</span>
+            <GradientTitle title={heading.title} highlight={heading.highlight} />
           </h2>
-          <p className="text-muted font-body max-w-lg mx-auto">
-            Numbers that reflect a lifetime of creative and educational excellence
-          </p>
+          {heading.subtitle && <p className="text-muted font-body max-w-lg mx-auto">{heading.subtitle}</p>}
         </motion.div>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">

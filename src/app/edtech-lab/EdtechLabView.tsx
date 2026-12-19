@@ -4,99 +4,21 @@ import { useState } from "react";
 import type { IResearch, Serialized } from "@/types";
 import { motion } from "framer-motion";
 import { useIntersectionObserver } from "@/hooks/useIntersectionObserver";
-import {
-  Users,
-  Lightbulb,
-  RefreshCw,
-  MessageSquare,
-  Compass,
-} from "lucide-react";
+import { Users } from "lucide-react";
+import type { PageBlocks } from "@/lib/page-content";
+import GradientTitle from "@/components/ui/GradientTitle";
+import RichText from "@/components/ui/RichText";
+import DynamicIcon from "@/components/ui/DynamicIcon";
+import EmptyState from "@/components/ui/EmptyState";
 
-const lcmSteps = [
-  {
-    id: "discovery",
-    label: "Discovery",
-    icon: Compass,
-    description:
-      "Learners explore new concepts through curiosity-driven engagement with multimedia content and real-world problems.",
-  },
-  {
-    id: "interaction",
-    label: "Interaction",
-    icon: MessageSquare,
-    description:
-      "Collaborative dialogue, peer discussions, and teacher-guided conversations deepen understanding of concepts.",
-  },
-  {
-    id: "creation",
-    label: "Creation",
-    icon: Lightbulb,
-    description:
-      "Learners synthesize knowledge by creating artifacts — projects, presentations, prototypes, or artworks.",
-  },
-  {
-    id: "reflection",
-    label: "Reflection",
-    icon: RefreshCw,
-    description:
-      "Critical self-assessment and metacognitive practice that feeds into the next discovery cycle.",
-  },
-];
+type ResearchItem = Serialized<IResearch>;
 
-/** A research paper from the database (`_id`) or the built-in demo list (`id`). */
-type ResearchItem = {
-  _id?: string;
-  id?: string;
-  title: string;
-  authors: string[];
-  journal: string;
-  year: number;
-  tags: string[];
-  status: string;
-  abstract?: string;
-  doi?: string;
-  pdfUrl?: string;
-  fundingSource?: string;
-};
-
-const researchPapers: ResearchItem[] = [
-  {
-    id: "1",
-    title: "Augmented Podcasts as a Pedagogical Tool for Enhanced Learning in MOOCs",
-    authors: ["S. Sahasrabudhe", "A. Iyer", "D. Kumar"],
-    journal: "Journal of Educational Technology & Society",
-    year: 2023,
-    tags: ["EdTech", "Augmented Podcasts", "MOOCs"],
-    status: "published",
-    doi: "#",
-  },
-  {
-    id: "2",
-    title: "Learner-Centric MOOC Design: A Framework for Scalable Digital Pedagogy",
-    authors: ["S. Sahasrabudhe", "P. Gangatathalli"],
-    journal: "International Conference on Learning Sciences",
-    year: 2022,
-    tags: ["LCM", "MOOC Design", "Pedagogy"],
-    status: "published",
-    doi: "#",
-  },
-  {
-    id: "3",
-    title: "Impact of Visual Design on MOOC Completion Rates",
-    authors: ["S. Sahasrabudhe", "Research Team"],
-    journal: "ICSSR Funded Research",
-    year: 2024,
-    tags: ["ICSSR", "Visual Design", "Completion Rates"],
-    status: "funded",
-    fundingSource: "ICSSR",
-  },
-];
-
-export default function EdtechLabView({ research }: { research: Serialized<IResearch>[] }) {
+export default function EdtechLabView({ research: researchList, content }: { research: ResearchItem[]; content: PageBlocks }) {
+  const { hero, lcm, society, research: researchHeading } = content;
+  const lcmSteps = lcm.items ?? [];
   const [activeLCM, setActiveLCM] = useState(0);
   const [refLCM, isLCMVisible] = useIntersectionObserver<HTMLDivElement>({ threshold: 0.2 });
   const [refResearch, isResearchVisible] = useIntersectionObserver<HTMLDivElement>({ threshold: 0.1 });
-  const researchList: ResearchItem[] = research.length > 0 ? research : researchPapers;
 
   return (
     <>
@@ -109,21 +31,21 @@ export default function EdtechLabView({ research }: { research: Serialized<IRese
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7 }}
             >
-              <p className="text-accent text-sm font-body tracking-wider uppercase mb-3">
-                EdTech Researcher · Professor
-              </p>
+              {hero.eyebrow && (
+                <p className="text-accent text-sm font-body tracking-wider uppercase mb-3">{hero.eyebrow}</p>
+              )}
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-heading font-bold mb-4">
-                EdTech & Pedagogy{" "}
-                <span className="gradient-text">Lab</span>
+                <GradientTitle title={hero.title} highlight={hero.highlight} />
               </h1>
-              <p className="text-muted font-body max-w-2xl text-lg leading-relaxed">
-                Innovating education through the Learner-Centric MOOC (LCM) framework, ICSSR-funded research, and leadership in the EdTech Society.
-              </p>
+              {hero.subtitle && (
+                <p className="text-muted font-body max-w-2xl text-lg leading-relaxed">{hero.subtitle}</p>
+              )}
             </motion.div>
           </div>
         </section>
 
         {/* LCM Framework */}
+        {lcmSteps.length > 0 && (
         <section className="py-20 px-6 bg-[var(--surface-alt)]" ref={refLCM}>
           <div className="section-container">
             <motion.div
@@ -132,11 +54,9 @@ export default function EdtechLabView({ research }: { research: Serialized<IRese
               className="text-center mb-12"
             >
               <h2 className="text-3xl md:text-4xl font-heading font-bold mb-3">
-                The <span className="gradient-text">LCM Framework</span>
+                <GradientTitle title={lcm.title} highlight={lcm.highlight} />
               </h2>
-              <p className="text-muted font-body max-w-lg mx-auto">
-                A cyclical pedagogical model for learner-centric education
-              </p>
+              {lcm.subtitle && <p className="text-muted font-body max-w-lg mx-auto">{lcm.subtitle}</p>}
             </motion.div>
 
             <div className="flex flex-col lg:flex-row items-center gap-12">
@@ -152,12 +72,12 @@ export default function EdtechLabView({ research }: { research: Serialized<IRese
                   const rad = (angle * Math.PI) / 180;
                   const x = 160 + 110 * Math.cos(rad);
                   const y = 160 + 110 * Math.sin(rad);
-                  const Icon = step.icon;
                   const isActive = activeLCM === i;
 
                   return (
                     <motion.button
-                      key={step.id}
+                      key={i}
+                      aria-label={step.title}
                       onClick={() => setActiveLCM(i)}
                       className={`absolute w-16 h-16 rounded-2xl flex items-center justify-center transition-all duration-300 ${
                         isActive
@@ -170,7 +90,7 @@ export default function EdtechLabView({ research }: { research: Serialized<IRese
                       }}
                       whileHover={{ scale: isActive ? 1.1 : 1.05 }}
                     >
-                      <Icon className="w-6 h-6" />
+                      <DynamicIcon name={step.icon} className="w-6 h-6" />
                     </motion.button>
                   );
                 })}
@@ -178,8 +98,8 @@ export default function EdtechLabView({ research }: { research: Serialized<IRese
                 {/* Center label */}
                 <div className="absolute inset-0 flex items-center justify-center">
                   <div className="w-20 h-20 rounded-full border-2 border-dashed border-[var(--card-border)] flex items-center justify-center">
-                    <span className="text-xs font-heading font-bold text-muted text-center leading-tight">
-                      LCM<br />Cycle
+                    <span className="text-xs font-heading font-bold text-muted text-center leading-tight px-2">
+                      {lcm.meta}
                     </span>
                   </div>
                 </div>
@@ -194,11 +114,10 @@ export default function EdtechLabView({ research }: { research: Serialized<IRese
               <div className="flex-1 w-full">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {lcmSteps.map((step, i) => {
-                    const Icon = step.icon;
                     const isActive = activeLCM === i;
                     return (
                       <motion.button
-                        key={step.id}
+                        key={i}
                         onClick={() => setActiveLCM(i)}
                         initial={{ opacity: 0, y: 20 }}
                         animate={isLCMVisible ? { opacity: 1, y: 0 } : {}}
@@ -213,12 +132,12 @@ export default function EdtechLabView({ research }: { research: Serialized<IRese
                         <div className="relative z-10 flex flex-col h-full">
                           <div className="flex items-center gap-3 mb-2">
                             <div className="w-8 h-8 rounded-lg bg-accent/5 border border-accent/10 flex items-center justify-center text-accent group-hover:bg-accent/15 group-hover:scale-105 transition-all duration-300">
-                              <Icon className="w-4.5 h-4.5" />
+                              <DynamicIcon name={step.icon} className="w-4.5 h-4.5" />
                             </div>
-                            <h3 className="font-heading font-semibold text-foreground group-hover:text-accent transition-colors duration-300">{step.label}</h3>
+                            <h3 className="font-heading font-semibold text-foreground group-hover:text-accent transition-colors duration-300">{step.title}</h3>
                           </div>
                           <p className="text-sm text-muted font-body leading-relaxed mt-1">
-                            {step.description}
+                            {step.text}
                           </p>
                         </div>
                       </motion.button>
@@ -229,8 +148,10 @@ export default function EdtechLabView({ research }: { research: Serialized<IRese
             </div>
           </div>
         </section>
- 
+        )}
+
         {/* EdTech Society */}
+        {(society.title || society.body) && (
         <section className="py-20 px-6">
           <div className="section-container">
             <div className="relative overflow-hidden glass-card p-8 md:p-12 flex flex-col md:flex-row items-center gap-8 rounded-3xl group transition-all duration-300 hover:border-accent/40 hover:shadow-lg hover:shadow-accent/5">
@@ -242,15 +163,17 @@ export default function EdtechLabView({ research }: { research: Serialized<IRese
               </div>
               <div className="relative z-10">
                 <h2 className="text-2xl md:text-3xl font-heading font-bold mb-3 text-foreground group-hover:text-accent transition-colors duration-300">
-                  EdTech Society
+                  {society.title}
                 </h2>
-                <p className="text-muted font-body leading-relaxed max-w-2xl text-sm md:text-base">
-                  Leading institutional efforts to integrate technology into pedagogy. The EdTech Society fosters innovation in teaching methodologies, promotes best practices in digital education, and builds a community of forward-thinking educators committed to transforming learning experiences.
-                </p>
+                <RichText
+                  html={society.body}
+                  className="text-muted font-body leading-relaxed max-w-2xl text-sm md:text-base"
+                />
               </div>
             </div>
           </div>
         </section>
+        )}
 
         {/* Research Feed */}
         <section className="py-20 px-6 bg-[var(--surface-alt)]" ref={refResearch}>
@@ -261,17 +184,19 @@ export default function EdtechLabView({ research }: { research: Serialized<IRese
               className="text-center mb-12"
             >
               <h2 className="text-3xl md:text-4xl font-heading font-bold mb-3">
-                Live Research <span className="gradient-text">Feed</span>
+                <GradientTitle title={researchHeading.title} highlight={researchHeading.highlight} />
               </h2>
-              <p className="text-muted font-body max-w-lg mx-auto">
-                Latest publications, funded projects, and ongoing research
-              </p>
+              {researchHeading.subtitle && (
+                <p className="text-muted font-body max-w-lg mx-auto">{researchHeading.subtitle}</p>
+              )}
             </motion.div>
+
+            {researchList.length === 0 && <EmptyState>Research will appear here soon.</EmptyState>}
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {researchList.map((paper, i) => (
                 <motion.div
-                  key={paper.id || paper._id}
+                  key={paper._id}
                   initial={{ opacity: 0, y: 20 }}
                   animate={isResearchVisible ? { opacity: 1, y: 0 } : {}}
                   transition={{ delay: i * 0.1 }}
@@ -312,12 +237,10 @@ export default function EdtechLabView({ research }: { research: Serialized<IRese
                     <p className="text-sm text-muted/70 font-body italic mb-3">
                       {paper.journal}
                     </p>
-                    {paper.abstract && (
-                      <p
-                        className="text-xs text-muted/80 font-body leading-relaxed mb-4 line-clamp-3"
-                        dangerouslySetInnerHTML={{ __html: paper.abstract }}
-                      />
-                    )}
+                    <RichText
+                      html={paper.abstract}
+                      className="rich-text-inline text-xs text-muted/80 font-body leading-relaxed mb-4 line-clamp-3"
+                    />
 
                     <div className="flex flex-wrap gap-1.5 mt-auto">
                       {paper.tags.map((tag: string) => (

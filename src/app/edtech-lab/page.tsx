@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import SiteShell from "@/components/layout/SiteShell";
-import { getResearch } from "@/lib/data";
+import { getPageContent, getResearch } from "@/lib/data";
 import EdtechLabView from "./EdtechLabView";
 
 export const revalidate = 300;
@@ -11,11 +11,11 @@ export const metadata: Metadata = {
 };
 
 export default async function EdtechLabPage() {
-  const research = await getResearch();
+  const [research, content] = await Promise.all([getResearch(), getPageContent("edtech-lab")]);
 
   return (
     <SiteShell>
-      <EdtechLabView research={research} />
+      <EdtechLabView research={research} content={content} />
     </SiteShell>
   );
 }

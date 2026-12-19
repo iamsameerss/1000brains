@@ -13,7 +13,8 @@ export async function GET(
     const { id } = await params;
     await connectDB();
     const film = await Film.findById(id);
-    if (!film) {
+    // Drafts are only visible to admins.
+    if (!film || (film.published === false && !(await auth())?.user)) {
       return NextResponse.json({ error: "Film not found" }, { status: 404 });
     }
     return NextResponse.json(film);

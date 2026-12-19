@@ -1,8 +1,15 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import {Save, CheckCircle } from "lucide-react";
+import { Save, CheckCircle, Plus, Trash2 } from "lucide-react";
 import RichTextArea from "@/components/admin/RichTextArea";
+import ImageField from "@/components/admin/ImageField";
+
+interface Scholar {
+  name: string;
+  institution: string;
+  topic: string;
+}
 
 interface SiteSettingsForm {
   bio: string;
@@ -24,6 +31,7 @@ interface SiteSettingsForm {
     scholar: string;
   };
   cvUrl: string;
+  phdScholars: Scholar[];
 }
 
 export default function AdminSettingsPage() {
@@ -47,6 +55,7 @@ export default function AdminSettingsPage() {
       scholar: "",
     },
     cvUrl: "",
+    phdScholars: [],
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -67,6 +76,11 @@ export default function AdminSettingsPage() {
             stats: data.stats || prev.stats,
             socialLinks: { ...prev.socialLinks, ...data.socialLinks },
             cvUrl: data.cvUrl || "",
+            phdScholars: (data.phdScholars || []).map((p: Partial<Scholar>) => ({
+              name: p.name || "",
+              institution: p.institution || "",
+              topic: p.topic || "",
+            })),
           }));
         }
       })
@@ -80,7 +94,8 @@ export default function AdminSettingsPage() {
       const res = await fetch("/api/settings", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        // Rows with no name are left out.
+        body: JSON.stringify({ ...form, phdScholars: form.phdScholars.filter((p) => p.name.trim()) }),
       });
       if (res.ok) {
         setSaved(true);
@@ -105,7 +120,7 @@ export default function AdminSettingsPage() {
         <div>
           <h1 className="text-2xl font-heading font-bold">Site Settings</h1>
           <p className="text-sm text-muted font-body">
-            Configure bio, stats, social links, and CV
+            Biography, photo, impact numbers, PhD scholars, social links and CV
           </p>
         </div>
       </div>
@@ -143,10 +158,11 @@ export default function AdminSettingsPage() {
              rows={10}
            />
           <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium mb-1 text-muted">Profile Image URL</label>
-              <input type="text" value={form.profileImage} onChange={(e) => setForm({ ...form, profileImage: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-sm focus:outline-none focus:ring-2 focus:ring-accent/40" placeholder="https://..." />
-            </div>
+            <ImageField
+              label="Profile photo"
+              value={form.profileImage}
+              onChange={(profileImage) => setForm({ ...form, profileImage })}
+            />
             <div>
               <label className="block text-sm font-medium mb-1 text-muted">CV Download URL</label>
               <input type="text" value={form.cvUrl} onChange={(e) => setForm({ ...form, cvUrl: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-sm focus:outline-none focus:ring-2 focus:ring-accent/40" placeholder="https://..." />
@@ -165,6 +181,65 @@ export default function AdminSettingsPage() {
               </div>
             ))}
           </div>
+        </div>
+
+        {/* PhD Scholars */}
+        <div className="glass-card p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="font-heading font-semibold">PhD Scholars</h3>
+            <button
+              type="button"
+              onClick={() =>
+                setForm({ ...form, phdScholars: [...form.phdScholars, { name: "", institution: "", topic: "" }] })
+              }
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg border border-[var(--border)] hover:border-accent/40 hover:text-accent transition-colors cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              Add scholar
+            </button>
+          </div>
+          {form.phdScholars.length === 0 && (
+            <p className="text-sm text-muted">No scholars yet. The section is hidden on the About page until you add one.</p>
+          )}
+          {form.phdScholars.map((scholar, i) => {
+            const update = (patch: Partial<Scholar>) =>
+              setForm({
+                ...form,
+                phdScholars: form.phdScholars.map((p, j) => (j === i ? { ...p, ...patch } : p)),
+              });
+            return (
+              <div key={i} className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-2 p-3 rounded-xl border border-[var(--border)]">
+                <input
+                  value={scholar.name}
+                  onChange={(e) => update({ name: e.target.value })}
+                  placeholder="Name"
+                  required
+                  className="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-sm focus:outline-none focus:ring-2 focus:ring-accent/40"
+                />
+                <input
+                  value={scholar.institution}
+                  onChange={(e) => update({ institution: e.target.value })}
+                  placeholder="Institution"
+                  required
+                  className="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-sm focus:outline-none focus:ring-2 focus:ring-accent/40"
+                />
+                <button
+                  type="button"
+                  onClick={() => setForm({ ...form, phdScholars: form.phdScholars.filter((_, j) => j !== i) })}
+                  title="Remove"
+                  className="w-9 h-9 rounded-lg flex items-center justify-center text-muted hover:text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+                <input
+                  value={scholar.topic}
+                  onChange={(e) => update({ topic: e.target.value })}
+                  placeholder="Research topic"
+                  className="sm:col-span-3 px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-sm focus:outline-none focus:ring-2 focus:ring-accent/40"
+                />
+              </div>
+            );
+          })}
         </div>
 
         {/* Social Links */}

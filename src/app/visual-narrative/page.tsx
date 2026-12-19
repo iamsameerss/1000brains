@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import SiteShell from "@/components/layout/SiteShell";
-import { getFilms, getProjects } from "@/lib/data";
+import { getFilms, getPageContent, getProjects } from "@/lib/data";
 import VisualNarrativeView from "./VisualNarrativeView";
 
 export const revalidate = 300;
@@ -11,11 +11,11 @@ export const metadata: Metadata = {
 };
 
 export default async function VisualNarrativePage() {
-  const [films, projects] = await Promise.all([getFilms(), getProjects()]);
+  const [films, projects, content] = await Promise.all([getFilms(), getProjects(), getPageContent("visual-narrative")]);
 
   return (
     <SiteShell>
-      <VisualNarrativeView films={films} projects={projects} />
+      <VisualNarrativeView films={films} projects={projects} content={content} />
     </SiteShell>
   );
 }

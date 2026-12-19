@@ -1,11 +1,13 @@
 "use client";
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
+import { DraftBadge, PublishToggle } from "@/components/admin/PublishControls";
 import { Plus, Edit2, Trash2, BookOpen, Search, Users, X } from "lucide-react";
 import { formatNumber } from "@/lib/utils";
 import RichTextArea from "@/components/admin/RichTextArea";
 
 interface CourseItem {
+  published?: boolean;
   _id: string;
   title: string;
   platform: string;
@@ -22,6 +24,7 @@ export default function AdminCoursesPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<CourseItem | null>(null);
   const [formData, setFormData] = useState({
+    published: true,
     title: "",
     platform: "SWAYAM",
     enrollments: 0,
@@ -44,6 +47,7 @@ export default function AdminCoursesPage() {
   const openAddModal = () => {
     setEditingItem(null);
     setFormData({
+      published: true,
       title: "",
       platform: "SWAYAM",
       enrollments: 0,
@@ -57,6 +61,7 @@ export default function AdminCoursesPage() {
   const openEditModal = (item: CourseItem) => {
     setEditingItem(item);
     setFormData({
+      published: item.published !== false,
       title: item.title,
       platform: item.platform,
       enrollments: item.enrollments,
@@ -165,7 +170,7 @@ export default function AdminCoursesPage() {
                     transition={{ delay: i * 0.03 }}
                     className="border-b border-[var(--border)] last:border-0 hover:bg-[var(--surface-alt)] transition-colors"
                   >
-                    <td className="p-4 font-medium">{item.title}</td>
+                    <td className="p-4 font-medium">{item.title}<DraftBadge published={item.published} /></td>
                     <td className="p-4 hidden md:table-cell">
                       <span className="px-2 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs">
                         {item.platform}
@@ -303,6 +308,10 @@ export default function AdminCoursesPage() {
                  required
                  rows={8}
                />
+              <PublishToggle
+                checked={formData.published}
+                onChange={(published) => setFormData({ ...formData, published })}
+              />
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"

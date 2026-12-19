@@ -1,7 +1,36 @@
 "use client";
 
-import { Bold, Italic, Link as LinkIcon, CornerDownLeft, Eye } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
+import Image from "@tiptap/extension-image";
+import Youtube from "@tiptap/extension-youtube";
+import { TableKit } from "@tiptap/extension-table";
+import { Placeholder } from "@tiptap/extensions";
+import {
+  Bold,
+  Code2,
+  Heading2,
+  Heading3,
+  ImagePlus,
+  Italic,
+  Link as LinkIcon,
+  List,
+  ListOrdered,
+  Minus,
+  Quote,
+  Redo2,
+  Strikethrough,
+  Table as TableIcon,
+  Underline as UnderlineIcon,
+  Undo2,
+  Unlink,
+  Video as YoutubeIcon,
+  Pilcrow,
+  Loader2,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import { uploadImage } from "@/lib/upload-client";
 
 interface RichTextAreaProps {
   id: string;
@@ -10,135 +39,366 @@ interface RichTextAreaProps {
   onChange: (val: string) => void;
   placeholder?: string;
   required?: boolean;
+  /** Approximate height of the writing area, in lines. */
   rows?: number;
 }
 
+/** Links the editor may create: web, email, phone, or a path on this site. */
+function normaliseLink(raw: string): string | null {
+  const url = raw.trim();
+  if (!url) return null;
+  if (/^(https?:\/\/|mailto:|tel:)/i.test(url) || /^\/(?!\/)/.test(url)) return url;
+  if (/^[\w-]+(\.[\w-]+)+/.test(url)) return `https://${url}`;
+  return null;
+}
+
+/**
+ * WordPress-style visual editor for the admin. Stores HTML, which the server
+ * sanitizes before saving (src/lib/sanitize.ts).
+ */
 export default function RichTextArea({
   id,
   label,
   value,
   onChange,
-  placeholder = "",
+  placeholder = "Start writing…",
   required = false,
-  rows = 4,
+  rows = 6,
 }: RichTextAreaProps) {
-  const [showPreview, setShowPreview] = useState(false);
+  const [showSource, setShowSource] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState("");
+  const fileInput = useRef<HTMLInputElement>(null);
+  const onChangeRef = useRef(onChange);
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
 
-  const insertTag = (tag: "b" | "i" | "br" | "a") => {
-    const textarea = document.getElementById(id) as HTMLTextAreaElement;
-    if (!textarea) return;
+  const editor = useEditor({
+    immediatelyRender: false,
+    extensions: [
+      StarterKit.configure({
+        heading: { levels: [2, 3, 4] },
+        link: { openOnClick: false, autolink: true, defaultProtocol: "https" },
+      }),
+      Image.configure({ inline: false }),
+      Youtube.configure({ nocookie: true, width: 640, height: 360 }),
+      TableKit.configure({ table: { resizable: false } }),
+      Placeholder.configure({ placeholder }),
+    ],
+    content: value || "",
+    editorProps: {
+      attributes: {
+        id,
+        "aria-label": label,
+        class: "rich-text px-4 py-3 text-sm font-body text-foreground focus:outline-none",
+        style: `min-height: ${Math.max(rows, 3) * 1.6}rem`,
+      },
+    },
+    onUpdate: ({ editor }) => onChangeRef.current(editor.isEmpty ? "" : editor.getHTML()),
+  });
 
-    const start = textarea.selectionStart;
-    const end = textarea.selectionEnd;
-    const text = textarea.value;
-    const selected = text.substring(start, end);
+  // Keep the editor in step when the value is replaced from outside
+  // (e.g. a form that loads its data after the editor appears).
+  useEffect(() => {
+    if (!editor || editor.isFocused) return;
+    const current = editor.isEmpty ? "" : editor.getHTML();
+    if ((value || "") !== current) editor.commands.setContent(value || "", { emitUpdate: false });
+  }, [editor, value]);
 
-    let replacement = "";
-    if (tag === "b") {
-      replacement = `<b>${selected || "bold text"}</b>`;
-    } else if (tag === "i") {
-      replacement = `<i>${selected || "italic text"}</i>`;
-    } else if (tag === "br") {
-      replacement = "<br/>";
-    } else if (tag === "a") {
-      const url = prompt("Enter URL:", "https://");
-      if (url === null) return; // Prompt cancelled
-      replacement = `<a href="${url}" class="text-accent hover:underline">${selected || "link text"}</a>`;
+  async function handleFile(file: File | undefined) {
+    if (!file || !editor) return;
+    setError("");
+    setUploading(true);
+    try {
+      const url = await uploadImage(file);
+      editor.chain().focus().setImage({ src: url, alt: file.name.replace(/\.[^.]+$/, "") }).run();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Upload failed");
+    } finally {
+      setUploading(false);
+      if (fileInput.current) fileInput.current.value = "";
     }
-
-    const newValue = text.substring(0, start) + replacement + text.substring(end);
-    onChange(newValue);
-
-    // Set selection back to the textarea
-    setTimeout(() => {
-      textarea.focus();
-      const newPos = start + replacement.length;
-      textarea.setSelectionRange(newPos, newPos);
-    }, 0);
-  };
+  }
 
   return (
     <div className="space-y-1.5">
-      <div className="flex items-center justify-between">
-        <label htmlFor={id} className="block text-xs font-semibold text-muted">
-          {label} {required && <span className="text-red-500">*</span>}
-        </label>
-        
-        {/* Formatting Toolbar */}
-        <div className="flex items-center gap-1.5 bg-[var(--surface-alt)] border border-[var(--border)] rounded-lg p-0.5">
-          <button
-            type="button"
-            onClick={() => insertTag("b")}
-            title="Bold"
-            className="p-1 hover:bg-[var(--surface)] hover:text-accent rounded transition-colors text-muted cursor-pointer"
-          >
-            <Bold className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => insertTag("i")}
-            title="Italic"
-            className="p-1 hover:bg-[var(--surface)] hover:text-accent rounded transition-colors text-muted cursor-pointer"
-          >
-            <Italic className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => insertTag("br")}
-            title="Line Break"
-            className="p-1 hover:bg-[var(--surface)] hover:text-accent rounded transition-colors text-muted cursor-pointer"
-          >
-            <CornerDownLeft className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => insertTag("a")}
-            title="Insert Link"
-            className="p-1 hover:bg-[var(--surface)] hover:text-accent rounded transition-colors text-muted cursor-pointer"
-          >
-            <LinkIcon className="w-3.5 h-3.5" />
-          </button>
-          <div className="w-[1px] h-3 bg-[var(--border)] mx-0.5" />
-          <button
-            type="button"
-            onClick={() => setShowPreview(!showPreview)}
-            title="Toggle Live Preview"
-            className={`p-1 rounded transition-colors cursor-pointer flex items-center gap-1 text-[10px] font-mono px-1.5 ${
-              showPreview 
-                ? "bg-accent/10 text-accent font-semibold" 
-                : "hover:bg-[var(--surface)] text-muted"
-            }`}
-          >
-            <Eye className="w-3 h-3" />
-            {showPreview ? "Previewing" : "Preview"}
-          </button>
-        </div>
+      <label htmlFor={id} className="block text-xs font-semibold text-muted">
+        {label} {required && <span className="text-red-500">*</span>}
+      </label>
+
+      <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] focus-within:ring-2 focus-within:ring-accent/40 overflow-hidden">
+        {editor && (
+          <Toolbar
+            editor={editor}
+            showSource={showSource}
+            uploading={uploading}
+            onToggleSource={() => setShowSource((s) => !s)}
+            onPickImage={() => fileInput.current?.click()}
+            onError={setError}
+          />
+        )}
+
+        {showSource ? (
+          <textarea
+            value={value}
+            onChange={(e) => {
+              onChange(e.target.value);
+              editor?.commands.setContent(e.target.value, { emitUpdate: false });
+            }}
+            spellCheck={false}
+            className="w-full px-4 py-3 bg-transparent font-mono text-xs text-foreground focus:outline-none resize-y"
+            style={{ minHeight: `${Math.max(rows, 3) * 1.6}rem` }}
+            aria-label={`${label} (HTML)`}
+          />
+        ) : (
+          <EditorContent editor={editor} />
+        )}
       </div>
 
-      <textarea
-        id={id}
-        required={required}
-        rows={rows}
-        placeholder={placeholder}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-sm focus:outline-none focus:ring-2 focus:ring-accent/40 resize-none font-body text-foreground"
+      {/* Lets the browser's form validation enforce `required`. */}
+      {required && (
+        <input
+          tabIndex={-1}
+          aria-hidden="true"
+          required
+          value={value.replace(/<[^>]*>/g, "").trim() || (/<(img|iframe)\b/.test(value) ? "media" : "")}
+          onChange={() => {}}
+          onFocus={() => editor?.commands.focus()}
+          className="block w-full h-0 p-0 border-0 opacity-0 pointer-events-none"
+        />
+      )}
+
+      <input
+        ref={fileInput}
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+        className="hidden"
+        onChange={(e) => handleFile(e.target.files?.[0])}
       />
 
-      {/* Live Preview Panel */}
-      {showPreview && (
-        <div className="p-3 rounded-xl border border-accent/20 bg-accent/2 max-h-40 overflow-y-auto mt-1">
-          <span className="text-[10px] text-accent/75 font-mono uppercase tracking-wider block mb-1">Live HTML Rendering Preview</span>
-          {value ? (
-            <div 
-              className="text-sm text-foreground/80 font-body leading-relaxed prose prose-sm dark:prose-invert break-words"
-              dangerouslySetInnerHTML={{ __html: value }}
-            />
-          ) : (
-            <span className="text-xs text-muted font-body italic">Type or format text to see preview...</span>
-          )}
-        </div>
-      )}
+      {error && <p className="text-xs text-red-600 dark:text-red-400 font-body">{error}</p>}
     </div>
   );
+}
+
+function Toolbar({
+  editor,
+  showSource,
+  uploading,
+  onToggleSource,
+  onPickImage,
+  onError,
+}: {
+  editor: Editor;
+  showSource: boolean;
+  uploading: boolean;
+  onToggleSource: () => void;
+  onPickImage: () => void;
+  onError: (message: string) => void;
+}) {
+  const state = useEditorState({
+    editor,
+    selector: ({ editor: e }) => ({
+      paragraph: e.isActive("paragraph"),
+      h2: e.isActive("heading", { level: 2 }),
+      h3: e.isActive("heading", { level: 3 }),
+      bold: e.isActive("bold"),
+      italic: e.isActive("italic"),
+      underline: e.isActive("underline"),
+      strike: e.isActive("strike"),
+      bulletList: e.isActive("bulletList"),
+      orderedList: e.isActive("orderedList"),
+      blockquote: e.isActive("blockquote"),
+      link: e.isActive("link"),
+      table: e.isActive("table"),
+      canUndo: e.can().undo(),
+      canRedo: e.can().redo(),
+    }),
+  });
+
+  const chain = () => editor.chain().focus();
+
+  function addLink() {
+    const previous = editor.getAttributes("link").href as string | undefined;
+    const input = window.prompt("Link address (https://…, mailto:…, or /page-on-this-site):", previous ?? "https://");
+    if (input === null) return;
+    if (input.trim() === "") {
+      chain().extendMarkRange("link").unsetLink().run();
+      return;
+    }
+    const href = normaliseLink(input);
+    if (!href) {
+      onError("That doesn't look like a valid link.");
+      return;
+    }
+    onError("");
+    chain().extendMarkRange("link").setLink({ href }).run();
+  }
+
+  function addImageByUrl() {
+    const input = window.prompt("Image address (https://…):", "https://");
+    if (!input) return;
+    if (!/^https?:\/\//i.test(input.trim())) {
+      onError("Image addresses must start with http:// or https://");
+      return;
+    }
+    onError("");
+    chain().setImage({ src: input.trim() }).run();
+  }
+
+  function addVideo() {
+    const input = window.prompt("YouTube video link:", "https://www.youtube.com/watch?v=");
+    if (!input) return;
+    const ok = editor.chain().focus().setYoutubeVideo({ src: input.trim() }).run();
+    onError(ok ? "" : "That isn't a YouTube link the editor recognises.");
+  }
+
+  const sourceOnly = showSource;
+
+  return (
+    <div className="flex flex-wrap items-center gap-0.5 border-b border-[var(--border)] bg-[var(--surface-alt)] px-1.5 py-1">
+      <Btn title="Paragraph" active={state.paragraph} disabled={sourceOnly} onClick={() => chain().setParagraph().run()}>
+        <Pilcrow />
+      </Btn>
+      <Btn title="Heading" active={state.h2} disabled={sourceOnly} onClick={() => chain().toggleHeading({ level: 2 }).run()}>
+        <Heading2 />
+      </Btn>
+      <Btn title="Subheading" active={state.h3} disabled={sourceOnly} onClick={() => chain().toggleHeading({ level: 3 }).run()}>
+        <Heading3 />
+      </Btn>
+      <Sep />
+      <Btn title="Bold (Ctrl+B)" active={state.bold} disabled={sourceOnly} onClick={() => chain().toggleBold().run()}>
+        <Bold />
+      </Btn>
+      <Btn title="Italic (Ctrl+I)" active={state.italic} disabled={sourceOnly} onClick={() => chain().toggleItalic().run()}>
+        <Italic />
+      </Btn>
+      <Btn title="Underline (Ctrl+U)" active={state.underline} disabled={sourceOnly} onClick={() => chain().toggleUnderline().run()}>
+        <UnderlineIcon />
+      </Btn>
+      <Btn title="Strikethrough" active={state.strike} disabled={sourceOnly} onClick={() => chain().toggleStrike().run()}>
+        <Strikethrough />
+      </Btn>
+      <Sep />
+      <Btn title="Bulleted list" active={state.bulletList} disabled={sourceOnly} onClick={() => chain().toggleBulletList().run()}>
+        <List />
+      </Btn>
+      <Btn title="Numbered list" active={state.orderedList} disabled={sourceOnly} onClick={() => chain().toggleOrderedList().run()}>
+        <ListOrdered />
+      </Btn>
+      <Btn title="Quote" active={state.blockquote} disabled={sourceOnly} onClick={() => chain().toggleBlockquote().run()}>
+        <Quote />
+      </Btn>
+      <Btn title="Divider line" disabled={sourceOnly} onClick={() => chain().setHorizontalRule().run()}>
+        <Minus />
+      </Btn>
+      <Sep />
+      <Btn title="Add or edit link" active={state.link} disabled={sourceOnly} onClick={addLink}>
+        <LinkIcon />
+      </Btn>
+      {state.link && (
+        <Btn title="Remove link" disabled={sourceOnly} onClick={() => chain().extendMarkRange("link").unsetLink().run()}>
+          <Unlink />
+        </Btn>
+      )}
+      <Btn title="Upload image" disabled={sourceOnly || uploading} onClick={onPickImage}>
+        {uploading ? <Loader2 className="animate-spin" /> : <ImagePlus />}
+      </Btn>
+      <button
+        type="button"
+        onClick={addImageByUrl}
+        disabled={sourceOnly}
+        title="Insert image from a link"
+        className="px-1.5 py-1 rounded text-[10px] font-body text-muted hover:text-accent hover:bg-[var(--surface)] disabled:opacity-40 cursor-pointer"
+      >
+        URL
+      </button>
+      <Btn title="YouTube video" disabled={sourceOnly} onClick={addVideo}>
+        <YoutubeIcon />
+      </Btn>
+      <Btn
+        title="Insert table"
+        active={state.table}
+        disabled={sourceOnly}
+        onClick={() => chain().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}
+      >
+        <TableIcon />
+      </Btn>
+      {state.table && !sourceOnly && (
+        <span className="flex items-center gap-0.5 text-[10px] font-body">
+          <TextBtn onClick={() => chain().addRowAfter().run()}>+ row</TextBtn>
+          <TextBtn onClick={() => chain().addColumnAfter().run()}>+ column</TextBtn>
+          <TextBtn onClick={() => chain().deleteRow().run()}>− row</TextBtn>
+          <TextBtn onClick={() => chain().deleteColumn().run()}>− column</TextBtn>
+          <TextBtn onClick={() => chain().deleteTable().run()} danger>
+            delete table
+          </TextBtn>
+        </span>
+      )}
+      <Sep />
+      <Btn title="Undo" disabled={sourceOnly || !state.canUndo} onClick={() => chain().undo().run()}>
+        <Undo2 />
+      </Btn>
+      <Btn title="Redo" disabled={sourceOnly || !state.canRedo} onClick={() => chain().redo().run()}>
+        <Redo2 />
+      </Btn>
+      <span className="ml-auto" />
+      <Btn title={showSource ? "Back to visual editor" : "Edit HTML"} active={showSource} onClick={onToggleSource}>
+        <Code2 />
+      </Btn>
+    </div>
+  );
+}
+
+function Btn({
+  title,
+  active,
+  disabled,
+  onClick,
+  children,
+}: {
+  title: string;
+  active?: boolean;
+  disabled?: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      title={title}
+      aria-label={title}
+      aria-pressed={active}
+      disabled={disabled}
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={onClick}
+      className={cn(
+        "w-7 h-7 rounded flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-default [&>svg]:w-3.5 [&>svg]:h-3.5",
+        active ? "bg-accent/15 text-accent" : "text-muted hover:text-accent hover:bg-[var(--surface)]"
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+function TextBtn({ onClick, children, danger }: { onClick: () => void; children: React.ReactNode; danger?: boolean }) {
+  return (
+    <button
+      type="button"
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={onClick}
+      className={cn(
+        "px-1.5 py-1 rounded hover:bg-[var(--surface)] cursor-pointer",
+        danger ? "text-red-500" : "text-muted hover:text-accent"
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+function Sep() {
+  return <span className="w-px h-4 bg-[var(--border)] mx-1" />;
 }

@@ -2,12 +2,15 @@ import { NextRequest, NextResponse } from "next/server";
 import connectDB from "@/lib/mongodb";
 import Research from "@/models/Research";
 import { auth } from "@/lib/auth";
+import { PUBLISHED } from "@/lib/drafts";
 import { revalidateSite } from "@/lib/revalidate";
 
 export async function GET() {
   try {
+    // Admins also see drafts; the public only sees published items.
+    const session = await auth();
     await connectDB();
-    const papers = await Research.find().sort({ year: -1, createdAt: -1 });
+    const papers = await Research.find(session?.user ? {} : PUBLISHED).sort({ year: -1, createdAt: -1 });
     return NextResponse.json(papers);
   } catch {
     return NextResponse.json({ error: "Failed to fetch research" }, { status: 500 });

@@ -1,10 +1,12 @@
 "use client";
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
+import { DraftBadge, PublishToggle } from "@/components/admin/PublishControls";
 import { Plus, Edit2, Trash2, Mic, Search,MapPin, X } from "lucide-react";
 import RichTextArea from "@/components/admin/RichTextArea";
 
 interface TalkItem {
+  published?: boolean;
   _id: string;
   title: string;
   type: string;
@@ -29,6 +31,7 @@ export default function AdminTalksPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<TalkItem | null>(null);
   const [formData, setFormData] = useState({
+    published: true,
     title: "",
     type: "keynote",
     event: "",
@@ -52,6 +55,7 @@ export default function AdminTalksPage() {
   const openAddModal = () => {
     setEditingItem(null);
     setFormData({
+      published: true,
       title: "",
       type: "keynote",
       event: "",
@@ -66,6 +70,7 @@ export default function AdminTalksPage() {
   const openEditModal = (item: TalkItem) => {
     setEditingItem(item);
     setFormData({
+      published: item.published !== false,
       title: item.title,
       type: item.type,
       event: item.event,
@@ -175,7 +180,7 @@ export default function AdminTalksPage() {
                     transition={{ delay: i * 0.03 }}
                     className="border-b border-[var(--border)] last:border-0 hover:bg-[var(--surface-alt)] transition-colors"
                   >
-                    <td className="p-4 font-medium">{item.title}</td>
+                    <td className="p-4 font-medium">{item.title}<DraftBadge published={item.published} /></td>
                     <td className="p-4 hidden md:table-cell">
                       <span
                         className={`px-2 py-1 rounded-lg text-xs capitalize ${
@@ -326,6 +331,10 @@ export default function AdminTalksPage() {
                 placeholder="Enter talk summary..."
                 required
                 rows={8}
+              />
+              <PublishToggle
+                checked={formData.published}
+                onChange={(published) => setFormData({ ...formData, published })}
               />
               <div className="flex justify-end gap-2 pt-2">
                 <button

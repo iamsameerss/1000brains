@@ -228,3 +228,72 @@ a:hover {
 .animate-pulse-glow {
   animation: pulse-glow 3s ease-in-out infinite;
 }
+
+/* ---------- Rich text (admin editor output) ----------
+   Used on the public site and inside the admin editor, so what the admin
+   types looks the same as what visitors see. */
+.rich-text > * + * {
+  margin-top: 0.75em;
+}
+
+.rich-text h2 { font-size: 1.5em; font-weight: 700; margin-top: 1.4em; }
+.rich-text h3 { font-size: 1.25em; font-weight: 700; margin-top: 1.2em; }
+.rich-text h4 { font-size: 1.05em; font-weight: 700; margin-top: 1em; }
+.rich-text > :first-child { margin-top: 0; }
+
+.rich-text a { text-decoration: underline; text-underline-offset: 2px; }
+.rich-text strong, .rich-text b { font-weight: 600; color: var(--foreground); }
+
+.rich-text ul { list-style: disc; padding-left: 1.4em; }
+.rich-text ol { list-style: decimal; padding-left: 1.4em; }
+.rich-text li + li { margin-top: 0.25em; }
+.rich-text li > p { margin: 0; }
+
+.rich-text blockquote {
+  border-left: 3px solid var(--accent);
+  padding-left: 1em;
+  font-style: italic;
+}
+
+.rich-text hr { border: 0; border-top: 1px solid var(--border); margin: 1.5em 0; }
+
+.rich-text code {
+  font-size: 0.9em;
+  background: var(--surface-alt);
+  padding: 0.1em 0.35em;
+  border-radius: 0.3em;
+}
+.rich-text pre { background: var(--surface-alt); padding: 1em; border-radius: 0.75em; overflow-x: auto; }
+.rich-text pre code { background: none; padding: 0; }
+
+.rich-text img { max-width: 100%; height: auto; border-radius: 0.75rem; }
+.rich-text figure { margin: 1.25em 0; }
+.rich-text figcaption { font-size: 0.85em; color: var(--muted); text-align: center; margin-top: 0.5em; }
+
+.rich-text div[data-youtube-video] iframe,
+.rich-text iframe {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 0.75rem;
+}
+
+.rich-text table { width: 100%; border-collapse: collapse; font-size: 0.95em; display: block; overflow-x: auto; }
+.rich-text th, .rich-text td { border: 1px solid var(--border); padding: 0.5em 0.75em; text-align: left; vertical-align: top; }
+.rich-text th { background: var(--surface-alt); font-weight: 600; }
+
+/* Inside a card that clamps its lines, keep paragraphs flowing inline. */
+.rich-text-inline > * { display: inline; margin: 0; }
+.rich-text-inline > * + *::before { content: " "; }
+
+/* Tiptap editor: placeholder and selected node */
+.rich-text p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: var(--muted);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+.rich-text .ProseMirror-selectednode { outline: 2px solid var(--accent); border-radius: 0.5rem; }
+.rich-text .selectedCell { background: color-mix(in srgb, var(--accent) 12%, transparent); }

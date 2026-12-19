@@ -63,17 +63,23 @@ AUTH_SECRET=
 # Only needed when self-hosting (not on Vercel), so Auth.js trusts your domain
 # AUTH_TRUST_HOST=true
 
-# Base URL of the WordPress site whose posts appear on /global-classroom (optional)
-WORDPRESS_URL=https://your-wordpress-site.example
+# The WordPress blog: its latest posts appear on /global-classroom, and its
+# pages can be imported from Admin → Import (optional)
+WORDPRESS_URL=https://ssameers.wordpress.com
+
+# Vercel Blob token, for image uploads in the admin (optional). Create a Blob
+# store in the Vercel project (Storage tab); Vercel then sets this for you.
+# BLOB_READ_WRITE_TOKEN=
 ```
 
 | Variable | Required | Purpose |
 |---|---|---|
-| `MONGODB_URI` | Yes | Database connection. Without it, pages show built-in demo content. |
+| `MONGODB_URI` | Yes | Database connection. Without it, pages show only the default headings and no content. |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Yes, for admin | The single admin account. |
 | `AUTH_SECRET` | Yes | Signs session cookies. |
 | `AUTH_TRUST_HOST` | When self-hosting | Admin login fails without it (or `AUTH_URL`) outside Vercel. |
-| `WORDPRESS_URL` | No | Source of blog posts. Without it, placeholder posts are shown. |
+| `WORDPRESS_URL` | No | The WordPress blog, for the latest posts and the page import. WordPress.com sites are read through `public-api.wordpress.com` automatically. |
+| `BLOB_READ_WRITE_TOKEN` | No | Enables image uploads in the admin (Vercel Blob). Without it, images can still be added by pasting a link. |
 
 ### 3. Run the development server
 
@@ -85,7 +91,13 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ### 4. Add starter content (optional)
 
-Log in at [`/admin/login`](http://localhost:3000/admin/login), then open [`/api/admin/seed`](http://localhost:3000/api/admin/seed) in the same browser. This fills the navigation and traits collections if they are **empty**; collections that already contain data are left untouched. Films, projects, courses, research, testimonials and talks are not seeded: while one is empty, its page shows built-in content, and you add real items from the dashboard.
+Log in at [`/admin/login`](http://localhost:3000/admin/login) and open **Import**:
+
+- **Site setup** creates the default menu and the 10 traits if they are missing.
+- **Pages from WordPress** imports pages (Films, Talks, Publications, …) from `WORDPRESS_URL` as draft Pages.
+- **Old built-in sample content** copies the sample films, projects, courses, research, testimonials and talks the site used to show into the admin as drafts. Some of it is placeholder text: check each item before publishing it.
+
+Everything imported starts as a **draft** and stays hidden until it is published.
 
 ## Scripts
 
@@ -109,10 +121,18 @@ Log in at [`/admin/login`](http://localhost:3000/admin/login), then open [`/api/
 | `/global-classroom` | MOOCs, learner testimonials and latest blog posts |
 | `/interdisciplinary` | Talks, workshops, percussion and ideation |
 | `/about` | Biography, milestones, PhD scholars and a contact form |
+| `/pages/[slug]` | Rich pages written in the admin or imported from WordPress |
 
 ### Admin dashboard
 
-Everything under `/admin` requires login. The dashboard has create, edit and delete screens for **films, projects, courses, research, testimonials, talks, traits, navigation** and **site settings** (bio, hero text, statistics, social links, CV and PhD scholars).
+Everything under `/admin` requires login. All site content is edited here:
+
+- **Page Text**: the headings, introductions, timeline, cards and other text blocks of every page. The editable blocks and their starting wording are defined in `src/lib/page-content.ts`.
+- **Pages**: long-form pages with their own address (`/pages/<slug>`). Link one from **Navigation** to put it in the menu.
+- **Films, Projects, Courses, Research, Testimonials, Talks**: the content lists. Each item can be a **draft** (hidden from the public site and the public API) or **published**.
+- **Traits, Navigation, Settings** (bio, photo, hero text, impact numbers, PhD scholars, social links, CV), **Messages** (contact form) and **Import**.
+
+Rich text is written in a visual editor (`src/components/admin/RichTextArea.tsx`, built on Tiptap) with headings, lists, links, quotes, tables, images and YouTube videos. Images can be uploaded (Vercel Blob) or added by link.
 
 ## How it works
 
@@ -122,17 +142,18 @@ Everything under `/admin` requires login. The dashboard has create, edit and del
 - Interactive UI (animations, tabs, modals, the contact form) lives in a client component next to each page, for example `src/app/about/AboutView.tsx`. It receives its data as props.
 - Pages are cached with **ISR** and refreshed at most every 5 minutes (`export const revalidate = 300`).
 - Every admin write calls `revalidateSite()` (`src/lib/revalidate.ts`), so edits appear on the next page load instead of waiting for the cache to expire.
-- If the database is unreachable, pages fall back to built-in demo content instead of failing.
+- If the database is unreachable, pages still render: page text falls back to its starting wording and content lists are empty.
+- Rich text is sanitized on the server before it is saved (`src/lib/sanitize.ts`, applied as a Mongoose setter on every rich-text field), so stored HTML is safe to render.
 
 ### API
 
 REST route handlers live in `src/app/api/`:
 
-- `GET` endpoints for every content type are **public**. The admin dashboard uses them.
+- `GET` endpoints for every content type are **public** but return only published items; with an admin session they also return drafts. The admin dashboard uses them.
 - `POST`, `PUT` and `DELETE` endpoints **require an admin session**.
 - `/api/contact` stores contact-form messages in MongoDB (validated, with a hidden honeypot field against spam bots). Admins read them at `/admin/messages`.
-- `/api/blog` proxies the WordPress REST API.
-- `/api/admin/seed` adds starter content (admin only).
+- `/api/page-content/[page]` reads and saves a page's text blocks.
+- `/api/admin/*` (admin only): `seed` (menu and traits), `wordpress` (list and import WordPress pages), `import-builtin` (old sample content as drafts), `upload` (images to Vercel Blob) and `stats` (dashboard counts).
 
 ### Authentication
 
@@ -163,7 +184,7 @@ src/
 │   ├── revalidate.ts            # Cache purge after admin edits
 │   └── site-defaults.ts         # Default site settings
 ├── models/                      # Mongoose models
-├── types/                       # Shared TypeScript types and fallback content
+├── types/                       # Shared TypeScript types
 └── proxy.ts                     # Admin route protection
 ```
 
@@ -173,4 +194,4 @@ The project deploys to [Vercel](https://vercel.com) with no extra configuration.
 
 When self-hosting with `npm run build && npm run start`, also set `AUTH_TRUST_HOST=true` (or `AUTH_URL`). Otherwise admin login will fail.
 
-If the database can't be reached during `npm run build`, the build still succeeds and the pages are prerendered with demo content. They switch to real content on the first refresh after deployment, within 5 minutes.
+If the database can't be reached during `npm run build`, the build still succeeds and the pages are prerendered without database content. They switch to real content on the first refresh after deployment, within 5 minutes.

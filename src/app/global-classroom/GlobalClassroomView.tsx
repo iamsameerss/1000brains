@@ -1,6 +1,10 @@
 "use client";
 
-import type { ICourse, ITestimonial, Serialized } from "@/types";
+import type { ICourse, ISiteSettings, ITestimonial, Serialized } from "@/types";
+import type { PageBlocks } from "@/lib/page-content";
+import GradientTitle from "@/components/ui/GradientTitle";
+import RichText from "@/components/ui/RichText";
+import EmptyState from "@/components/ui/EmptyState";
 import type { BlogPostSummary } from "@/lib/data";
 import { motion } from "framer-motion";
 import { useIntersectionObserver } from "@/hooks/useIntersectionObserver";
@@ -15,144 +19,12 @@ import {
   ArrowRight,
 } from "lucide-react";
 
-// Items come from the database (`_id`) or the built-in demo lists (`id`).
-type CourseItem = {
-  _id?: string;
-  id?: string;
-  title: string;
-  platform: string;
-  enrollments: number;
-  description: string;
-  url: string;
-  thumbnail?: string;
-};
-
-type TestimonialItem = {
-  _id?: string;
-  id?: string;
-  name: string;
-  role: string;
-  content: string;
-  rating?: number;
-  courseName?: string;
-  avatar?: string;
-};
-
-type BlogItem = {
-  id: number;
-  title: string;
-  excerpt: string;
-  date: string;
-  url?: string;
-};
-
-// Demo MOOCs data
-const courses: CourseItem[] = [
-  {
-    id: "1",
-    title: "3D Visualization and Animation",
-    platform: "NPTEL",
-    enrollments: 45000,
-    description:
-      "A comprehensive course on 3D visualization techniques using industry-standard tools, covering modeling, texturing, lighting, and animation.",
-    url: "#",
-  },
-  {
-    id: "2",
-    title: "Introduction to Design Thinking",
-    platform: "SWAYAM",
-    enrollments: 32000,
-    description:
-      "Learn the fundamentals of design thinking methodology — empathize, define, ideate, prototype, and test.",
-    url: "#",
-  },
-  {
-    id: "3",
-    title: "Visual Communication for Engineers",
-    platform: "IITBombayX",
-    enrollments: 18000,
-    description:
-      "Bridge the gap between engineering precision and visual storytelling through effective communication design.",
-    url: "#",
-  },
-  {
-    id: "4",
-    title: "Creative Multimedia Production",
-    platform: "edX",
-    enrollments: 12000,
-    description:
-      "Master the art of multimedia production — from storyboarding and filming to post-production and distribution.",
-    url: "#",
-  },
-];
-
 const platformColors: Record<string, string> = {
   NPTEL: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
   SWAYAM: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
   IITBombayX: "bg-purple-500/10 text-purple-600 dark:text-purple-400",
   edX: "bg-red-500/10 text-red-600 dark:text-red-400",
 };
-
-const testimonials: TestimonialItem[] = [
-  {
-    id: "1",
-    name: "Priya Sharma",
-    role: "Student, NPTEL",
-    content:
-      "This course transformed my understanding of 3D visualization. Professor Sahasrabudhe's teaching style makes complex concepts accessible and engaging.",
-    rating: 5,
-    courseName: "3D Visualization and Animation",
-  },
-  {
-    id: "2",
-    name: "Rahul Verma",
-    role: "Designer, IITBombayX",
-    content:
-      "The visual communication course bridged a critical gap in my skill set. The practical assignments were incredibly well-designed.",
-    rating: 5,
-    courseName: "Visual Communication for Engineers",
-  },
-  {
-    id: "3",
-    name: "Ananya Gupta",
-    role: "Educator, SWAYAM",
-    content:
-      "As a fellow educator, I found the design thinking course to be a masterclass in pedagogy itself. Highly recommended for anyone in education.",
-    rating: 5,
-    courseName: "Introduction to Design Thinking",
-  },
-  {
-    id: "4",
-    name: "Vikram Singh",
-    role: "Student, edX",
-    content:
-      "The multimedia production course gave me hands-on skills I use daily in my professional work. The quality of content is world-class.",
-    rating: 4,
-    courseName: "Creative Multimedia Production",
-  },
-];
-
-// Blog post placeholders (would come from WordPress API)
-const blogPosts: BlogItem[] = [
-  {
-    id: 1,
-    title: "The Future of EdTech in India",
-    excerpt: "Exploring how technology is reshaping the Indian education landscape...",
-    date: "2024-12-15",
-  },
-  {
-    id: 2,
-    title: "Design Thinking in Education",
-    excerpt: "Why every educator needs to embrace design thinking methodologies...",
-    date: "2024-11-28",
-  },
-  {
-    id: 3,
-    title: "Lessons from 100K Learners",
-    excerpt: "Key insights from teaching over 100,000 students through MOOCs...",
-    date: "2024-10-20",
-  },
-];
 
 function CourseStatCard({
   value,
@@ -175,14 +47,22 @@ function CourseStatCard({
 }
 
 export default function GlobalClassroomView({
-  courses: dbCourses,
-  testimonials: dbTestimonials,
-  blogPosts: dbBlogPosts,
+  courses: coursesList,
+  testimonials: testimonialsList,
+  blogPosts: blogList,
+  content,
+  settings,
 }: {
   courses: Serialized<ICourse>[];
   testimonials: Serialized<ITestimonial>[];
   blogPosts: BlogPostSummary[];
+  content: PageBlocks;
+  settings: Serialized<ISiteSettings> | null;
 }) {
+  const { hero, courses: coursesHeading, testimonials: testimonialsHeading, blog: blogHeading } = content;
+  const stats = settings?.stats;
+  const blogUrl = settings?.socialLinks?.blog || "https://ssameers.wordpress.com/";
+  const platformCount = new Set(coursesList.map((c) => c.platform)).size;
   const [refCourses, isCoursesVisible] = useIntersectionObserver<HTMLDivElement>({
     threshold: 0.1,
   });
@@ -195,9 +75,6 @@ export default function GlobalClassroomView({
     threshold: 0.3,
   });
 
-  const coursesList: CourseItem[] = dbCourses.length > 0 ? dbCourses : courses;
-  const testimonialsList: TestimonialItem[] = dbTestimonials.length > 0 ? dbTestimonials : testimonials;
-  const blogList: BlogItem[] = dbBlogPosts.length > 0 ? dbBlogPosts : blogPosts;
 
   return (
     <>
@@ -210,17 +87,15 @@ export default function GlobalClassroomView({
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7 }}
             >
-              <p className="text-accent text-sm font-body tracking-wider uppercase mb-3">
-                Blogger · Professor · Speaker
-              </p>
+              {hero.eyebrow && (
+                <p className="text-accent text-sm font-body tracking-wider uppercase mb-3">{hero.eyebrow}</p>
+              )}
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-heading font-bold mb-4">
-                The Global{" "}
-                <span className="gradient-text">Classroom</span>
+                <GradientTitle title={hero.title} highlight={hero.highlight} />
               </h1>
-              <p className="text-muted font-body max-w-2xl text-lg leading-relaxed">
-                Teaching the world one learner at a time — over 100,000 students
-                reached through MOOCs on NPTEL, SWAYAM, IITBombayX, and edX.
-              </p>
+              {hero.subtitle && (
+                <p className="text-muted font-body max-w-2xl text-lg leading-relaxed">{hero.subtitle}</p>
+              )}
             </motion.div>
           </div>
         </section>
@@ -229,10 +104,10 @@ export default function GlobalClassroomView({
         <section className="py-12 px-6 bg-[var(--surface-alt)]" ref={refStats}>
           <div className="section-container">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-              <CourseStatCard value={100000} label="Learners Reached" isVisible={isStatsVisible} />
-              <CourseStatCard value={4} label="MOOC Platforms" isVisible={isStatsVisible} />
-              <CourseStatCard value={176181} label="Blog Visits" isVisible={isStatsVisible} />
-              <CourseStatCard value={25} label="Years Teaching" isVisible={isStatsVisible} />
+              <CourseStatCard value={stats?.learners ?? 0} label="Learners Reached" isVisible={isStatsVisible} />
+              <CourseStatCard value={platformCount} label="MOOC Platforms" isVisible={isStatsVisible} />
+              <CourseStatCard value={stats?.blogVisits ?? 0} label="Blog Visits" isVisible={isStatsVisible} />
+              <CourseStatCard value={stats?.yearsExperience ?? 0} label="Years Teaching" isVisible={isStatsVisible} />
             </div>
           </div>
         </section>
@@ -246,17 +121,16 @@ export default function GlobalClassroomView({
               className="text-center mb-12"
             >
               <h2 className="text-3xl md:text-4xl font-heading font-bold mb-3">
-                MOOCs <span className="gradient-text">Hub</span>
+                <GradientTitle title={coursesHeading.title} highlight={coursesHeading.highlight} />
               </h2>
-              <p className="text-muted font-body max-w-lg mx-auto">
-                Courses that have reached learners across 50+ countries
-              </p>
+              {coursesHeading.subtitle && <p className="text-muted font-body max-w-lg mx-auto">{coursesHeading.subtitle}</p>}
             </motion.div>
 
+            {coursesList.length === 0 && <EmptyState>Courses will appear here soon.</EmptyState>}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {coursesList.map((course, i) => (
                 <motion.div
-                  key={course.id || course._id}
+                  key={course._id}
                   initial={{ opacity: 0, y: 20 }}
                   animate={isCoursesVisible ? { opacity: 1, y: 0 } : {}}
                   transition={{ delay: i * 0.1 }}
@@ -282,18 +156,19 @@ export default function GlobalClassroomView({
                     {course.title}
                   </h3>
 
-                  <p
-                    className="text-sm text-muted font-body leading-relaxed mb-4 flex-1"
-                    dangerouslySetInnerHTML={{ __html: course.description }}
-                  />
+                  <RichText html={course.description} className="text-sm text-muted font-body leading-relaxed mb-4 flex-1" />
 
-                  <a
-                    href={course.url}
-                    className="inline-flex items-center gap-2 text-sm text-accent font-body font-medium group/link"
-                  >
-                    <span>View Course</span>
-                    <ExternalLink className="w-3.5 h-3.5 group-hover/link:translate-x-0.5 transition-transform" />
-                  </a>
+                  {course.url && course.url !== "#" && (
+                    <a
+                      href={course.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 text-sm text-accent font-body font-medium group/link"
+                    >
+                      <span>View Course</span>
+                      <ExternalLink className="w-3.5 h-3.5 group-hover/link:translate-x-0.5 transition-transform" />
+                    </a>
+                  )}
                 </motion.div>
               ))}
             </div>
@@ -309,17 +184,16 @@ export default function GlobalClassroomView({
               className="text-center mb-12"
             >
               <h2 className="text-3xl md:text-4xl font-heading font-bold mb-3">
-                Learner <span className="gradient-text">Voices</span>
+                <GradientTitle title={testimonialsHeading.title} highlight={testimonialsHeading.highlight} />
               </h2>
-              <p className="text-muted font-body max-w-lg mx-auto">
-                What students and educators say about the experience
-              </p>
+              {testimonialsHeading.subtitle && <p className="text-muted font-body max-w-lg mx-auto">{testimonialsHeading.subtitle}</p>}
             </motion.div>
 
+            {testimonialsList.length === 0 && <EmptyState>Learner stories will appear here soon.</EmptyState>}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {testimonialsList.map((testimonial, i) => (
                 <motion.div
-                  key={testimonial.id || testimonial._id}
+                  key={testimonial._id}
                   initial={{ opacity: 0, y: 20 }}
                   animate={isTestimonialsVisible ? { opacity: 1, y: 0 } : {}}
                   transition={{ delay: i * 0.1 }}
@@ -327,10 +201,7 @@ export default function GlobalClassroomView({
                 >
                   <Quote className="w-8 h-8 text-accent/20 mb-3" />
 
-                  <p
-                    className="text-foreground font-body leading-relaxed mb-4 italic"
-                    dangerouslySetInnerHTML={{ __html: `&ldquo;${testimonial.content}&rdquo;` }}
-                  />
+                  <RichText html={testimonial.content} className="text-foreground font-body leading-relaxed mb-4 italic" />
 
                   <div className="flex items-center justify-between">
                     <div>
@@ -369,18 +240,25 @@ export default function GlobalClassroomView({
               className="text-center mb-12"
             >
               <h2 className="text-3xl md:text-4xl font-heading font-bold mb-3">
-                From the <span className="gradient-text">Blog</span>
+                <GradientTitle title={blogHeading.title} highlight={blogHeading.highlight} />
               </h2>
-              <p className="text-muted font-body max-w-lg mx-auto">
-                Thoughts, reflections, and insights from the 1000 Brains blog
-              </p>
+              {blogHeading.subtitle && <p className="text-muted font-body max-w-lg mx-auto">{blogHeading.subtitle}</p>}
             </motion.div>
 
+            {blogList.length === 0 && (
+              <EmptyState>
+                Read the latest posts on{" "}
+                <a href={blogUrl} target="_blank" rel="noopener noreferrer" className="underline">
+                  the blog
+                </a>
+                .
+              </EmptyState>
+            )}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {blogList.map((post, i) => (
                 <a
                   key={post.id}
-                  href={post.url}
+                  href={post.url || blogUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="block"

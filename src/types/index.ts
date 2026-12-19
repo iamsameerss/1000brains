@@ -15,6 +15,7 @@ export interface IFilm {
   year: number;
   featured: boolean;
   order: number;
+  published?: boolean;
   createdAt: Date;
 }
 
@@ -28,6 +29,7 @@ export interface IProject {
   tools: string[];
   featured: boolean;
   order: number;
+  published?: boolean;
   createdAt: Date;
 }
 
@@ -42,6 +44,7 @@ export interface ICourse {
   thumbnail: string;
   featured: boolean;
   order: number;
+  published?: boolean;
   createdAt: Date;
 }
 
@@ -58,6 +61,7 @@ export interface IResearch {
   tags: string[];
   status: "published" | "in-progress" | "funded";
   fundingSource?: string;
+  published?: boolean;
   createdAt: Date;
 }
 
@@ -71,6 +75,7 @@ export interface ITestimonial {
   rating?: number;
   courseName?: string;
   featured: boolean;
+  published?: boolean;
   createdAt: Date;
 }
 
@@ -86,6 +91,7 @@ export interface ITalk {
   slidesUrl?: string;
   videoUrl?: string;
   featured: boolean;
+  published?: boolean;
   createdAt: Date;
 }
 
@@ -156,46 +162,6 @@ export const TRAITS: ITrait[] = [
   { id: 10, name: "Calligrapher", description: "Fine arts & lettering", icon: "Brush" },
 ];
 
-// ---------- Portfolio Heads ----------
-export interface IPortfolioHead {
-  slug: string;
-  title: string;
-  subtitle: string;
-  traits: string[];
-  description: string;
-}
-
-export const PORTFOLIO_HEADS: IPortfolioHead[] = [
-  {
-    slug: "visual-narrative",
-    title: "Visual Narrative & Design",
-    subtitle: "Creating stories through visuals",
-    traits: ["Animator", "Film-maker", "Designer", "Calligrapher"],
-    description: "Films Archive, 3D Visualization Portfolio, Calligraphy Gallery",
-  },
-  {
-    slug: "edtech-lab",
-    title: "EdTech & Pedagogy Lab",
-    subtitle: "Innovating education through technology",
-    traits: ["EdTech Researcher", "Professor"],
-    description: "Pedagogical Framework (LCM), Institutional Leadership, Live Research Feed",
-  },
-  {
-    slug: "global-classroom",
-    title: "The Global Classroom",
-    subtitle: "Teaching the world, one learner at a time",
-    traits: ["Blogger", "Professor", "Speaker"],
-    description: "MOOCs Hub (100,000+ learners), Blog Integration, Learner Testimonials",
-  },
-  {
-    slug: "interdisciplinary",
-    title: "Interdisciplinary Expression",
-    subtitle: "Where art meets science",
-    traits: ["Percussionist", "Ideator", "Speaker", "Designer"],
-    description: "The Percussionist & Ideator, Academic Intersection, Design Thinking Keynotes",
-  },
-];
-
 // ---------- WordPress Blog Post ----------
 export interface IWordPressPost {
   id: number;
@@ -245,4 +211,18 @@ export interface IContactMessage {
   message: string;
   read: boolean;
   createdAt: Date;
+}
+
+// ---------- Page (rich content page, e.g. imported from WordPress) ----------
+export interface IPage {
+  _id?: string;
+  title: string;
+  slug: string;
+  excerpt?: string;
+  content: string;
+  published: boolean;
+  /** Set when the page was imported from WordPress. */
+  source?: { wpId?: number; link?: string };
+  createdAt: Date;
+  updatedAt?: Date;
 }

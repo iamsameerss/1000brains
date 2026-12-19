@@ -1,49 +1,35 @@
 "use client";
 
 import { useState } from "react";
-import type { ISiteSettings } from "@/types";
+import type { ISiteSettings, Serialized } from "@/types";
+import type { PageBlocks } from "@/lib/page-content";
+import GradientTitle from "@/components/ui/GradientTitle";
+import RichText from "@/components/ui/RichText";
+import DynamicIcon from "@/components/ui/DynamicIcon";
+import CoverImage from "@/components/ui/CoverImage";
 import { motion } from "framer-motion";
 import { useIntersectionObserver } from "@/hooks/useIntersectionObserver";
 import {
-  Award,
   Download,
   GraduationCap,
   Mail,
   MapPin,
   Send,
   Globe,
-  BookOpen,
   User,
   Building,
   CheckCircle,
 } from "lucide-react";
 
-const milestones = [
-  { year: "2019", label: "edX Prize Finalist", icon: Award },
-  { year: "2020", label: "Professor of Practice, IIT Gandhinagar", icon: GraduationCap },
-  { year: "2021", label: "100,000+ MOOC Learners", icon: Globe },
-  { year: "2023", label: "ICSSR Funded Research", icon: BookOpen },
-];
-
-const phdScholars = [
-  {
-    name: "Adithi Iyer",
-    institution: "IIT Gandhinagar",
-    topic: "Augmented Podcasts in MOOC Environments",
-  },
-  {
-    name: "Devesh Kumar",
-    institution: "IIT Gandhinagar",
-    topic: "Visual Design Impact on Learning Outcomes",
-  },
-  {
-    name: "Pyla Gangatathalli",
-    institution: "IIT Gandhinagar",
-    topic: "Scalable Pedagogical Frameworks for Digital Education",
-  },
-];
-
-export default function AboutView({ settings }: { settings: ISiteSettings | null }) {
+export default function AboutView({
+  settings,
+  content,
+}: {
+  settings: Serialized<ISiteSettings> | null;
+  content: PageBlocks;
+}) {
+  const { hero, journey, scholars, contact } = content;
+  const milestones = journey.items ?? [];
   const [formState, setFormState] = useState({ name: "", email: "", message: "", website: "" });
   const [formError, setFormError] = useState("");
   const [formSubmitted, setFormSubmitted] = useState(false);
@@ -53,8 +39,7 @@ export default function AboutView({ settings }: { settings: ISiteSettings | null
   const [refScholars, isScholarsVisible] = useIntersectionObserver<HTMLDivElement>({ threshold: 0.1 });
   const [refContact, isContactVisible] = useIntersectionObserver<HTMLDivElement>({ threshold: 0.1 });
 
-  const scholarsList =
-    settings?.phdScholars && settings.phdScholars.length > 0 ? settings.phdScholars : phdScholars;
+  const scholarsList = settings?.phdScholars ?? [];
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -88,7 +73,8 @@ export default function AboutView({ settings }: { settings: ISiteSettings | null
   const cvUrl = settings?.cvUrl || "#";
   const email1 = settings?.socialLinks?.email || "sameerss@iitgn.ac.in";
   const email2 = settings?.socialLinks?.gmail || "iamsameerss@gmail.com";
-  const blogUrl = settings?.socialLinks?.blog || "https://ssameers.wordpress.com/?share=twitter&nb=1";
+  const blogUrl = settings?.socialLinks?.blog || "https://ssameers.wordpress.com/";
+  const profileImage = settings?.profileImage || "";
 
   // clean label for blog card
   let blogLabel = "ssameers.wordpress.com";
@@ -108,11 +94,11 @@ export default function AboutView({ settings }: { settings: ISiteSettings | null
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7 }}
             >
-              <p className="text-accent text-sm font-body tracking-wider uppercase mb-3">
-                About · Connect
-              </p>
+              {hero.eyebrow && (
+                <p className="text-accent text-sm font-body tracking-wider uppercase mb-3">{hero.eyebrow}</p>
+              )}
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-heading font-bold mb-4">
-                About <span className="gradient-text">Sameer</span>
+                <GradientTitle title={hero.title} highlight={hero.highlight} />
               </h1>
             </motion.div>
           </div>
@@ -128,10 +114,13 @@ export default function AboutView({ settings }: { settings: ISiteSettings | null
               className="glass-card p-8 md:p-12"
             >
               <div className="flex flex-col md:flex-row gap-8">
-                {/* Profile Image Placeholder */}
                 <div className="flex-shrink-0">
-                  <div className="w-40 h-40 md:w-48 md:h-48 rounded-2xl bg-gradient-to-br from-primary/10 to-accent/10 flex items-center justify-center border border-[var(--card-border)]">
-                    <User className="w-16 h-16 text-primary/30" />
+                  <div className="relative overflow-hidden w-40 h-40 md:w-48 md:h-48 rounded-2xl bg-gradient-to-br from-primary/10 to-accent/10 flex items-center justify-center border border-[var(--card-border)]">
+                    {profileImage ? (
+                      <CoverImage src={profileImage} alt={heroTitle} />
+                    ) : (
+                      <User className="w-16 h-16 text-primary/30" />
+                    )}
                   </div>
                 </div>
 
@@ -142,31 +131,7 @@ export default function AboutView({ settings }: { settings: ISiteSettings | null
                   <p className="text-accent font-body font-medium mb-4">
                     {heroSubtitle}
                   </p>
-                  {bioText ? (
-                    <p
-                      className="text-muted font-body leading-relaxed mb-6"
-                      dangerouslySetInnerHTML={{ __html: bioText }}
-                    />
-                  ) : (
-                    <>
-                      <p className="text-muted font-body leading-relaxed mb-4">
-                        A multidisciplinary creative professional with over 25 years
-                        of experience spanning design, filmmaking, 3D animation,
-                        educational technology, and research. With a BFA foundation
-                        and ZICA-trained animation expertise, Prof. Sahasrabudhe
-                        bridges the worlds of fine arts and technology to create
-                        impactful educational experiences.
-                      </p>
-                      <p className="text-muted font-body leading-relaxed mb-6">
-                        As a Professor of Practice at IIT Gandhinagar and an edX
-                        Prize 2019 Finalist, he has reached over 100,000 learners
-                        through MOOCs on NPTEL, SWAYAM, IITBombayX, and edX. His
-                        ICSSR-funded research on augmented podcasts and the
-                        Learner-Centric MOOC (LCM) framework are advancing the
-                        frontiers of digital pedagogy.
-                      </p>
-                    </>
-                  )}
+                  <RichText html={bioText} className="text-muted font-body leading-relaxed mb-6" />
 
                   <div className="flex flex-wrap gap-3">
                     <a
@@ -195,6 +160,7 @@ export default function AboutView({ settings }: { settings: ISiteSettings | null
         </section>
 
         {/* Recognition Timeline */}
+        {milestones.length > 0 && (
         <section className="py-20 px-6 bg-[var(--surface-alt)]" ref={refTimeline}>
           <div className="section-container">
             <motion.div
@@ -203,11 +169,9 @@ export default function AboutView({ settings }: { settings: ISiteSettings | null
               className="text-center mb-12"
             >
               <h2 className="text-3xl md:text-4xl font-heading font-bold mb-3">
-                The <span className="gradient-text">Journey</span>
+                <GradientTitle title={journey.title} highlight={journey.highlight} />
               </h2>
-              <p className="text-muted font-body max-w-lg mx-auto">
-                Key milestones in a career of creative excellence
-              </p>
+              {journey.subtitle && <p className="text-muted font-body max-w-lg mx-auto">{journey.subtitle}</p>}
             </motion.div>
 
             <div className="relative">
@@ -216,10 +180,9 @@ export default function AboutView({ settings }: { settings: ISiteSettings | null
 
               <div className="space-y-8">
                 {milestones.map((milestone, i) => {
-                  const Icon = milestone.icon;
                   return (
                     <motion.div
-                      key={milestone.year}
+                      key={i}
                       initial={{ opacity: 0, x: i % 2 === 0 ? -30 : 30 }}
                       animate={isTimelineVisible ? { opacity: 1, x: 0 } : {}}
                       transition={{ delay: i * 0.15 }}
@@ -234,16 +197,16 @@ export default function AboutView({ settings }: { settings: ISiteSettings | null
                       >
                         <div className="glass-card p-5 inline-block">
                           <p className="text-accent font-heading font-bold text-lg mb-1">
-                            {milestone.year}
+                            {milestone.meta}
                           </p>
                           <p className="text-foreground font-body font-medium">
-                            {milestone.label}
+                            {milestone.title}
                           </p>
                         </div>
                       </div>
 
                       <div className="w-12 h-12 rounded-full bg-accent flex items-center justify-center flex-shrink-0 shadow-lg shadow-accent/20 z-10">
-                        <Icon className="w-5 h-5 text-white" />
+                        <DynamicIcon name={milestone.icon} className="w-5 h-5 text-white" />
                       </div>
 
                       <div className="flex-1 hidden md:block" />
@@ -255,7 +218,10 @@ export default function AboutView({ settings }: { settings: ISiteSettings | null
           </div>
         </section>
 
+        )}
+
         {/* PhD Scholars */}
+        {scholarsList.length > 0 && (
         <section className="py-20 px-6" ref={refScholars}>
           <div className="section-container">
             <motion.div
@@ -264,11 +230,9 @@ export default function AboutView({ settings }: { settings: ISiteSettings | null
               className="text-center mb-12"
             >
               <h2 className="text-3xl md:text-4xl font-heading font-bold mb-3">
-                PhD <span className="gradient-text">Scholars</span>
+                <GradientTitle title={scholars.title} highlight={scholars.highlight} />
               </h2>
-              <p className="text-muted font-body max-w-lg mx-auto">
-                Guiding the next generation of researchers
-              </p>
+              {scholars.subtitle && <p className="text-muted font-body max-w-lg mx-auto">{scholars.subtitle}</p>}
             </motion.div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -297,6 +261,8 @@ export default function AboutView({ settings }: { settings: ISiteSettings | null
           </div>
         </section>
 
+        )}
+
         {/* Contact Form */}
         <section id="contact" className="py-20 px-6 bg-[var(--surface-alt)]" ref={refContact}>
           <div className="section-container max-w-3xl">
@@ -306,11 +272,9 @@ export default function AboutView({ settings }: { settings: ISiteSettings | null
               className="text-center mb-12"
             >
               <h2 className="text-3xl md:text-4xl font-heading font-bold mb-3">
-                Get in <span className="gradient-text">Touch</span>
+                <GradientTitle title={contact.title} highlight={contact.highlight} />
               </h2>
-              <p className="text-muted font-body max-w-lg mx-auto">
-                Have a question, collaboration idea, or booking inquiry? Reach out.
-              </p>
+              {contact.subtitle && <p className="text-muted font-body max-w-lg mx-auto">{contact.subtitle}</p>}
             </motion.div>
 
             <motion.div
@@ -452,6 +416,7 @@ export default function AboutView({ settings }: { settings: ISiteSettings | null
               </div>
 
               {/* Location Card */}
+              {contact.meta && (
               <div className="glass-card p-4 flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center text-accent flex-shrink-0">
                   <MapPin className="w-5 h-5" />
@@ -459,10 +424,11 @@ export default function AboutView({ settings }: { settings: ISiteSettings | null
                 <div className="overflow-hidden w-full">
                   <p className="text-xs text-muted font-body">Location</p>
                   <p className="text-sm font-body font-medium truncate">
-                    IIT Gandhinagar, Gujarat
+                    {contact.meta}
                   </p>
                 </div>
               </div>
+              )}
 
               {/* Blog Card */}
               <a

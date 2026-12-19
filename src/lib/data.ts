@@ -13,6 +13,11 @@
 import { cache } from "react";
 import connectDB from "@/lib/mongodb";
 import { DEFAULT_SETTINGS } from "@/lib/site-defaults";
+import { PUBLISHED } from "@/lib/drafts";
+import { resolveBlocks, type PageBlocks } from "@/lib/page-content";
+import { decodeEntities, wordpressApiBase } from "@/lib/wordpress";
+import Page from "@/models/Page";
+import PageContent from "@/models/PageContent";
 import Course from "@/models/Course";
 import Film from "@/models/Film";
 import NavigationItem from "@/models/NavigationItem";
@@ -26,6 +31,7 @@ import type {
   ICourse,
   IFilm,
   INavigationItem,
+  IPage,
   IProject,
   IResearch,
   ISiteSettings,
@@ -75,28 +81,51 @@ export const getTraits = cache(() =>
 );
 
 export const getFilms = cache(() =>
-  query<Serialized<IFilm>[]>("films", [], () => Film.find().sort({ order: 1, createdAt: -1 }).lean())
+  query<Serialized<IFilm>[]>("films", [], () => Film.find(PUBLISHED).sort({ order: 1, createdAt: -1 }).lean())
 );
 
 export const getProjects = cache(() =>
-  query<Serialized<IProject>[]>("projects", [], () => Project.find().sort({ order: 1, createdAt: -1 }).lean())
+  query<Serialized<IProject>[]>("projects", [], () => Project.find(PUBLISHED).sort({ order: 1, createdAt: -1 }).lean())
 );
 
 export const getCourses = cache(() =>
-  query<Serialized<ICourse>[]>("courses", [], () => Course.find().sort({ order: 1, createdAt: -1 }).lean())
+  query<Serialized<ICourse>[]>("courses", [], () => Course.find(PUBLISHED).sort({ order: 1, createdAt: -1 }).lean())
 );
 
 export const getResearch = cache(() =>
-  query<Serialized<IResearch>[]>("research", [], () => Research.find().sort({ year: -1, createdAt: -1 }).lean())
+  query<Serialized<IResearch>[]>("research", [], () => Research.find(PUBLISHED).sort({ year: -1, createdAt: -1 }).lean())
 );
 
 export const getTestimonials = cache(() =>
-  query<Serialized<ITestimonial>[]>("testimonials", [], () => Testimonial.find().sort({ createdAt: -1 }).lean())
+  query<Serialized<ITestimonial>[]>("testimonials", [], () => Testimonial.find(PUBLISHED).sort({ createdAt: -1 }).lean())
 );
 
 export const getTalks = cache(() =>
-  query<Serialized<ITalk>[]>("talks", [], () => Talk.find().sort({ date: -1 }).lean())
+  query<Serialized<ITalk>[]>("talks", [], () => Talk.find(PUBLISHED).sort({ date: -1 }).lean())
 );
+
+/**
+ * A public page's editable text blocks (headings, intros, timelines…), with
+ * the starting wording for anything not edited yet. Never null: if the
+ * database is unreachable the starting wording is used.
+ */
+export const getPageContent = cache(async (page: string): Promise<PageBlocks> => {
+  const doc = await query<{ blocks?: PageBlocks } | null>(`page text (${page})`, null, () =>
+    PageContent.findOne({ page }).lean()
+  );
+  return resolveBlocks(page, doc?.blocks);
+});
+
+/** A published rich page by its URL slug, or null. */
+export const getPage = cache((slug: string) =>
+  query<Serialized<IPage> | null>(`page ${slug}`, null, () => Page.findOne({ slug, ...PUBLISHED }).lean())
+);
+
+/** Slugs of all published pages, for pre-rendering. */
+export const getPageSlugs = cache(async (): Promise<string[]> => {
+  const pages = await query<{ slug: string }[]>("page slugs", [], () => Page.find(PUBLISHED).select("slug").lean());
+  return pages.map((page) => page.slug);
+});
 
 export interface BlogPostSummary {
   id: number;
@@ -116,11 +145,12 @@ interface WordPressPost {
 
 /** Latest posts from the WordPress blog, cached for an hour. */
 export async function getBlogPosts(perPage = 3): Promise<BlogPostSummary[]> {
-  const wpUrl = process.env.WORDPRESS_URL;
-  if (!wpUrl) return [];
+  const apiBase = wordpressApiBase();
+  if (!apiBase) return [];
 
   try {
-    const res = await fetch(`${wpUrl}/wp-json/wp/v2/posts?page=1&per_page=${perPage}&_embed`, {
+    const fields = "id,title,excerpt,date,link";
+    const res = await fetch(`${apiBase}/posts?page=1&per_page=${perPage}&_fields=${fields}`, {
       next: { revalidate: 3600 },
     });
     if (!res.ok) return [];
@@ -128,16 +158,16 @@ export async function getBlogPosts(perPage = 3): Promise<BlogPostSummary[]> {
 
     return posts.map((post) => ({
       id: post.id,
-      title: (typeof post.title === "string" ? post.title : post.title?.rendered) || "No Title",
+      title: decodeEntities((typeof post.title === "string" ? post.title : post.title?.rendered) || "") || "No Title",
       excerpt: post.excerpt?.rendered
-        ? post.excerpt.rendered.replace(/<[^>]*>/g, "").slice(0, 120) + "..."
+        ? decodeEntities(post.excerpt.rendered.replace(/<[^>]*>/g, "")).slice(0, 120) + "..."
         : "Read the full post on our blog.",
       date: new Date(post.date).toLocaleDateString("en-US", {
         year: "numeric",
         month: "short",
         day: "numeric",
       }),
-      url: post.link || "https://ssameers.wordpress.com/?share=twitter&nb=1",
+      url: post.link || "",
     }));
   } catch (error) {
     console.error("[data] Failed to load blog posts:", error instanceof Error ? error.message : error);

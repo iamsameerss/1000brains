@@ -2,12 +2,15 @@ import { NextRequest, NextResponse } from "next/server";
 import connectDB from "@/lib/mongodb";
 import Talk from "@/models/Talk";
 import { auth } from "@/lib/auth";
+import { PUBLISHED } from "@/lib/drafts";
 import { revalidateSite } from "@/lib/revalidate";
 
 export async function GET() {
   try {
+    // Admins also see drafts; the public only sees published items.
+    const session = await auth();
     await connectDB();
-    const talks = await Talk.find().sort({ date: -1 });
+    const talks = await Talk.find(session?.user ? {} : PUBLISHED).sort({ date: -1 });
     return NextResponse.json(talks);
   } catch {
     return NextResponse.json({ error: "Failed to fetch talks" }, { status: 500 });

@@ -2,8 +2,10 @@
  * Site settings used when no SiteSettings document exists yet.
  * Shared by GET /api/settings and server-rendered pages.
  */
+import { BUILTIN_BIO } from "@/lib/builtin-content";
+
 export const DEFAULT_SETTINGS = {
-  bio: "Professor of Practice in Design at IIT Gandhinagar",
+  bio: BUILTIN_BIO,
   tagline: "10 traits, 1 digital identity",
   profileImage: "",
   heroTitle: "Sameer Sahasrabudhe",
@@ -13,7 +15,7 @@ export const DEFAULT_SETTINGS = {
   socialLinks: {
     email: "sameerss@iitgn.ac.in",
     gmail: "iamsameerss@gmail.com",
-    blog: "https://ssameers.wordpress.com/?share=twitter&nb=1",
+    blog: "https://ssameers.wordpress.com/",
     twitter: "https://x.com/drsameerss",
     facebook: "https://www.facebook.com/sameerss23",
     instagram: "https://www.instagram.com/sameerss_insta/",
@@ -22,8 +24,8 @@ export const DEFAULT_SETTINGS = {
   },
   cvUrl: "",
   phdScholars: [
-    { name: "Adithi Iyer", institution: "IIT Gandhinagar" },
-    { name: "Devesh Kumar", institution: "IIT Gandhinagar" },
-    { name: "Pyla Gangatathalli", institution: "IIT Gandhinagar" },
+    { name: "Adithi Iyer", institution: "IIT Gandhinagar", topic: "Augmented Podcasts in MOOC Environments" },
+    { name: "Devesh Kumar", institution: "IIT Gandhinagar", topic: "Visual Design Impact on Learning Outcomes" },
+    { name: "Pyla Gangatathalli", institution: "IIT Gandhinagar", topic: "Scalable Pedagogical Frameworks for Digital Education" },
   ],
 };

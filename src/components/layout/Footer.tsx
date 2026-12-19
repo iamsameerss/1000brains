@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Brain, Mail, Heart } from "lucide-react";
-import { NAV_ITEMS, PORTFOLIO_HEADS, type INavigationItem } from "@/types";
+import { NAV_ITEMS, type INavigationItem } from "@/types";
+import type { BlockItem } from "@/lib/page-content";
 
 function LinkedinIcon({ className }: { className?: string }) {
   return (
@@ -73,9 +74,11 @@ interface DBSettings {
 export default function Footer({
   navigation: navigationList,
   settings,
+  portfolio,
 }: {
   navigation: INavigationItem[];
   settings: DBSettings | null;
+  portfolio: BlockItem[];
 }) {
 
 
@@ -97,7 +100,7 @@ export default function Footer({
     { icon: FacebookIcon, href: settings?.socialLinks?.facebook || "https://www.facebook.com/sameerss23", label: "Facebook" },
     { icon: InstagramIcon, href: settings?.socialLinks?.instagram || "https://www.instagram.com/sameerss_insta/", label: "Instagram" },
     { icon: GoogleScholarIcon, href: settings?.socialLinks?.scholar || "https://scholar.google.com/citations?user=fEZp1N8AAAAJ&hl=en&authuser=1", label: "Google Scholar" },
-    { icon: GlobeIcon, href: settings?.socialLinks?.blog || "https://ssameers.wordpress.com/?share=twitter&nb=1", label: "Blog" },
+    { icon: GlobeIcon, href: settings?.socialLinks?.blog || "https://ssameers.wordpress.com/", label: "Blog" },
   ];
 
   const activeNavList = navigationList.length > 0 ? navigationList : NAV_ITEMS;
@@ -155,10 +158,10 @@ export default function Footer({
                 Portfolio
               </h4>
               <ul className="space-y-3">
-                {PORTFOLIO_HEADS.map((head) => (
-                  <li key={head.slug}>
+                {portfolio.map((head, i) => (
+                  <li key={i}>
                     <Link
-                      href={`/${head.slug}`}
+                      href={head.link || "/"}
                       className="text-sm text-muted hover:text-accent transition-colors duration-200 font-body flex items-center gap-2 group"
                     >
                       <span className="w-1.5 h-1.5 rounded-full bg-accent/40 group-hover:bg-accent transition-colors duration-200" />

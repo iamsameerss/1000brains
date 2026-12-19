@@ -3,82 +3,23 @@
 import type { ITalk, Serialized } from "@/types";
 import { motion } from "framer-motion";
 import { useIntersectionObserver } from "@/hooks/useIntersectionObserver";
-import {
-  Music,
-  Mic,
-  Palette,
-  Sparkles,
-  Calendar,
-  MapPin,
-} from "lucide-react";
+import { Mic, Calendar, MapPin } from "lucide-react";
+import type { PageBlocks } from "@/lib/page-content";
+import GradientTitle from "@/components/ui/GradientTitle";
+import RichText from "@/components/ui/RichText";
+import DynamicIcon from "@/components/ui/DynamicIcon";
+import EmptyState from "@/components/ui/EmptyState";
 
-/** A talk from the database (`_id`) or the built-in demo list (`id`). */
-type TalkItem = {
-  _id?: string;
-  id?: string;
-  title: string;
-  type: string;
-  event: string;
-  venue: string;
-  /** ISO date from the database, or display text like "March 2024" for demo talks. */
-  date: string;
-  description: string;
-  slidesUrl?: string;
-  videoUrl?: string;
-};
+type TalkItem = Serialized<ITalk>;
 
-/** Show database ISO dates as "Month YYYY", matching the demo talks. */
+/** Show talk dates as "Month YYYY". */
 function formatTalkDate(date: string): string {
-  if (!/^\d{4}-\d{2}-\d{2}/.test(date)) return date;
   return new Date(date).toLocaleDateString("en-US", {
     month: "long",
     year: "numeric",
     timeZone: "UTC",
   });
 }
-
-const talks: TalkItem[] = [
-  {
-    id: "1",
-    title: "Design Thinking for a Better Tomorrow",
-    type: "keynote",
-    event: "Design Thinking Summit 2024",
-    venue: "IIT Gandhinagar",
-    date: "March 2024",
-    description:
-      "A keynote exploring how design thinking methodologies can address complex societal challenges through creative problem-solving.",
-  },
-  {
-    id: "2",
-    title: "The Art of Visual Communication",
-    type: "workshop",
-    event: "National Design Conference",
-    venue: "NID Ahmedabad",
-    date: "January 2024",
-    description:
-      "A hands-on workshop on mastering visual communication for engineers, educators, and designers.",
-  },
-  {
-    id: "3",
-    title: "EdTech & The Future of Learning",
-    type: "panel",
-    event: "India EdTech Forum",
-    venue: "New Delhi",
-    date: "November 2023",
-    description:
-      "Panel discussion on the evolving landscape of educational technology and its impact on learner outcomes.",
-  },
-  {
-    id: "4",
-    title: "Creativity in STEM Education",
-    type: "guest-lecture",
-    event: "Faculty Development Programme",
-    venue: "IIT Bombay",
-    date: "August 2023",
-    description:
-      "Guest lecture on integrating creative methodologies into STEM curricula for enhanced learning engagement.",
-  },
-];
 
 const typeStyles: Record<string, string> = {
   keynote: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
@@ -87,35 +28,12 @@ const typeStyles: Record<string, string> = {
   "guest-lecture": "bg-purple-500/10 text-purple-600 dark:text-purple-400",
 };
 
-const intersections = [
-  {
-    title: "BFA → Technical Animation",
-    description:
-      "A Bachelor of Fine Arts foundation meets ZICA-trained 3D animation expertise — creating technically precise yet artistically compelling visual narratives.",
-    icon: Palette,
-    gradient: "from-rose-500 to-pink-600",
-  },
-  {
-    title: "Design × HCI Research",
-    description:
-      "Where visual design sensibility meets human-computer interaction research — crafting educational interfaces that are both beautiful and scientifically effective.",
-    icon: Sparkles,
-    gradient: "from-blue-500 to-indigo-600",
-  },
-  {
-    title: "Percussion ∩ Ideation",
-    description:
-      "Rhythmic patterns from tabla and percussion inform the ideation process — tempo, repetition, and improvisation as creative catalysts for design thinking.",
-    icon: Music,
-    gradient: "from-amber-500 to-orange-600",
-  },
-];
-
-export default function InterdisciplinaryView({ talks: dbTalks }: { talks: Serialized<ITalk>[] }) {
+export default function InterdisciplinaryView({ talks: talksList, content }: { talks: TalkItem[]; content: PageBlocks }) {
+  const { hero, percussion, intersections, talks: talksHeading } = content;
+  const intersectionItems = intersections.items ?? [];
   const [refPercussion, isPercussionVisible] = useIntersectionObserver<HTMLDivElement>({ threshold: 0.1 });
   const [refIntersection, isIntersectionVisible] = useIntersectionObserver<HTMLDivElement>({ threshold: 0.1 });
   const [refTalks, isTalksVisible] = useIntersectionObserver<HTMLDivElement>({ threshold: 0.1 });
-  const talksList: TalkItem[] = dbTalks.length > 0 ? dbTalks : talks;
 
   return (
     <>
@@ -128,17 +46,15 @@ export default function InterdisciplinaryView({ talks: dbTalks }: { talks: Seria
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7 }}
             >
-              <p className="text-accent text-sm font-body tracking-wider uppercase mb-3">
-                Percussionist · Ideator · Speaker · Designer
-              </p>
+              {hero.eyebrow && (
+                <p className="text-accent text-sm font-body tracking-wider uppercase mb-3">{hero.eyebrow}</p>
+              )}
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-heading font-bold mb-4">
-                Interdisciplinary{" "}
-                <span className="gradient-text">Expression</span>
+                <GradientTitle title={hero.title} highlight={hero.highlight} />
               </h1>
-              <p className="text-muted font-body max-w-2xl text-lg leading-relaxed">
-                Where art meets science, rhythm meets design, and creative chaos
-                becomes structured innovation.
-              </p>
+              {hero.subtitle && (
+                <p className="text-muted font-body max-w-2xl text-lg leading-relaxed">{hero.subtitle}</p>
+              )}
             </motion.div>
           </div>
         </section>
@@ -152,12 +68,9 @@ export default function InterdisciplinaryView({ talks: dbTalks }: { talks: Seria
               className="text-center mb-12"
             >
               <h2 className="text-3xl md:text-4xl font-heading font-bold mb-3">
-                The Percussionist{" "}
-                <span className="gradient-text">& Ideator</span>
+                <GradientTitle title={percussion.title} highlight={percussion.highlight} />
               </h2>
-              <p className="text-muted font-body max-w-lg mx-auto">
-                Rhythm and creativity — two forces that drive innovation
-              </p>
+              {percussion.subtitle && <p className="text-muted font-body max-w-lg mx-auto">{percussion.subtitle}</p>}
             </motion.div>
 
             {/* Audio wave visualization */}
@@ -192,17 +105,10 @@ export default function InterdisciplinaryView({ talks: dbTalks }: { talks: Seria
                 </div>
 
                 <div>
-                  <h3 className="text-xl font-heading font-semibold mb-3">
-                    Rhythm Meets Design
-                  </h3>
-                  <p className="text-muted font-body leading-relaxed">
-                    The rhythmic patterns of percussion — tempo, repetition,
-                    syncopation, improvisation — mirror the creative design
-                    process. Just as a tabla player builds complexity from simple
-                    bols, a designer builds solutions from fundamental
-                    principles. This interdisciplinary lens fuels a unique
-                    approach to creative problem-solving and ideation.
-                  </p>
+                  {percussion.meta && (
+                    <h3 className="text-xl font-heading font-semibold mb-3">{percussion.meta}</h3>
+                  )}
+                  <RichText html={percussion.body} className="text-muted font-body leading-relaxed" />
                 </div>
               </div>
             </motion.div>
@@ -210,6 +116,7 @@ export default function InterdisciplinaryView({ talks: dbTalks }: { talks: Seria
         </section>
 
         {/* Academic Intersection */}
+        {intersectionItems.length > 0 && (
         <section className="py-20 px-6" ref={refIntersection}>
           <div className="section-container">
             <motion.div
@@ -218,19 +125,16 @@ export default function InterdisciplinaryView({ talks: dbTalks }: { talks: Seria
               className="text-center mb-12"
             >
               <h2 className="text-3xl md:text-4xl font-heading font-bold mb-3">
-                Academic <span className="gradient-text">Intersection</span>
+                <GradientTitle title={intersections.title} highlight={intersections.highlight} />
               </h2>
-              <p className="text-muted font-body max-w-lg mx-auto">
-                BFA + Technical Animation + HCI — a unique bridge across disciplines
-              </p>
+              {intersections.subtitle && <p className="text-muted font-body max-w-lg mx-auto">{intersections.subtitle}</p>}
             </motion.div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {intersections.map((item, i) => {
-                const Icon = item.icon;
+              {intersectionItems.map((item, i) => {
                 return (
                   <motion.div
-                    key={item.title}
+                    key={i}
                     initial={{ opacity: 0, y: 20 }}
                     animate={isIntersectionVisible ? { opacity: 1, y: 0 } : {}}
                     transition={{ delay: i * 0.15 }}
@@ -244,13 +148,13 @@ export default function InterdisciplinaryView({ talks: dbTalks }: { talks: Seria
 
                     <div className="relative z-10">
                       <div className="w-14 h-14 rounded-2xl bg-accent/5 border border-accent/15 flex items-center justify-center mx-auto mb-5 group-hover:bg-accent/15 group-hover:border-accent/30 group-hover:scale-110 transition-all duration-300">
-                        <Icon className="w-7 h-7 text-accent" />
+                        <DynamicIcon name={item.icon} className="w-7 h-7 text-accent" />
                       </div>
                       <h3 className="font-heading font-bold text-lg mb-3 text-foreground group-hover:text-accent transition-colors duration-300">
                         {item.title}
                       </h3>
                       <p className="text-sm text-muted font-body leading-relaxed">
-                        {item.description}
+                        {item.text}
                       </p>
                     </div>
                   </motion.div>
@@ -259,6 +163,8 @@ export default function InterdisciplinaryView({ talks: dbTalks }: { talks: Seria
             </div>
           </div>
         </section>
+
+        )}
 
         {/* Design Thinking Keynotes */}
         <section className="py-20 px-6 bg-[var(--surface-alt)]" ref={refTalks}>
@@ -269,17 +175,16 @@ export default function InterdisciplinaryView({ talks: dbTalks }: { talks: Seria
               className="text-center mb-12"
             >
               <h2 className="text-3xl md:text-4xl font-heading font-bold mb-3">
-                Speaking & <span className="gradient-text">Workshops</span>
+                <GradientTitle title={talksHeading.title} highlight={talksHeading.highlight} />
               </h2>
-              <p className="text-muted font-body max-w-lg mx-auto">
-                Design thinking keynotes, workshops, and guest lectures
-              </p>
+              {talksHeading.subtitle && <p className="text-muted font-body max-w-lg mx-auto">{talksHeading.subtitle}</p>}
             </motion.div>
 
+            {talksList.length === 0 && <EmptyState>Talks will appear here soon.</EmptyState>}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {talksList.map((talk, i) => (
                 <motion.div
-                  key={talk.id || talk._id}
+                  key={talk._id}
                   initial={{ opacity: 0, y: 20 }}
                   animate={isTalksVisible ? { opacity: 1, y: 0 } : {}}
                   transition={{ delay: i * 0.1 }}
@@ -299,10 +204,7 @@ export default function InterdisciplinaryView({ talks: dbTalks }: { talks: Seria
                     {talk.title}
                   </h3>
 
-                  <p
-                    className="text-sm text-muted font-body leading-relaxed mb-4"
-                    dangerouslySetInnerHTML={{ __html: talk.description }}
-                  />
+                  <RichText html={talk.description} className="text-sm text-muted font-body leading-relaxed mb-4" />
 
                   <div className="flex flex-wrap gap-4 text-xs text-muted font-body">
                     <span className="flex items-center gap-1.5">

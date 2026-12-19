@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { TRAITS, type ITrait } from "@/types";
+import type { PageBlock } from "@/lib/page-content";
+import GradientTitle from "@/components/ui/GradientTitle";
 import * as LucideIcons from "lucide-react";
 import { useIntersectionObserver } from "@/hooks/useIntersectionObserver";
 import { useRouter } from "next/navigation";
@@ -32,7 +34,7 @@ const FALLBACK_TRAITS: ITrait[] = TRAITS.map((t) => ({
   targetUrl: getStaticTraitUrl(t.name),
 }));
 
-export default function TraitsWheel({ traits }: { traits: ITrait[] }) {
+export default function TraitsWheel({ traits, heading }: { traits: ITrait[]; heading: PageBlock }) {
   const router = useRouter();
   const [selectedTrait, setSelectedTrait] = useState<ITrait | null>(null);
   const [ref, isVisible] = useIntersectionObserver<HTMLDivElement>({
@@ -68,11 +70,13 @@ export default function TraitsWheel({ traits }: { traits: ITrait[] }) {
           className="text-center mb-16"
         >
           <h2 className="text-3xl md:text-5xl font-heading font-bold mb-4 tracking-tight">
-            The <span className="gradient-text">10 Traits</span>
+            <GradientTitle title={heading.title} highlight={heading.highlight} />
           </h2>
-          <p className="text-muted font-body max-w-xl mx-auto text-sm md:text-base leading-relaxed">
-            A constellation of multidisciplinary talents unified into one creative digital identity
-          </p>
+          {heading.subtitle && (
+            <p className="text-muted font-body max-w-xl mx-auto text-sm md:text-base leading-relaxed">
+              {heading.subtitle}
+            </p>
+          )}
         </motion.div>
 
         {/* Responsive Bento Grid of Traits */}

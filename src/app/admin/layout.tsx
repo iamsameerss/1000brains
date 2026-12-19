@@ -20,6 +20,9 @@ import {
   Brain,
   ChevronRight,
   Inbox,
+  Files,
+  Type,
+  Download,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { signOut } from "next-auth/react";
@@ -27,6 +30,8 @@ import { signOut } from "next-auth/react";
 const sidebarItems = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
   { label: "Messages", href: "/admin/messages", icon: Inbox },
+  { label: "Page Text", href: "/admin/page-text", icon: Type },
+  { label: "Pages", href: "/admin/pages", icon: Files },
   { label: "Films", href: "/admin/films", icon: Film },
   { label: "Projects", href: "/admin/projects", icon: Box },
   { label: "Courses", href: "/admin/courses", icon: BookOpen },
@@ -36,6 +41,7 @@ const sidebarItems = [
   { label: "Traits", href: "/admin/traits", icon: Brain },
   { label: "Navigation", href: "/admin/navigation", icon: Menu },
   { label: "Settings", href: "/admin/settings", icon: Settings },
+  { label: "Import", href: "/admin/import", icon: Download },
 ];
 
 function AdminSidebar() {

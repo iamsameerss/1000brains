@@ -1,9 +1,10 @@
 import { Schema, model, models } from "mongoose";
+import { sanitizeRichText } from "@/lib/sanitize";
 import type { ISiteSettings } from "@/types";
 
 const SiteSettingsSchema = new Schema<ISiteSettings>(
   {
-    bio: { type: String, required: true },
+    bio: { type: String, required: true, set: sanitizeRichText },
     tagline: { type: String, required: true },
     profileImage: { type: String, default: "" },
     heroTitle: { type: String, default: "Sameer Sahasrabudhe" },

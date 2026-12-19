@@ -1,4 +1,5 @@
 import { Schema, model, models } from "mongoose";
+import { sanitizeRichText } from "@/lib/sanitize";
 import type { IResearch } from "@/types";
 
 const ResearchSchema = new Schema<IResearch>(
@@ -7,7 +8,7 @@ const ResearchSchema = new Schema<IResearch>(
     authors: [{ type: String }],
     journal: { type: String, required: true },
     year: { type: Number, required: true },
-    abstract: { type: String, required: true },
+    abstract: { type: String, required: true, set: sanitizeRichText },
     doi: { type: String },
     pdfUrl: { type: String },
     tags: [{ type: String }],
@@ -17,6 +18,8 @@ const ResearchSchema = new Schema<IResearch>(
       default: "published",
     },
     fundingSource: { type: String },
+    // Drafts are hidden from the public site until published.
+    published: { type: Boolean, default: true },
   },
   { timestamps: true }
 );
