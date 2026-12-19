@@ -47,7 +47,13 @@ npm install
 
 ### 2. Configure environment variables
 
-Create `.env.local` in the project root. `.env*` files are git-ignored.
+Copy the template and fill it in. `.env.local` is git-ignored; `.env.example` is the committed template with every variable explained.
+
+```bash
+cp .env.example .env.local
+```
+
+The variables:
 
 ```bash
 # MongoDB connection string
