@@ -8,11 +8,12 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowUpRight, Brain, Menu } from "lucide-react";
+import { ArrowUpRight, Menu } from "lucide-react";
 import { NAV_ITEMS, type INavigationItem } from "@/types";
 import { cn } from "@/lib/utils";
 import { SPRING } from "@/components/motion/tokens";
 import { ThemeSwitch } from "@/components/layout/ThemeSwitch";
+import { Logo } from "@/components/layout/Logo";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
@@ -37,28 +38,7 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-/** "1000brains" → ["1000", "brains"]; "Foo Bar" → ["Foo", "Bar"]. */
-function splitLogo(text: string): [string, string] {
-  const space = text.indexOf(" ");
-  if (space !== -1) return [text.slice(0, space), text.slice(space + 1)];
-  if (text.toLowerCase().startsWith("1000")) return ["1000", text.slice(4)];
-  return [text, ""];
-}
-
-export function Logo({ text, className }: { text: string; className?: string }) {
-  const [prefix, suffix] = splitLogo(text);
-  return (
-    <Link href="/" className={cn("group flex items-center gap-2 text-foreground", className)}>
-      <span className="grid size-9 place-items-center rounded-full bg-accent/10 text-accent ring-1 ring-accent/20 transition-transform duration-300 group-hover:rotate-12 group-hover:scale-105">
-        <Brain className="size-5" />
-      </span>
-      <span className="font-heading text-lg font-bold tracking-tight">
-        {prefix}
-        {suffix && <span className="text-accent">{suffix}</span>}
-      </span>
-    </Link>
-  );
-}
+export { Logo };
 
 export default function Navbar({ navigation, settings }: { navigation: INavigationItem[]; settings: DBSettings | null }) {
   const pathname = usePathname();

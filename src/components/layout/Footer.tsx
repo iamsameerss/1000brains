@@ -3,7 +3,7 @@
 // links, and a large wordmark that fades into the page.
 import Link from "next/link";
 import { ArrowUpRight, Mail, Heart } from "lucide-react";
-import { Logo } from "@/components/layout/Navbar";
+import { Logo } from "@/components/layout/Logo";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { Scribble } from "@/components/studio/Scribble";
 import { NAV_ITEMS, type INavigationItem } from "@/types";
