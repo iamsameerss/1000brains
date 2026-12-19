@@ -19,12 +19,14 @@ import {
   X,
   Brain,
   ChevronRight,
+  Inbox,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { signOut } from "next-auth/react";
 
 const sidebarItems = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
+  { label: "Messages", href: "/admin/messages", icon: Inbox },
   { label: "Films", href: "/admin/films", icon: Film },
   { label: "Projects", href: "/admin/projects", icon: Box },
   { label: "Courses", href: "/admin/courses", icon: BookOpen },

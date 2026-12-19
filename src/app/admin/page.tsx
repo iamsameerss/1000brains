@@ -10,10 +10,12 @@ import {
   Mic,
   TrendingUp,
   Users,
+  Inbox,
 } from "lucide-react";
 import Link from "next/link";
 
 const dashboardCards = [
+  { label: "Messages", href: "/admin/messages", icon: Inbox, color: "from-slate-500 to-slate-700", count: null },
   { label: "Films", href: "/admin/films", icon: Film, color: "from-rose-500 to-pink-600", count: 3 },
   { label: "Projects", href: "/admin/projects", icon: Box, color: "from-blue-500 to-indigo-600", count: 3 },
   { label: "Courses", href: "/admin/courses", icon: BookOpen, color: "from-emerald-500 to-teal-600", count: 4 },
@@ -89,7 +91,7 @@ export default function AdminDashboard() {
                     {card.label}
                   </p>
                   <p className="text-xs text-muted font-body">
-                    {card.count} items
+                    {card.count === null ? "From the contact form" : `${card.count} items`}
                   </p>
                 </div>
               </Link>

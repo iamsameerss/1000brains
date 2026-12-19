@@ -85,7 +85,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ### 4. Add starter content (optional)
 
-Log in at [`/admin/login`](http://localhost:3000/admin/login), then open [`/api/admin/seed`](http://localhost:3000/api/admin/seed) in the same browser. This fills any **empty** collections with starter navigation, traits, films, projects, courses, research, testimonials and talks. Collections that already contain data are left untouched.
+Log in at [`/admin/login`](http://localhost:3000/admin/login), then open [`/api/admin/seed`](http://localhost:3000/api/admin/seed) in the same browser. This fills the navigation and traits collections if they are **empty**; collections that already contain data are left untouched. Films, projects, courses, research, testimonials and talks are not seeded: while one is empty, its page shows built-in content, and you add real items from the dashboard.
 
 ## Scripts
 
@@ -130,7 +130,7 @@ REST route handlers live in `src/app/api/`:
 
 - `GET` endpoints for every content type are **public**. The admin dashboard uses them.
 - `POST`, `PUT` and `DELETE` endpoints **require an admin session**.
-- `/api/contact` stores contact-form messages in MongoDB.
+- `/api/contact` stores contact-form messages in MongoDB (validated, with a hidden honeypot field against spam bots). Admins read them at `/admin/messages`.
 - `/api/blog` proxies the WordPress REST API.
 - `/api/admin/seed` adds starter content (admin only).
 

@@ -1,48 +1,67 @@
 import { NextRequest, NextResponse } from "next/server";
 import connectDB from "@/lib/mongodb";
-import mongoose from "mongoose";
+import { auth } from "@/lib/auth";
+import Contact, { CONTACT_LIMITS } from "@/models/Contact";
 
-// Contact message schema (defined inline — doesn't need a full model file)
-const ContactSchema = new mongoose.Schema(
-  {
-    name: { type: String, required: true },
-    email: { type: String, required: true },
-    message: { type: String, required: true },
-    read: { type: Boolean, default: false },
-  },
-  { timestamps: true }
-);
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-const Contact =
-  mongoose.models.Contact || mongoose.model("Contact", ContactSchema);
+function field(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
+}
 
-// POST /api/contact — Handle contact form submission
-export async function POST(request: NextRequest) {
+// GET /api/contact — List contact messages, newest first (admin only)
+export async function GET() {
   try {
-    const body = await request.json();
-    const { name, email, message } = body;
-
-    if (!name || !email || !message) {
-      return NextResponse.json(
-        { error: "Name, email, and message are required" },
-        { status: 400 }
-      );
-    }
-
+    const session = await auth();
+    if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     await connectDB();
-    const contact = await Contact.create({ name, email, message });
-
-    // TODO: Send email notification via Resend/SendGrid
-    // await sendNotification({ name, email, message });
-
-    return NextResponse.json(
-      { message: "Message sent successfully", id: contact._id },
-      { status: 201 }
-    );
+    const messages = await Contact.find().sort({ createdAt: -1 });
+    return NextResponse.json(messages);
   } catch {
+    return NextResponse.json({ error: "Failed to fetch messages" }, { status: 500 });
+  }
+}
+
+// POST /api/contact — Handle contact form submission (public)
+export async function POST(request: NextRequest) {
+  let body: Record<string, unknown>;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+  }
+
+  // Honeypot: the form has a hidden "website" field people never see. Bots
+  // that fill every input get a normal success response, but nothing is saved.
+  if (field(body?.website)) {
+    return NextResponse.json({ message: "Message sent successfully" }, { status: 201 });
+  }
+
+  const name = field(body?.name);
+  const email = field(body?.email);
+  const message = field(body?.message);
+
+  if (!name || !email || !message) {
+    return NextResponse.json({ error: "Name, email, and message are required" }, { status: 400 });
+  }
+  if (!EMAIL_PATTERN.test(email) || email.length > CONTACT_LIMITS.email) {
+    return NextResponse.json({ error: "Please enter a valid email address" }, { status: 400 });
+  }
+  if (name.length > CONTACT_LIMITS.name) {
+    return NextResponse.json({ error: `Name must be at most ${CONTACT_LIMITS.name} characters` }, { status: 400 });
+  }
+  if (message.length > CONTACT_LIMITS.message) {
     return NextResponse.json(
-      { error: "Failed to send message" },
-      { status: 500 }
+      { error: `Message must be at most ${CONTACT_LIMITS.message} characters` },
+      { status: 400 }
     );
+  }
+
+  try {
+    await connectDB();
+    await Contact.create({ name, email, message });
+    return NextResponse.json({ message: "Message sent successfully" }, { status: 201 });
+  } catch {
+    return NextResponse.json({ error: "Failed to send message" }, { status: 500 });
   }
 }

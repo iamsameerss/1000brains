@@ -44,7 +44,8 @@ const phdScholars = [
 ];
 
 export default function AboutView({ settings }: { settings: ISiteSettings | null }) {
-  const [formState, setFormState] = useState({ name: "", email: "", message: "" });
+  const [formState, setFormState] = useState({ name: "", email: "", message: "", website: "" });
+  const [formError, setFormError] = useState("");
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [refBio, isBioVisible] = useIntersectionObserver<HTMLDivElement>({ threshold: 0.2 });
@@ -58,6 +59,7 @@ export default function AboutView({ settings }: { settings: ISiteSettings | null
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
+    setFormError("");
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
@@ -67,10 +69,14 @@ export default function AboutView({ settings }: { settings: ISiteSettings | null
       if (res.ok) {
         setFormSubmitted(true);
         setTimeout(() => setFormSubmitted(false), 3500);
-        setFormState({ name: "", email: "", message: "" });
+        setFormState({ name: "", email: "", message: "", website: "" });
+      } else {
+        const data = await res.json().catch(() => null);
+        setFormError(data?.error || "Your message could not be sent. Please try again or email directly.");
       }
     } catch (err) {
       console.error("Failed to submit contact form", err);
+      setFormError("Your message could not be sent. Please check your connection and try again.");
     } finally {
       setSubmitting(false);
     }
@@ -325,6 +331,18 @@ export default function AboutView({ settings }: { settings: ISiteSettings | null
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-5">
+                  {/* Honeypot for spam bots: hidden from people and screen readers. */}
+                  <div aria-hidden="true" className="absolute -left-[9999px] w-px h-px overflow-hidden">
+                    <label htmlFor="website">Website</label>
+                    <input
+                      id="website"
+                      type="text"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={formState.website}
+                      onChange={(e) => setFormState({ ...formState, website: e.target.value })}
+                    />
+                  </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div>
                       <label
@@ -337,6 +355,7 @@ export default function AboutView({ settings }: { settings: ISiteSettings | null
                         id="name"
                         type="text"
                         required
+                        maxLength={100}
                         value={formState.name}
                         onChange={(e) =>
                           setFormState({ ...formState, name: e.target.value })
@@ -356,6 +375,7 @@ export default function AboutView({ settings }: { settings: ISiteSettings | null
                         id="email"
                         type="email"
                         required
+                        maxLength={254}
                         value={formState.email}
                         onChange={(e) =>
                           setFormState({ ...formState, email: e.target.value })
@@ -375,6 +395,7 @@ export default function AboutView({ settings }: { settings: ISiteSettings | null
                     <textarea
                       id="message"
                       required
+                      maxLength={5000}
                       rows={5}
                       value={formState.message}
                       onChange={(e) =>
@@ -384,6 +405,11 @@ export default function AboutView({ settings }: { settings: ISiteSettings | null
                       placeholder="Tell us about your inquiry..."
                     />
                   </div>
+                  {formError && (
+                    <p role="alert" className="text-sm font-body text-red-600 dark:text-red-400">
+                      {formError}
+                    </p>
+                  )}
                   <button
                     type="submit"
                     disabled={submitting}

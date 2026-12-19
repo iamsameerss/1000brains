@@ -236,3 +236,13 @@ export type Serialized<T> = {
       ? string | undefined
       : T[K];
 };
+
+// ---------- Contact Message ----------
+export interface IContactMessage {
+  _id?: string;
+  name: string;
+  email: string;
+  message: string;
+  read: boolean;
+  createdAt: Date;
+}
