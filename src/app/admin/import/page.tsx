@@ -1,15 +1,18 @@
 "use client";
 
-// Import: bring pages from the old WordPress site, the old built-in sample
-// content, and the default menu and traits into the admin.
+// Import: fill in many items at once from a spreadsheet, bring pages from the
+// old WordPress site, the old built-in sample content, and the default menu
+// and traits into the admin.
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, Download, ExternalLink, Loader2, RefreshCw } from "lucide-react";
+import { CheckCircle2, Download, ExternalLink, FileSpreadsheet, Loader2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Notice, useConfirm, useToast } from "@/components/admin/kit/feedback";
 import { ImportRowsSkeleton } from "@/components/admin/kit/skeletons";
 import { AdminPageHeader, Panel } from "@/components/admin/kit/layout";
 import { useAdminStats } from "@/components/admin/AdminShell";
+import { SheetUpload } from "@/components/admin/SheetUpload";
+import { CONTENT_TABS } from "@/lib/content-sheet";
 import { cn } from "@/lib/utils";
 
 interface WpPageRow {
@@ -30,6 +33,7 @@ export default function AdminImportPage() {
         description="Bring existing content into the admin. Everything imported arrives as a draft: nothing shows on the site until you check it and switch it to Live."
       />
       <div className="space-y-8">
+        <SpreadsheetImport />
         <WordPressImport />
         <BuiltinImport />
         <SiteSetup />
@@ -199,6 +203,52 @@ function WordPressImport() {
           !error && <p className="text-sm text-muted">No pages found on the WordPress site.</p>
         )}
       </div>
+    </Panel>
+  );
+}
+
+function SpreadsheetImport() {
+  return (
+    <Panel
+      tape
+      title="Spreadsheet"
+      description="Write many items at once in Excel or Google Sheets, then upload the file here. Good for adding a whole list of films, talks or papers in one go."
+    >
+      <ol className="space-y-4">
+        <li className="flex gap-3">
+          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-accent font-mono text-xs font-bold text-white">1</span>
+          <div className="min-w-0 flex-1">
+            <p className="font-medium text-foreground">Download the template</p>
+            <p className="mt-0.5 text-sm leading-relaxed text-muted">
+              One tab for each section: {CONTENT_TABS.map((t) => t.name).join(", ")}. Each column explains what goes in it, with an example row. The first tab, “Start here”,
+              explains how to add pictures.
+            </p>
+            <Button asChild variant="outline" size="sm" className="mt-3">
+              <a href="/api/admin/import/template" download>
+                <FileSpreadsheet />
+                Download the template (.xlsx)
+              </a>
+            </Button>
+          </div>
+        </li>
+        <li className="flex gap-3">
+          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-accent font-mono text-xs font-bold text-white">2</span>
+          <div className="min-w-0 flex-1">
+            <p className="font-medium text-foreground">Fill it in</p>
+            <p className="mt-0.5 text-sm leading-relaxed text-muted">
+              One row per item. In Google Sheets, open it with File → Import, and download it again as .xlsx when you&rsquo;re done.
+            </p>
+          </div>
+        </li>
+        <li className="flex gap-3">
+          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-accent font-mono text-xs font-bold text-white">3</span>
+          <div className="min-w-0 flex-1">
+            <p className="font-medium text-foreground">Upload it here</p>
+            <p className="mt-0.5 mb-3 text-sm leading-relaxed text-muted">You&rsquo;ll see a check of every row first. New items arrive as drafts, with their pictures copied to the site.</p>
+            <SheetUpload />
+          </div>
+        </li>
+      </ol>
     </Panel>
   );
 }
