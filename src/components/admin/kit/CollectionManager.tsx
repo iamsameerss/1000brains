@@ -333,9 +333,9 @@ export function CollectionManager<I extends BaseItem, F extends object>({ config
             const link = item.published !== false ? c.itemLink?.(item) : undefined;
             const meta = (row.meta ?? []).filter(Boolean) as string[];
             return (
-              <li key={item._id} className={cn("group flex items-center gap-2 border-b border-dashed border-ink/10 pr-3 last:border-b-0 hover:bg-ink/[0.03]", busyId === item._id && "opacity-60")}>
-                <button type="button" onClick={() => openEdit(item)} className="flex min-w-0 flex-1 items-center gap-4 py-3 pl-4 text-left outline-none focus-visible:bg-accent/5 md:pl-5">
-                  <span className="relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-md border border-ink/10 bg-surface-alt text-muted shadow-sm">
+              <li key={item._id} className={cn("group flex flex-wrap items-center gap-x-2 border-b border-dashed border-ink/10 pr-3 last:border-b-0 hover:bg-ink/[0.03] sm:flex-nowrap", busyId === item._id && "opacity-60")}>
+                <button type="button" onClick={() => openEdit(item)} className="flex min-w-0 basis-full items-center gap-3 py-3 pl-4 text-left outline-none focus-visible:bg-accent/5 sm:basis-auto sm:flex-1 sm:gap-4 md:pl-5">
+                  <span className="relative grid size-12 shrink-0 sm:size-14 place-items-center overflow-hidden rounded-md border border-ink/10 bg-surface-alt text-muted shadow-sm">
                     {row.image ? (
                       // eslint-disable-next-line @next/next/no-img-element -- admin preview of any URL
                       <img src={row.image} alt="" className="size-full object-cover" loading="lazy" />
@@ -348,7 +348,7 @@ export function CollectionManager<I extends BaseItem, F extends object>({ config
                     )}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium text-foreground group-hover:text-accent">{row.title || "Untitled"}</span>
+                    <span className="line-clamp-2 font-medium text-foreground group-hover:text-accent sm:line-clamp-none sm:block sm:truncate">{row.title || "Untitled"}</span>
                     {row.subtitle && <span className="mt-0.5 block truncate text-xs text-muted">{row.subtitle}</span>}
                     {meta.length > 0 && (
                       <span className="mt-1.5 flex flex-wrap gap-1.5">
@@ -362,40 +362,42 @@ export function CollectionManager<I extends BaseItem, F extends object>({ config
                   </span>
                 </button>
 
-                {publishable && <StatusStamp published={item.published} className="hidden sm:inline-flex" />}
-
-                <div className="flex items-center">
-                  {c.reorder && !filtering && (
-                    <>
-                      <Button variant="ghost" size="icon-sm" aria-label="Move up" title="Move up" disabled={index === 0 || !!busyId} onClick={() => move(index, index - 1)}>
-                        <ArrowUp />
-                      </Button>
-                      <Button variant="ghost" size="icon-sm" aria-label="Move down" title="Move down" disabled={index === visible.length - 1 || !!busyId} onClick={() => move(index, index + 1)}>
-                        <ArrowDown />
-                      </Button>
-                    </>
-                  )}
-                  <Button variant="ghost" size="icon-sm" aria-label={`Edit ${row.title}`} title="Edit" onClick={() => openEdit(item)}>
-                    <Pencil />
-                  </Button>
-                  {link && (
-                    <Button asChild variant="ghost" size="icon-sm" title="View on the site">
-                      <Link href={link} target="_blank" aria-label={`View ${row.title} on the site`}>
-                        <ExternalLink />
-                      </Link>
+                {/* On phones the stamp and buttons sit on their own line, under the text. */}
+                <div className="flex w-full items-center gap-2 pb-2.5 pl-[4.75rem] sm:w-auto sm:pb-0 sm:pl-0">
+                  {publishable && <StatusStamp published={item.published} />}
+                  <div className="ml-auto flex items-center">
+                    {c.reorder && !filtering && (
+                      <>
+                        <Button variant="ghost" size="icon-sm" aria-label="Move up" title="Move up" disabled={index === 0 || !!busyId} onClick={() => move(index, index - 1)}>
+                          <ArrowUp />
+                        </Button>
+                        <Button variant="ghost" size="icon-sm" aria-label="Move down" title="Move down" disabled={index === visible.length - 1 || !!busyId} onClick={() => move(index, index + 1)}>
+                          <ArrowDown />
+                        </Button>
+                      </>
+                    )}
+                    <Button variant="ghost" size="icon-sm" aria-label={`Edit ${row.title}`} title="Edit" onClick={() => openEdit(item)}>
+                      <Pencil />
                     </Button>
-                  )}
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={`Delete ${row.title}`}
-                    title="Delete"
-                    disabled={busyId === item._id}
-                    onClick={() => remove(item)}
-                    className="hover:bg-red-500/10 hover:text-red-600"
-                  >
-                    {busyId === item._id ? <Loader2 className="animate-spin" /> : <Trash2 />}
-                  </Button>
+                    {link && (
+                      <Button asChild variant="ghost" size="icon-sm" title="View on the site">
+                        <Link href={link} target="_blank" aria-label={`View ${row.title} on the site`}>
+                          <ExternalLink />
+                        </Link>
+                      </Button>
+                    )}
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={`Delete ${row.title}`}
+                      title="Delete"
+                      disabled={busyId === item._id}
+                      onClick={() => remove(item)}
+                      className="hover:bg-red-500/10 hover:text-red-600"
+                    >
+                      {busyId === item._id ? <Loader2 className="animate-spin" /> : <Trash2 />}
+                    </Button>
+                  </div>
                 </div>
               </li>
             );

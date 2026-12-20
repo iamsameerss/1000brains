@@ -38,27 +38,31 @@ export function ToolbarSkeleton({ filter = true, status = true }: { filter?: boo
 }
 
 /** The rows of a list screen (films, talks, papers…). */
-export function ListRowsSkeleton({ rows = 6, thumb = "size-14", meta = true, stamp = true, actions = 3 }: { rows?: number; thumb?: string; meta?: boolean; stamp?: boolean; actions?: number }) {
+export function ListRowsSkeleton({ rows = 6, thumb = "size-12 sm:size-14", meta = true, stamp = true, actions = 3 }: { rows?: number; thumb?: string; meta?: boolean; stamp?: boolean; actions?: number }) {
   return (
     <ul className={paperList}>
       {Array.from({ length: rows }, (_, i) => (
-        <li key={i} className="flex items-center gap-4 border-b border-dashed border-ink/10 py-3 pr-4 pl-4 last:border-b-0 md:pl-5" style={{ opacity: 1 - i * 0.08 }}>
-          <Bone className={cn("shrink-0 rounded-md", thumb)} />
-          <div className="min-w-0 flex-1 space-y-2">
-            <Bone className={cn("h-4", TITLE_W[i % TITLE_W.length])} />
-            <Bone className={cn("h-3", SUB_W[i % SUB_W.length])} />
-            {meta && (
-              <div className="flex gap-1.5 pt-0.5">
-                <Bone className="h-4 w-16 rounded-sm" />
-                <Bone className="h-4 w-10 rounded-sm" />
-              </div>
-            )}
+        <li key={i} className="flex flex-wrap items-center gap-x-4 border-b border-dashed border-ink/10 py-3 pr-4 pl-4 last:border-b-0 sm:flex-nowrap md:pl-5" style={{ opacity: 1 - i * 0.08 }}>
+          <div className="flex min-w-0 basis-full items-center gap-3 sm:basis-auto sm:flex-1 sm:gap-4">
+            <Bone className={cn("shrink-0 rounded-md", thumb)} />
+            <div className="min-w-0 flex-1 space-y-2">
+              <Bone className={cn("h-4", TITLE_W[i % TITLE_W.length])} />
+              <Bone className={cn("h-3", SUB_W[i % SUB_W.length])} />
+              {meta && (
+                <div className="flex gap-1.5 pt-0.5">
+                  <Bone className="h-4 w-16 rounded-sm" />
+                  <Bone className="h-4 w-10 rounded-sm" />
+                </div>
+              )}
+            </div>
           </div>
-          {stamp && <Bone className="hidden h-6 w-12 rounded-sm sm:block" />}
-          <div className="flex gap-1">
-            {Array.from({ length: actions }, (_, j) => (
-              <Bone key={j} className={cn("size-8 rounded-md", j > 0 && "hidden sm:block")} />
-            ))}
+          <div className="mt-2.5 flex w-full items-center gap-2 pl-[4.25rem] sm:mt-0 sm:w-auto sm:pl-0">
+            {stamp && <Bone className="h-6 w-12 rounded-sm" />}
+            <div className="ml-auto flex gap-1">
+              {Array.from({ length: actions }, (_, j) => (
+                <Bone key={j} className="size-8 rounded-md" />
+              ))}
+            </div>
           </div>
         </li>
       ))}
@@ -126,7 +130,7 @@ export function PanelSkeleton({ fields = 4, tall = false, tape = false, items = 
         <Bone className="h-6 w-44" />
         <Bone className="h-3.5 w-full max-w-md" />
       </div>
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         {Array.from({ length: fields }, (_, i) => (
           <FieldSkeleton key={i} label={["w-24", "w-32", "w-20", "w-28"][i % 4]} />
         ))}
@@ -142,7 +146,7 @@ export function PanelSkeleton({ fields = 4, tall = false, tape = false, items = 
           {Array.from({ length: items }, (_, i) => (
             <div key={i} className="space-y-4 rounded-lg border border-ink/10 bg-surface p-4">
               <Bone className="h-4 w-32" />
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <FieldSkeleton label="w-16" />
                 <FieldSkeleton label="w-24" />
               </div>

@@ -12,6 +12,7 @@ import { Notice, useToast } from "@/components/admin/kit/feedback";
 import { SettingsSkeleton } from "@/components/admin/kit/skeletons";
 import { useUnsavedWarning } from "@/components/admin/kit/hooks";
 import { AdminPageHeader, Panel } from "@/components/admin/kit/layout";
+import { cn } from "@/lib/utils";
 
 interface Scholar {
   name: string;
@@ -177,7 +178,7 @@ export default function AdminSettingsPage() {
         </Panel>
 
         <Panel title="Impact numbers" description="The counters on the home page. Type whole numbers without commas; the site adds them.">
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             {STATS.map((s) => (
               <Field key={s.key} label={s.label} hint={s.hint}>
                 <NumberInput min={0} value={form.stats[s.key]} onChange={(v) => set({ stats: { ...form.stats, [s.key]: Math.max(0, Math.round(v ?? 0)) } })} />
@@ -240,7 +241,7 @@ export default function AdminSettingsPage() {
 
         <div id="contact" className="scroll-mt-24">
           <Panel title="Contact & social links" description="Shown on the About page and in the footer. Leave a box empty to hide that link. Paste the full address of each profile.">
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               {SOCIAL.map((s) => (
                 <Field key={s.key} label={s.label} hint={s.hint} example={s.example}>
                   <TextInput
@@ -256,13 +257,27 @@ export default function AdminSettingsPage() {
         </div>
       </div>
 
-      {/* Save bar */}
-      <div className="sticky bottom-4 z-20 mt-8 flex flex-wrap items-center gap-3 rounded-xl border border-ink/10 bg-paper/95 px-4 py-3 shadow-[0_8px_30px_var(--shadow-color)] backdrop-blur">
+      {/* Save bar. On phones it only appears when there is something to save. */}
+      <div
+        className={cn(
+          "sticky bottom-3 z-20 mt-8 flex flex-wrap items-center gap-2 rounded-xl border border-ink/10 bg-paper/95 px-3 py-2.5 shadow-[0_8px_30px_var(--shadow-color)] backdrop-blur sm:bottom-4 sm:gap-3 sm:px-4 sm:py-3",
+          !dirty && !error && "hidden sm:flex",
+        )}
+      >
         <p className="mr-auto text-sm" role={error ? "alert" : undefined}>
-          {error ? <span className="text-red-600 dark:text-red-400">{error}</span> : dirty ? <span className="font-medium">You have unsaved changes.</span> : <span className="text-muted">Everything is saved.</span>}
+          {error ? (
+            <span className="text-red-600 dark:text-red-400">{error}</span>
+          ) : dirty ? (
+            <span className="font-medium">
+              <span className="sm:hidden">Unsaved changes</span>
+              <span className="hidden sm:inline">You have unsaved changes.</span>
+            </span>
+          ) : (
+            <span className="text-muted">Everything is saved.</span>
+          )}
         </p>
-        <Button type="button" variant="ghost" disabled={!dirty || saving} onClick={() => setForm(JSON.parse(saved))}>
-          Undo changes
+        <Button type="button" variant="ghost" size="sm" disabled={!dirty || saving} onClick={() => setForm(JSON.parse(saved))}>
+          Undo<span className="hidden sm:inline"> changes</span>
         </Button>
         <Button type="submit" disabled={!dirty || saving}>
           {saving && <Loader2 className="animate-spin" />}

@@ -8,7 +8,7 @@ import Link from "next/link";
 import { ArrowDown, ArrowUp, ExternalLink, Loader2, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import RichTextArea from "@/components/admin/RichTextArea";
-import { Field, IconPicker, TextArea, TextInput } from "@/components/admin/kit/fields";
+import { Field, IconPicker, TextArea, TextInput, inputBase } from "@/components/admin/kit/fields";
 import { Notice, useConfirm, useToast } from "@/components/admin/kit/feedback";
 import { BlocksSkeleton } from "@/components/admin/kit/skeletons";
 import { useUnsavedWarning } from "@/components/admin/kit/hooks";
@@ -111,11 +111,21 @@ export default function AdminPageTextPage() {
         description="The words on each page: headings, introductions, timelines and cards. Films, papers, talks and other lists have their own screens."
       />
 
-      <div className="grid gap-8 lg:grid-cols-[13rem_1fr]">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[13rem_1fr]">
         {/* Pages */}
         <nav aria-label="Pages of the site" className="lg:sticky lg:top-24 lg:self-start">
-          <p className="mb-2 font-mono text-[0.6rem] tracking-[0.22em] text-muted uppercase">Choose a page</p>
-          <ul className="flex gap-1 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible lg:pb-0">
+          <label htmlFor="page-choice" className="mb-2 block font-mono text-[0.6rem] tracking-[0.22em] text-muted uppercase">
+            Choose a page
+          </label>
+          {/* A dropdown on phones, a list beside the editor on large screens. */}
+          <select id="page-choice" value={pageKey} onChange={(e) => switchPage(e.target.value)} className={cn(inputBase, "h-11 cursor-pointer font-medium lg:hidden")}>
+            {PAGE_DEFS.map((p) => (
+              <option key={p.key} value={p.key}>
+                {p.label} ({p.blocks.length} part{p.blocks.length === 1 ? "" : "s"})
+              </option>
+            ))}
+          </select>
+          <ul className="hidden flex-col gap-1 lg:flex">
             {PAGE_DEFS.map((p) => (
               <li key={p.key} className="shrink-0">
                 <button
@@ -137,20 +147,20 @@ export default function AdminPageTextPage() {
 
         <div className="min-w-0">
           {/* Save bar */}
-          <div className="sticky top-16 z-20 -mx-1 mb-6 flex flex-wrap items-center gap-3 rounded-b-xl border-b border-dashed border-ink/15 bg-background/90 px-1 py-3 backdrop-blur">
-            <div className="mr-auto">
-              <p className="font-heading text-xl font-semibold text-heading">{pageDef.label}</p>
-              <p className="text-xs text-muted">{dirty ? "You have unsaved changes." : `${pageDef.blocks.length} part${pageDef.blocks.length === 1 ? "" : "s"}, top to bottom as on the site.`}</p>
+          <div className="sticky top-16 z-20 -mx-1 mb-6 flex items-center gap-2 rounded-b-xl border-b border-dashed border-ink/15 bg-background/90 px-1 py-3 backdrop-blur">
+            <div className="mr-auto min-w-0">
+              <p className="truncate font-heading text-lg font-semibold text-heading sm:text-xl">{pageDef.label}</p>
+              <p className={cn("text-xs text-muted", !dirty && "hidden sm:block")}>{dirty ? "You have unsaved changes." : `${pageDef.blocks.length} part${pageDef.blocks.length === 1 ? "" : "s"}, top to bottom as on the site.`}</p>
             </div>
-            <Button asChild variant="outline">
-              <Link href={pageDef.path} target="_blank">
+            <Button asChild variant="outline" className="shrink-0">
+              <Link href={pageDef.path} target="_blank" aria-label={`View the ${pageDef.label} page`}>
                 <ExternalLink />
-                View page
+                <span className="hidden sm:inline">View page</span>
               </Link>
             </Button>
-            <Button onClick={save} disabled={saving || !blocks || !dirty}>
+            <Button onClick={save} disabled={saving || !blocks || !dirty} className="shrink-0">
               {saving && <Loader2 className="animate-spin" />}
-              {saving ? "Saving…" : "Save changes"}
+              {saving ? "Saving…" : <><span className="sm:hidden">Save</span><span className="hidden sm:inline">Save changes</span></>}
             </Button>
           </div>
 
@@ -210,7 +220,7 @@ function BlockEditor({
         </span>
       }
     >
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         {fields.map(([field, label]) =>
           field === "body" ? (
             <div key={field} className="md:col-span-2">
@@ -264,7 +274,7 @@ function BlockEditor({
                     </Button>
                   </span>
                 </div>
-                <div className="grid gap-4 md:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   {(Object.entries(def.items!.fields) as [ItemField, string][]).map(([field, label]) => (
                     <Field key={field} label={label} className={cn((field === "text" || field === "icon") && "md:col-span-2")}>
                       {field === "icon" ? (

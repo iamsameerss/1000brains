@@ -49,29 +49,29 @@ export default function AdminDashboard() {
       />
 
       {/* At a glance */}
-      <div className="mb-10 grid gap-5 sm:grid-cols-3">
+      <div className="mb-10 grid grid-cols-3 gap-2.5 sm:gap-5">
         {tiles.map((tile, i) => {
           const Icon = tile.icon;
           const body = (
             <>
-              <span aria-hidden className="tape -top-3 left-6 w-14" style={{ rotate: `${[-4, 3, -2][i]}deg` }} />
-              <div className="flex items-start justify-between">
-                <p className="text-sm text-muted">{tile.label}</p>
-                <Icon className="size-5 text-accent" />
+              <span aria-hidden className="tape -top-3 left-4 w-10 sm:left-6 sm:w-14" style={{ rotate: `${[-4, 3, -2][i]}deg` }} />
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-xs leading-snug text-muted sm:text-sm">{tile.label}</p>
+                <Icon className="hidden size-5 shrink-0 text-accent sm:block" />
               </div>
-              <p className="mt-3 font-heading text-5xl leading-none font-bold text-heading tabular-nums">{stats ? tile.value : <Bone className="h-12 w-20" />}</p>
+              <p className="mt-2 font-heading text-3xl leading-none font-bold text-heading tabular-nums sm:mt-3 sm:text-5xl">{stats ? tile.value : <Bone className="h-8 w-12 sm:h-12 sm:w-20" />}</p>
               {stats ? (
-                <p className="mt-3 flex items-center gap-1 text-xs text-muted">
+                <p className="mt-3 hidden items-center gap-1 text-xs text-muted sm:flex">
                   {tile.note}
                   {tile.href && <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />}
                 </p>
               ) : (
-                <Bone className="mt-3.5 h-3 w-32" />
+                <Bone className="mt-3.5 hidden h-3 w-32 sm:block" />
               )}
             </>
           );
           const cls =
-            "group relative block rounded-xl border border-ink/10 bg-paper p-5 shadow-[0_8px_24px_var(--shadow-color)] transition-transform outline-none focus-visible:ring-2 focus-visible:ring-ring";
+            "group relative block rounded-xl border border-ink/10 bg-paper p-3.5 shadow-[0_8px_24px_var(--shadow-color)] transition-transform outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-5";
           return tile.href ? (
             <Link key={tile.label} href={tile.href} className={`${cls} hover:-translate-y-0.5`}>
               {body}
@@ -84,11 +84,11 @@ export default function AdminDashboard() {
         })}
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr]">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.15fr_0.85fr]">
         <div className="space-y-8">
           {/* Add something */}
           <Panel title="Add something new" description="Opens an empty form. Fill in the fields marked *, then save.">
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {addable.map((s) => {
                 const Icon = s.icon;
                 return (
@@ -115,7 +115,7 @@ export default function AdminDashboard() {
           <Panel title="Where to change what" description="Each page of the website, and the screens that edit it.">
             <ul className="divide-y divide-dashed divide-ink/15">
               {SITE_MAP.map((row) => (
-                <li key={row.page} className="grid gap-2 py-3 sm:grid-cols-[10rem_1fr] sm:items-baseline">
+                <li key={row.page} className="grid grid-cols-1 gap-2 py-3 sm:grid-cols-[10rem_1fr] sm:items-baseline">
                   <Link href={row.href} target="_blank" className="inline-flex items-center gap-1.5 font-heading font-semibold text-heading hover:text-accent">
                     {row.page}
                     <ExternalLink className="size-3 text-muted" />

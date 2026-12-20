@@ -175,7 +175,7 @@ export default function AdminPagesPage() {
           </Notice>
         )}
 
-        <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_20rem]">
           <div className="min-w-0 space-y-6">
             <Panel tape>
               <label htmlFor="page-title" className="sr-only">
@@ -314,33 +314,38 @@ export default function AdminPagesPage() {
       ) : (
         <ul className="overflow-hidden rounded-xl border border-ink/10 bg-paper shadow-[0_8px_24px_var(--shadow-color)]">
           {visible.map((page) => (
-            <li key={page._id} className="group flex items-center gap-2 border-b border-dashed border-ink/10 pr-3 last:border-b-0 hover:bg-ink/[0.03]">
-              <button type="button" onClick={() => startEdit(page._id)} className="flex min-w-0 flex-1 items-center gap-4 py-3.5 pl-5 text-left">
+            <li key={page._id} className="group flex flex-wrap items-center gap-x-2 border-b border-dashed border-ink/10 pr-3 last:border-b-0 hover:bg-ink/[0.03] sm:flex-nowrap">
+              <button type="button" onClick={() => startEdit(page._id)} className="flex min-w-0 basis-full items-center gap-3 py-3 pl-4 text-left sm:basis-auto sm:flex-1 sm:gap-4 sm:py-3.5 sm:pl-5">
                 <span className="grid size-11 shrink-0 place-items-center rounded-md border border-ink/10 bg-surface-alt text-muted">
                   {opening === page._id ? <Loader2 className="size-4 animate-spin" /> : <Files className="size-4" />}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-medium group-hover:text-accent">{page.title}</span>
+                  <span className="line-clamp-2 font-medium group-hover:text-accent sm:line-clamp-none sm:block sm:truncate">{page.title}</span>
                   <span className="mt-0.5 block truncate font-mono text-xs text-muted">
                     /pages/{page.slug}
                     {page.source?.wpId ? " · from WordPress" : ""}
                   </span>
                 </span>
               </button>
-              <StatusStamp published={page.published} className="hidden sm:inline-flex" />
-              <Button variant="ghost" size="icon-sm" aria-label={`Edit ${page.title}`} title="Edit" onClick={() => startEdit(page._id)}>
-                <Pencil />
-              </Button>
-              {page.published && (
-                <Button asChild variant="ghost" size="icon-sm" title="View on the site">
-                  <Link href={`/pages/${page.slug}`} target="_blank" aria-label={`View ${page.title} on the site`}>
-                    <ExternalLink />
-                  </Link>
-                </Button>
-              )}
-              <Button variant="ghost" size="icon-sm" aria-label={`Delete ${page.title}`} title="Delete" onClick={() => remove(page)} className="hover:bg-red-500/10 hover:text-red-600">
-                <Trash2 />
-              </Button>
+              {/* On phones the stamp and buttons sit on their own line, under the text. */}
+              <div className="flex w-full items-center gap-2 pb-2.5 pl-[4.25rem] sm:w-auto sm:pb-0 sm:pl-0">
+                <StatusStamp published={page.published} />
+                <div className="ml-auto flex items-center">
+                  <Button variant="ghost" size="icon-sm" aria-label={`Edit ${page.title}`} title="Edit" onClick={() => startEdit(page._id)}>
+                    <Pencil />
+                  </Button>
+                  {page.published && (
+                    <Button asChild variant="ghost" size="icon-sm" title="View on the site">
+                      <Link href={`/pages/${page.slug}`} target="_blank" aria-label={`View ${page.title} on the site`}>
+                        <ExternalLink />
+                      </Link>
+                    </Button>
+                  )}
+                  <Button variant="ghost" size="icon-sm" aria-label={`Delete ${page.title}`} title="Delete" onClick={() => remove(page)} className="hover:bg-red-500/10 hover:text-red-600">
+                    <Trash2 />
+                  </Button>
+                </div>
+              </div>
             </li>
           ))}
         </ul>
