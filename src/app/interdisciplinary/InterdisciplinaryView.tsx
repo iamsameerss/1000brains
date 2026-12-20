@@ -34,6 +34,8 @@ const SCRAPS = [
   "bg-accent text-white",
   "bg-[#cfe0d0] text-ink dark:bg-[#24402c]",
 ];
+/** Description text per scrap: softer ink on the pale scraps in light theme, as on the Learner Voices notes. */
+const SCRAP_TEXT = ["text-ink/65 dark:text-ink/85", "text-white/85", "text-white/85", "text-ink/65 dark:text-ink/85"];
 const TORN =
   "[clip-path:polygon(0_3%,8%_0,20%_4%,35%_0,52%_3%,70%_0,86%_4%,100%_1%,99%_97%,84%_100%,66%_96%,48%_100%,30%_96%,12%_100%,0_97%)]";
 
@@ -114,7 +116,7 @@ export default function InterdisciplinaryView({ talks, content }: { talks: TalkI
                   >
                     <DynamicIcon name={item.icon} className="size-8 opacity-80" />
                     <h3 className="mt-4 font-hand text-3xl leading-none font-bold text-inherit">{item.title}</h3>
-                    {item.text && <p className="mt-3 text-sm leading-relaxed opacity-85">{item.text}</p>}
+                    {item.text && <p className={cn("mt-3 text-sm leading-relaxed", SCRAP_TEXT[i % SCRAP_TEXT.length])}>{item.text}</p>}
                   </article>
                 </div>
               ))}
