@@ -1,8 +1,15 @@
 "use client";
 
+// Import: bring pages from the old WordPress site, the old built-in sample
+// content, and the default menu and traits into the admin.
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { CheckCircle, Download, ExternalLink, Loader2, RefreshCw } from "lucide-react";
+import { CheckCircle2, Download, ExternalLink, Loader2, RefreshCw } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Notice, Spinner, useConfirm, useToast } from "@/components/admin/kit/feedback";
+import { AdminPageHeader, Panel } from "@/components/admin/kit/layout";
+import { useAdminStats } from "@/components/admin/AdminShell";
+import { cn } from "@/lib/utils";
 
 interface WpPageRow {
   id: number;
@@ -15,17 +22,17 @@ interface WpPageRow {
 
 export default function AdminImportPage() {
   return (
-    <div className="font-body space-y-8 max-w-4xl">
-      <div>
-        <h1 className="text-2xl font-heading font-bold">Import</h1>
-        <p className="text-sm text-muted">
-          Bring existing content into the admin. Everything imported arrives as a <strong>draft</strong>: nothing appears
-          on the site until you review it and switch it to Published.
-        </p>
+    <div>
+      <AdminPageHeader
+        group="Setup"
+        title="Import"
+        description="Bring existing content into the admin. Everything imported arrives as a draft: nothing shows on the site until you check it and switch it to Live."
+      />
+      <div className="space-y-8">
+        <WordPressImport />
+        <BuiltinImport />
+        <SiteSetup />
       </div>
-      <WordPressImport />
-      <BuiltinImport />
-      <SiteSetup />
     </div>
   );
 }
@@ -38,6 +45,8 @@ async function getWpPages(): Promise<{ pages: WpPageRow[]; site: string }> {
 }
 
 function WordPressImport() {
+  const toast = useToast();
+  const { refresh } = useAdminStats();
   const [rows, setRows] = useState<WpPageRow[] | null>(null);
   const [site, setSite] = useState("");
   const [selected, setSelected] = useState<Set<number>>(new Set());
@@ -81,6 +90,8 @@ function WordPressImport() {
       const data = await res.json().catch(() => null);
       if (!res.ok) throw new Error(data?.error || "Import failed");
       setResult(data);
+      toast(`Imported ${data.imported.length} page${data.imported.length === 1 ? "" : "s"} as drafts.`);
+      refresh();
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Import failed");
@@ -102,112 +113,110 @@ function WordPressImport() {
   }
 
   return (
-    <section className="glass-card p-6 space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h2 className="font-heading font-semibold text-lg">Pages from WordPress</h2>
-          <p className="text-xs text-muted mt-0.5">
-            {site ? <>From {site}. </> : null}
-            Imported pages appear under <Link href="/admin/pages" className="underline">Pages</Link>, with their text,
-            images, tables and YouTube videos.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={load}
-          disabled={loading}
-          className="inline-flex items-center gap-1.5 text-xs text-muted hover:text-accent cursor-pointer disabled:opacity-50"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
-          Refresh
-        </button>
-      </div>
-
-      {error && <p className="p-3 rounded-xl bg-red-500/10 text-red-600 dark:text-red-400 text-sm">{error}</p>}
-      {result && (
-        <p className="p-3 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-sm">
-          Imported {result.imported.length} page{result.imported.length === 1 ? "" : "s"} as drafts
-          {result.skipped.length > 0 && ` (${result.skipped.length} already imported)`}. Review them under{" "}
-          <Link href="/admin/pages" className="underline">Pages</Link>.
-        </p>
-      )}
-
-      {loading && !rows ? (
-        <div className="py-8 text-center">
-          <Loader2 className="w-5 h-5 animate-spin mx-auto text-muted" />
-        </div>
-      ) : rows && rows.length > 0 ? (
+    <Panel
+      tape
+      title="Pages from WordPress"
+      description={
         <>
-          <div className="rounded-xl border border-[var(--border)] overflow-hidden">
-            <label className="flex items-center gap-3 px-4 py-2.5 bg-[var(--surface-alt)] text-xs font-semibold text-muted cursor-pointer">
-              <input
-                type="checkbox"
-                checked={allSelected}
-                onChange={() => setSelected(allSelected ? new Set() : new Set(importable.map((r) => r.id)))}
-                disabled={importable.length === 0}
-              />
-              Select all not yet imported ({importable.length})
-            </label>
-            {rows.map((row) => {
-              const disabled = !!row.importedSlug || row.words === 0;
-              return (
-                <label
-                  key={row.id}
-                  className={`flex items-center gap-3 px-4 py-2.5 border-t border-[var(--border)] text-sm ${
-                    disabled ? "opacity-60" : "cursor-pointer hover:bg-[var(--surface-alt)]"
-                  }`}
-                >
-                  <input type="checkbox" checked={selected.has(row.id)} disabled={disabled} onChange={() => toggle(row.id)} />
-                  <span className="flex-1 min-w-0 truncate">{row.title}</span>
-                  <span className="text-xs text-muted whitespace-nowrap">
-                    {row.importedSlug ? (
-                      <span className="inline-flex items-center gap-1 text-emerald-600">
-                        <CheckCircle className="w-3.5 h-3.5" /> imported
-                      </span>
-                    ) : row.words === 0 ? (
-                      "empty"
-                    ) : (
-                      `${row.words.toLocaleString()} words`
-                    )}
-                  </span>
-                  <a
-                    href={row.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={(e) => e.stopPropagation()}
-                    title="Open on WordPress"
-                    className="text-muted hover:text-accent"
-                  >
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
-                </label>
-              );
-            })}
-          </div>
-          <button
-            type="button"
-            onClick={runImport}
-            disabled={importing || selected.size === 0}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-accent text-white text-sm font-medium hover:bg-accent-dark transition-colors shadow-lg shadow-accent/20 disabled:opacity-50 cursor-pointer"
-          >
-            {importing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
-            {importing ? "Importing…" : `Import ${selected.size || ""} as drafts`}
-          </button>
+          {site ? <>From {site}. </> : null}
+          Tick the pages to bring over. Each arrives under{" "}
+          <Link href="/admin/pages" className="font-medium text-primary underline dark:text-accent-light">
+            Extra pages
+          </Link>{" "}
+          with its text, pictures, tables and YouTube videos.
         </>
-      ) : (
-        !error && <p className="text-sm text-muted">No pages found on the WordPress site.</p>
-      )}
-    </section>
+      }
+      actions={
+        <Button type="button" variant="ghost" size="sm" onClick={load} disabled={loading}>
+          <RefreshCw className={cn(loading && "animate-spin")} />
+          Refresh list
+        </Button>
+      }
+    >
+      <div className="space-y-4">
+        {error && <Notice tone="error">{error}</Notice>}
+        {result && (
+          <Notice tone="success">
+            Imported {result.imported.length} page{result.imported.length === 1 ? "" : "s"} as drafts
+            {result.skipped.length > 0 && ` (${result.skipped.length} already imported)`}. Check them under{" "}
+            <Link href="/admin/pages" className="font-medium underline">
+              Extra pages
+            </Link>{" "}
+            and switch each to Live when it is ready.
+          </Notice>
+        )}
+
+        {loading && !rows ? (
+          <Spinner label="Asking WordPress for its pages…" />
+        ) : rows && rows.length > 0 ? (
+          <>
+            <div className="overflow-hidden rounded-lg border border-ink/10 bg-surface">
+              <label className="flex cursor-pointer items-center gap-3 bg-ink/[0.04] px-4 py-2.5 font-mono text-[0.65rem] tracking-[0.15em] text-muted uppercase">
+                <input
+                  type="checkbox"
+                  className="size-4 accent-[var(--accent)]"
+                  checked={allSelected}
+                  onChange={() => setSelected(allSelected ? new Set() : new Set(importable.map((r) => r.id)))}
+                  disabled={importable.length === 0}
+                />
+                Select all not yet imported ({importable.length})
+              </label>
+              <ul>
+                {rows.map((row) => {
+                  const disabled = !!row.importedSlug || row.words === 0;
+                  return (
+                    <li key={row.id} className="border-t border-ink/10">
+                      <label className={cn("flex items-center gap-3 px-4 py-3 text-sm", disabled ? "opacity-60" : "cursor-pointer hover:bg-ink/[0.03]")}>
+                        <input type="checkbox" className="size-4 accent-[var(--accent)]" checked={selected.has(row.id)} disabled={disabled} onChange={() => toggle(row.id)} />
+                        <span className="min-w-0 flex-1 truncate font-medium">{row.title}</span>
+                        <span className="font-mono text-[0.65rem] whitespace-nowrap text-muted">
+                          {row.importedSlug ? (
+                            <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
+                              <CheckCircle2 className="size-3.5" /> imported
+                            </span>
+                          ) : row.words === 0 ? (
+                            "empty page"
+                          ) : (
+                            `${row.words.toLocaleString()} words`
+                          )}
+                        </span>
+                        <a href={row.link} target="_blank" rel="noopener noreferrer" title="Open on WordPress" aria-label={`Open ${row.title} on WordPress`} className="text-muted hover:text-accent">
+                          <ExternalLink className="size-3.5" />
+                        </a>
+                      </label>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+            <Button type="button" onClick={runImport} disabled={importing || selected.size === 0}>
+              {importing ? <Loader2 className="animate-spin" /> : <Download />}
+              {importing ? "Importing…" : selected.size ? `Import ${selected.size} as draft${selected.size === 1 ? "" : "s"}` : "Tick pages to import"}
+            </Button>
+          </>
+        ) : (
+          !error && <p className="text-sm text-muted">No pages found on the WordPress site.</p>
+        )}
+      </div>
+    </Panel>
   );
 }
 
 function BuiltinImport() {
+  const confirm = useConfirm();
+  const toast = useToast();
+  const { refresh } = useAdminStats();
   const [running, setRunning] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
   async function run() {
-    if (!confirm("Copy the old built-in sample films, projects, courses, research, testimonials and talks into the admin as drafts?")) return;
+    const ok = await confirm({
+      title: "Import the old sample content?",
+      body: "The old built-in films, projects, courses, research papers, testimonials and talks are copied into the admin as drafts. Nothing already there is changed, and nothing shows on the site until you switch it to Live.",
+      confirmLabel: "Import as drafts",
+    });
+    if (!ok) return;
     setRunning(true);
     setMessage("");
     setError("");
@@ -218,7 +227,10 @@ function BuiltinImport() {
       const added = Object.entries(data.added as Record<string, number>)
         .filter(([, n]) => n > 0)
         .map(([k, n]) => `${n} ${k}`);
-      setMessage(added.length ? `Added as drafts: ${added.join(", ")}.` : "Nothing new to add: everything was already imported.");
+      const text = added.length ? `Added as drafts: ${added.join(", ")}.` : "Nothing new to add: everything was already imported.";
+      setMessage(text);
+      toast(text);
+      refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Import failed");
     } finally {
@@ -227,60 +239,54 @@ function BuiltinImport() {
   }
 
   return (
-    <section className="glass-card p-6 space-y-3">
-      <h2 className="font-heading font-semibold text-lg">Old built-in sample content</h2>
-      <p className="text-sm text-muted">
-        Before this admin existed, the site showed built-in sample films, projects, courses, research papers,
-        testimonials and talks. They are no longer shown. Import them here if you want to keep any of them. Some were
-        placeholder text (for example the testimonials and paper details), so check each one before publishing it.
-      </p>
-      {error && <p className="p-3 rounded-xl bg-red-500/10 text-red-600 dark:text-red-400 text-sm">{error}</p>}
-      {message && <p className="p-3 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-sm">{message}</p>}
-      <button
-        type="button"
-        onClick={run}
-        disabled={running}
-        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[var(--border)] text-sm font-medium hover:border-accent/40 hover:text-accent transition-colors disabled:opacity-50 cursor-pointer"
-      >
-        {running ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
-        Import sample content as drafts
-      </button>
-    </section>
+    <Panel title="Old built-in sample content" description="Before this admin existed, the site showed built-in sample films, projects, courses, research papers, testimonials and talks. They are no longer shown. Import them if you want to keep any.">
+      <div className="space-y-4">
+        <Notice tone="warning">Some of these were placeholder text, such as the testimonials and paper details. Check each one before you make it Live.</Notice>
+        {error && <Notice tone="error">{error}</Notice>}
+        {message && <Notice tone="success">{message}</Notice>}
+        <Button type="button" variant="outline" onClick={run} disabled={running}>
+          {running ? <Loader2 className="animate-spin" /> : <Download />}
+          Import sample content as drafts
+        </Button>
+      </div>
+    </Panel>
   );
 }
 
 function SiteSetup() {
+  const toast = useToast();
+  const { refresh } = useAdminStats();
   const [running, setRunning] = useState(false);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
   async function run() {
     setRunning(true);
-    setMessage("");
+    setMessage(null);
     try {
       const res = await fetch("/api/admin/seed");
       const data = await res.json().catch(() => null);
-      setMessage(res.ok ? "Done. Navigation and traits are in place." : data?.error || "Setup failed");
+      const next = res.ok ? { ok: true, text: "Done. The menu and the traits are in place." } : { ok: false, text: data?.error || "Setup failed" };
+      setMessage(next);
+      if (next.ok) {
+        toast(next.text);
+        refresh();
+      }
+    } catch {
+      setMessage({ ok: false, text: "Setup failed. Check your internet connection and try again." });
     } finally {
       setRunning(false);
     }
   }
 
   return (
-    <section className="glass-card p-6 space-y-3">
-      <h2 className="font-heading font-semibold text-lg">Site setup</h2>
-      <p className="text-sm text-muted">
-        Creates the default menu and the 10 traits if they are missing. Safe to run again: existing items are kept.
-      </p>
-      {message && <p className="text-sm text-muted">{message}</p>}
-      <button
-        type="button"
-        onClick={run}
-        disabled={running}
-        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[var(--border)] text-sm font-medium hover:border-accent/40 hover:text-accent transition-colors disabled:opacity-50 cursor-pointer"
-      >
-        {running ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
-        Set up menu and traits
-      </button>
-    </section>
+    <Panel title="Menu and traits" description="Creates the default menu links and the 10 home page traits if they are missing. Safe to run again: anything already there is kept as it is.">
+      <div className="space-y-4">
+        {message && <Notice tone={message.ok ? "success" : "error"}>{message.text}</Notice>}
+        <Button type="button" variant="outline" onClick={run} disabled={running}>
+          {running ? <Loader2 className="animate-spin" /> : <RefreshCw />}
+          Set up menu and traits
+        </Button>
+      </div>
+    </Panel>
   );
 }

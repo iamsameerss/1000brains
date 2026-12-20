@@ -41,6 +41,8 @@ interface RichTextAreaProps {
   required?: boolean;
   /** Approximate height of the writing area, in lines. */
   rows?: number;
+  /** What this is and where it shows on the site. */
+  hint?: React.ReactNode;
 }
 
 /** Links the editor may create: web, email, phone, or a path on this site. */
@@ -64,6 +66,7 @@ export default function RichTextArea({
   placeholder = "Start writing…",
   required = false,
   rows = 6,
+  hint,
 }: RichTextAreaProps) {
   const [showSource, setShowSource] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -123,11 +126,19 @@ export default function RichTextArea({
 
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-xs font-semibold text-muted">
-        {label} {required && <span className="text-red-500">*</span>}
+      <label htmlFor={id} className="flex items-center gap-1.5 text-sm font-medium text-foreground">
+        {label}
+        {required ? (
+          <span className="text-accent" aria-hidden>
+            *
+          </span>
+        ) : (
+          <span className="text-xs font-normal text-muted">(optional)</span>
+        )}
       </label>
+      {hint && <p className="text-xs leading-relaxed text-muted">{hint}</p>}
 
-      <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] focus-within:ring-2 focus-within:ring-accent/40 overflow-hidden">
+      <div className="overflow-hidden rounded-lg border border-border bg-surface transition-colors focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/20">
         {editor && (
           <Toolbar
             editor={editor}

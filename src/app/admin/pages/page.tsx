@@ -1,12 +1,20 @@
 "use client";
 
+// Extra pages: long pages of his own (Publications, Awards...) at /pages/<address>.
+// They need a full-width writing area, so the editor takes the whole screen
+// instead of the side panel the other lists use.
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { ArrowLeft, Edit2, ExternalLink, FileText, Plus, Save, Search, Trash2 } from "lucide-react";
+import { ArrowLeft, ExternalLink, Files, Loader2, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import RichTextArea from "@/components/admin/RichTextArea";
-import { DraftBadge, PublishToggle } from "@/components/admin/PublishControls";
+import { useAdminStats } from "@/components/admin/AdminShell";
+import { Field, Switch, TextArea, inputBase } from "@/components/admin/kit/fields";
+import { useUnsavedWarning } from "@/components/admin/kit/hooks";
+import { Notice, Spinner, StatusStamp, useConfirm, useToast } from "@/components/admin/kit/feedback";
+import { AdminPageHeader, EmptyNote, Panel } from "@/components/admin/kit/layout";
 import { slugify } from "@/lib/pages";
+import { cn } from "@/lib/utils";
 
 interface PageSummary {
   _id: string;
@@ -30,52 +38,66 @@ interface PageForm {
 
 const EMPTY: PageForm = { title: "", slug: "", excerpt: "", content: "", published: true };
 
-const inputClass =
-  "w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-sm focus:outline-none focus:ring-2 focus:ring-accent/40";
-
 export default function AdminPagesPage() {
+  const toast = useToast();
+  const confirm = useConfirm();
+  const { refresh } = useAdminStats();
   const [items, setItems] = useState<PageSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [form, setForm] = useState<PageForm | null>(null);
+  const [initial, setInitial] = useState("");
   const [slugTouched, setSlugTouched] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [opening, setOpening] = useState<string | null>(null);
   const [error, setError] = useState("");
+
+  function open(next: PageForm, touched: boolean) {
+    setError("");
+    setSlugTouched(touched);
+    setForm(next);
+    setInitial(JSON.stringify(next));
+  }
 
   const load = () =>
     fetch("/api/pages")
       .then((r) => (r.ok ? r.json() : []))
-      .then(setItems)
+      .then((data: PageSummary[]) => {
+        setItems(data);
+        if (new URLSearchParams(window.location.search).get("new") === "1") {
+          window.history.replaceState(null, "", window.location.pathname);
+          open({ ...EMPTY }, false);
+        }
+      })
       .finally(() => setLoading(false));
 
   useEffect(() => {
     load();
+    // Loaded once.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  function startNew() {
-    setError("");
-    setSlugTouched(false);
-    setForm({ ...EMPTY });
-  }
-
   async function startEdit(id: string) {
-    setError("");
-    setSlugTouched(true);
+    setOpening(id);
     const res = await fetch(`/api/pages/${id}`);
+    setOpening(null);
     if (!res.ok) {
-      setError("Could not open that page.");
+      toast("Could not open that page.", "error");
       return;
     }
     const page = await res.json();
-    setForm({
-      _id: page._id,
-      title: page.title,
-      slug: page.slug,
-      excerpt: page.excerpt || "",
-      content: page.content || "",
-      published: page.published !== false,
-      source: page.source,
-    });
+    open(
+      { _id: page._id, title: page.title, slug: page.slug, excerpt: page.excerpt || "", content: page.content || "", published: page.published !== false, source: page.source },
+      true,
+    );
+  }
+
+  const dirty = !!form && JSON.stringify(form) !== initial;
+  useUnsavedWarning(dirty);
+
+  async function close() {
+    if (dirty && !(await confirm({ title: "Leave without saving?", body: "Your changes to this page have not been saved.", confirmLabel: "Leave", danger: true }))) return;
+    setForm(null);
   }
 
   async function save(e: React.FormEvent) {
@@ -96,118 +118,140 @@ export default function AdminPagesPage() {
         return;
       }
       setForm(null);
+      toast(published ? `Saved. The page is live at /pages/${slug}.` : "Saved as a draft. It is not on the site yet.");
+      refresh();
       load();
+    } catch {
+      setError("Could not save. Check your internet connection and try again.");
     } finally {
       setSaving(false);
     }
   }
 
-  async function remove(id: string) {
-    if (!confirm("Delete this page? This cannot be undone.")) return;
-    const res = await fetch(`/api/pages/${id}`, { method: "DELETE" });
-    if (res.ok) setItems((prev) => prev.filter((p) => p._id !== id));
+  async function remove(page: PageSummary) {
+    const ok = await confirm({
+      title: `Delete “${page.title}”?`,
+      body: "The page and its address will be gone. Any menu link to it will stop working. To only hide it, switch it to Draft instead.",
+      confirmLabel: "Delete",
+      danger: true,
+    });
+    if (!ok) return;
+    const res = await fetch(`/api/pages/${page._id}`, { method: "DELETE" });
+    if (res.ok) {
+      setItems((prev) => prev.filter((p) => p._id !== page._id));
+      refresh();
+      toast(`Deleted “${page.title}”.`);
+    } else toast("Could not delete the page.", "error");
   }
 
   // ---------- Editor ----------
   if (form) {
     return (
-      <form onSubmit={save} className="max-w-4xl font-body space-y-5">
-        <div className="flex items-center justify-between gap-4">
-          <button
-            type="button"
-            onClick={() => setForm(null)}
-            className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-accent cursor-pointer"
-          >
-            <ArrowLeft className="w-4 h-4" />
+      <form onSubmit={save}>
+        <div className="sticky top-16 z-20 -mx-4 mb-6 flex flex-wrap items-center gap-3 border-b border-dashed border-ink/15 bg-background/90 px-4 py-3 backdrop-blur md:-mx-8 md:px-8">
+          <Button type="button" variant="ghost" onClick={close}>
+            <ArrowLeft />
             All pages
-          </button>
-          <div className="flex items-center gap-2">
-            {form._id && form.published && (
-              <Link
-                href={`/pages/${form.slug}`}
-                target="_blank"
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-sm rounded-xl border border-[var(--border)] hover:border-accent/40"
-              >
-                <ExternalLink className="w-4 h-4" />
-                View
+          </Button>
+          <p className="mr-auto text-xs text-muted">{dirty ? "You have unsaved changes." : "No changes yet."}</p>
+          {form._id && form.published && (
+            <Button asChild variant="outline">
+              <Link href={`/pages/${form.slug}`} target="_blank">
+                <ExternalLink />
+                View page
               </Link>
-            )}
-            <button
-              type="submit"
-              disabled={saving}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-accent text-white text-sm font-medium hover:bg-accent-dark transition-colors shadow-lg shadow-accent/20 disabled:opacity-50 cursor-pointer"
-            >
-              <Save className="w-4 h-4" />
-              {saving ? "Saving…" : "Save page"}
-            </button>
-          </div>
-        </div>
-
-        {error && <p className="p-3 rounded-xl bg-red-500/10 text-red-600 dark:text-red-400 text-sm">{error}</p>}
-
-        <div className="glass-card p-6 space-y-4">
-          <input
-            required
-            value={form.title}
-            onChange={(e) => {
-              const title = e.target.value;
-              setForm({ ...form, title, slug: slugTouched ? form.slug : slugify(title) });
-            }}
-            placeholder="Page title"
-            className="w-full bg-transparent text-2xl md:text-3xl font-heading font-bold focus:outline-none placeholder:text-muted/50"
-          />
-          <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
-            <span>Address:</span>
-            <span className="font-mono">/pages/</span>
-            <input
-              required
-              value={form.slug}
-              onChange={(e) => {
-                setSlugTouched(true);
-                setForm({ ...form, slug: e.target.value });
-              }}
-              onBlur={() => setForm({ ...form, slug: slugify(form.slug) })}
-              pattern="[a-z0-9]+(-[a-z0-9]+)*"
-              title="Lowercase letters, numbers and dashes"
-              className="flex-1 min-w-40 px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono text-sm focus:outline-none focus:ring-2 focus:ring-accent/40"
-            />
-          </div>
-          {form.source?.link && (
-            <p className="text-xs text-muted">
-              Imported from{" "}
-              <a href={form.source.link} target="_blank" rel="noopener noreferrer" className="underline">
-                WordPress
-              </a>
-              . Check the layout before publishing.
-            </p>
+            </Button>
           )}
+          <Button type="submit" disabled={saving}>
+            {saving && <Loader2 className="animate-spin" />}
+            {saving ? "Saving…" : form._id ? "Save changes" : "Create page"}
+          </Button>
         </div>
 
-        <RichTextArea
-          id="page-content"
-          label="Content"
-          value={form.content}
-          onChange={(content) => setForm({ ...form, content })}
-          placeholder="Write the page…"
-          rows={18}
-        />
+        {error && (
+          <Notice tone="error" className="mb-6">
+            {error}
+          </Notice>
+        )}
 
-        <div className="glass-card p-6 space-y-4">
-          <div>
-            <label className="block text-xs font-semibold mb-1 text-muted">Summary (used by search engines and link previews)</label>
-            <textarea
-              value={form.excerpt}
-              onChange={(e) => setForm({ ...form, excerpt: e.target.value })}
-              maxLength={500}
-              rows={2}
-              className={`${inputClass} resize-none`}
+        <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
+          <div className="min-w-0 space-y-6">
+            <Panel tape>
+              <label htmlFor="page-title" className="sr-only">
+                Page title
+              </label>
+              <input
+                id="page-title"
+                required
+                value={form.title}
+                onChange={(e) => {
+                  const title = e.target.value;
+                  setForm({ ...form, title, slug: slugTouched ? form.slug : slugify(title) });
+                }}
+                placeholder="Page title"
+                className="w-full bg-transparent font-heading text-3xl font-bold text-heading outline-none placeholder:text-muted/40 md:text-4xl"
+              />
+              {form.source?.link && (
+                <p className="mt-3 text-xs text-muted">
+                  Imported from{" "}
+                  <a href={form.source.link} target="_blank" rel="noopener noreferrer" className="underline">
+                    WordPress
+                  </a>
+                  . Check the layout before making it live.
+                </p>
+              )}
+            </Panel>
+            <RichTextArea
+              id="page-content"
+              label="Content"
+              hint="Headings, pictures, tables and YouTube videos all work. Use the toolbar above the writing area."
+              value={form.content}
+              onChange={(content) => setForm({ ...form, content })}
+              placeholder="Write the page…"
+              rows={20}
             />
           </div>
-          <PublishToggle checked={form.published} onChange={(published) => setForm({ ...form, published })} />
-          <p className="text-xs text-muted">
-            To show a page in the site menu, add a link to <span className="font-mono">/pages/{form.slug || "…"}</span> under
-            Navigation.
-          </p>
+
+          <aside className="space-y-6">
+            <Panel title="Settings">
+              <div className="space-y-5">
+                <Switch
+                  checked={form.published}
+                  onChange={(published) => setForm({ ...form, published })}
+                  label={form.published ? "Live" : "Draft"}
+                  description={form.published ? "Anyone with the address can see it." : "Hidden until you switch it on."}
+                />
+                <Field label="Web address" required hint="Made from the title. Lowercase letters, numbers and dashes only.">
+                  <div className="flex items-center rounded-lg border border-border bg-surface focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/20">
+                    <span className="pl-3 font-mono text-xs text-muted">/pages/</span>
+                    <input
+                      required
+                      aria-label="Web address"
+                      value={form.slug}
+                      onChange={(e) => {
+                        setSlugTouched(true);
+                        setForm({ ...form, slug: e.target.value });
+                      }}
+                      onBlur={() => setForm({ ...form, slug: slugify(form.slug) })}
+                      pattern="[a-z0-9]+(-[a-z0-9]+)*"
+                      title="Lowercase letters, numbers and dashes"
+                      className={cn(inputBase, "h-10 border-0 bg-transparent pl-1 font-mono text-xs shadow-none focus:ring-0")}
+                    />
+                  </div>
+                </Field>
+                <Field label="Summary" hint="One or two sentences for Google and for previews when the link is shared.">
+                  <TextArea value={form.excerpt} onChange={(excerpt) => setForm({ ...form, excerpt })} maxLength={500} rows={3} />
+                </Field>
+              </div>
+            </Panel>
+            <Notice>
+              To put this page in the site menu, add a link to <span className="font-mono text-xs">/pages/{form.slug || "…"}</span> under{" "}
+              <Link href="/admin/navigation" className="underline">
+                Menu
+              </Link>
+              .
+            </Notice>
+          </aside>
         </div>
       </form>
     );
@@ -215,85 +259,90 @@ export default function AdminPagesPage() {
 
   // ---------- List ----------
   const q = search.toLowerCase();
-  const filtered = items.filter((p) => p.title.toLowerCase().includes(q) || p.slug.includes(q));
+  const visible = items.filter((p) => p.title.toLowerCase().includes(q) || p.slug.includes(q));
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-heading font-bold">Pages</h1>
-          <p className="text-sm text-muted font-body">Long-form pages such as Publications, Awards or Students</p>
-        </div>
-        <button
-          onClick={startNew}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-accent text-white text-sm font-body font-medium hover:bg-accent-dark transition-colors shadow-lg shadow-accent/20 cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          New page
-        </button>
-      </div>
+      <AdminPageHeader
+        group="Site pages"
+        title="Extra pages"
+        description="Long pages of your own, such as Publications, Awards or Students. Each has its own web address. Pages imported from WordPress land here as drafts."
+        actions={
+          <Button size="lg" onClick={() => open({ ...EMPTY }, false)}>
+            <Plus />
+            New page
+          </Button>
+        }
+      />
 
-      {error && <p className="mb-4 p-3 rounded-xl bg-red-500/10 text-red-600 dark:text-red-400 text-sm">{error}</p>}
-
-      <div className="relative mb-6">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
-        <input
-          type="text"
-          placeholder="Search pages..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] font-body text-sm focus:outline-none focus:ring-2 focus:ring-accent/40 transition-all"
-        />
-      </div>
+      {items.length > 0 && (
+        <label className="relative mb-5 block">
+          <span className="sr-only">Search</span>
+          <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" />
+          <input
+            type="search"
+            placeholder="Search pages…"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="h-10 w-full rounded-lg border border-border bg-surface pr-3 pl-9 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
+          />
+        </label>
+      )}
 
       {loading ? (
-        <div className="text-center py-12">
-          <div className="animate-spin w-6 h-6 border-2 border-accent border-t-transparent rounded-full mx-auto" />
-        </div>
-      ) : filtered.length === 0 ? (
-        <div className="glass-card p-12 text-center">
-          <FileText className="w-12 h-12 text-muted/30 mx-auto mb-3" />
-          <p className="text-muted font-body">
-            {search ? "No matches" : "No pages yet. Create one, or import pages from WordPress under Import."}
-          </p>
-        </div>
+        <Spinner />
+      ) : items.length === 0 ? (
+        <EmptyNote
+          icon={<Files className="size-5" />}
+          title="No extra pages yet"
+          action={
+            <Button onClick={() => open({ ...EMPTY }, false)}>
+              <Plus />
+              Write the first page
+            </Button>
+          }
+        >
+          Write one here, or bring pages over from the WordPress blog under{" "}
+          <Link href="/admin/import" className="underline">
+            Import
+          </Link>
+          .
+        </EmptyNote>
+      ) : visible.length === 0 ? (
+        <p className="rounded-lg border border-dashed border-ink/20 px-6 py-10 text-center text-sm text-muted">Nothing matches that search.</p>
       ) : (
-        <div className="glass-card overflow-hidden">
-          {filtered.map((page, i) => (
-            <motion.div
-              key={page._id}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: Math.min(i, 10) * 0.03 }}
-              className="flex items-center gap-4 p-4 border-b border-[var(--border)] last:border-0 hover:bg-[var(--surface-alt)] transition-colors font-body"
-            >
-              <div className="flex-1 min-w-0">
-                <p className="font-medium truncate">
-                  {page.title}
-                  <DraftBadge published={page.published} />
-                </p>
-                <p className="text-xs text-muted font-mono truncate">/pages/{page.slug}</p>
-              </div>
-              {page.source?.wpId && <span className="text-[10px] text-muted hidden sm:inline">from WordPress</span>}
-              <div className="flex items-center gap-1">
-                <button
-                  onClick={() => startEdit(page._id)}
-                  title="Edit"
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-muted hover:text-accent hover:bg-accent/10 transition-colors cursor-pointer"
-                >
-                  <Edit2 className="w-4 h-4" />
-                </button>
-                <button
-                  onClick={() => remove(page._id)}
-                  title="Delete"
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-muted hover:text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              </div>
-            </motion.div>
+        <ul className="overflow-hidden rounded-xl border border-ink/10 bg-paper shadow-[0_8px_24px_var(--shadow-color)]">
+          {visible.map((page) => (
+            <li key={page._id} className="group flex items-center gap-2 border-b border-dashed border-ink/10 pr-3 last:border-b-0 hover:bg-ink/[0.03]">
+              <button type="button" onClick={() => startEdit(page._id)} className="flex min-w-0 flex-1 items-center gap-4 py-3.5 pl-5 text-left">
+                <span className="grid size-11 shrink-0 place-items-center rounded-md border border-ink/10 bg-surface-alt text-muted">
+                  {opening === page._id ? <Loader2 className="size-4 animate-spin" /> : <Files className="size-4" />}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-medium group-hover:text-accent">{page.title}</span>
+                  <span className="mt-0.5 block truncate font-mono text-xs text-muted">
+                    /pages/{page.slug}
+                    {page.source?.wpId ? " · from WordPress" : ""}
+                  </span>
+                </span>
+              </button>
+              <StatusStamp published={page.published} className="hidden sm:inline-flex" />
+              <Button variant="ghost" size="icon-sm" aria-label={`Edit ${page.title}`} title="Edit" onClick={() => startEdit(page._id)}>
+                <Pencil />
+              </Button>
+              {page.published && (
+                <Button asChild variant="ghost" size="icon-sm" title="View on the site">
+                  <Link href={`/pages/${page.slug}`} target="_blank" aria-label={`View ${page.title} on the site`}>
+                    <ExternalLink />
+                  </Link>
+                </Button>
+              )}
+              <Button variant="ghost" size="icon-sm" aria-label={`Delete ${page.title}`} title="Delete" onClick={() => remove(page)} className="hover:bg-red-500/10 hover:text-red-600">
+                <Trash2 />
+              </Button>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </div>
   );

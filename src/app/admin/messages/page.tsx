@@ -1,8 +1,12 @@
 "use client";
-import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
-import { Inbox, Search, Trash2, Mail, MailOpen, Reply } from "lucide-react";
+
+import { useEffect, useState } from "react";
+import { Inbox, Loader2, Mail, MailOpen, Reply, Search, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { useAdminStats } from "@/components/admin/AdminShell";
+import { Notice, Spinner, useConfirm, useToast } from "@/components/admin/kit/feedback";
+import { AdminPageHeader, EmptyNote } from "@/components/admin/kit/layout";
 
 interface MessageItem {
   _id: string;
@@ -14,20 +18,21 @@ interface MessageItem {
 }
 
 export default function AdminMessagesPage() {
+  const toast = useToast();
+  const confirm = useConfirm();
+  const { refresh } = useAdminStats();
   const [items, setItems] = useState<MessageItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<"all" | "unread">("all");
+  const [busy, setBusy] = useState<string | null>(null);
 
   useEffect(() => {
     fetch("/api/contact")
-      .then((r) => {
-        if (!r.ok) throw new Error();
-        return r.json();
-      })
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then(setItems)
-      .catch(() => setError("Could not load messages. Check the database connection."))
+      .catch(() => setError("Could not load the messages. Check the connection and reload the page."))
       .finally(() => setLoading(false));
   }, []);
 
@@ -37,130 +42,134 @@ export default function AdminMessagesPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ read }),
     });
-    if (res.ok) setItems((prev) => prev.map((i) => (i._id === id ? { ...i, read } : i)));
+    if (res.ok) {
+      setItems((prev) => prev.map((i) => (i._id === id ? { ...i, read } : i)));
+      refresh();
+    } else toast("Could not update the message.", "error");
   }
 
-  async function deleteItem(id: string) {
-    if (!confirm("Delete this message? This cannot be undone.")) return;
-    const res = await fetch(`/api/contact/${id}`, { method: "DELETE" });
-    if (res.ok) setItems((prev) => prev.filter((i) => i._id !== id));
+  async function remove(item: MessageItem) {
+    const ok = await confirm({ title: `Delete the message from ${item.name}?`, body: "It will be gone for good. This cannot be undone.", confirmLabel: "Delete", danger: true });
+    if (!ok) return;
+    setBusy(item._id);
+    const res = await fetch(`/api/contact/${item._id}`, { method: "DELETE" });
+    setBusy(null);
+    if (res.ok) {
+      setItems((prev) => prev.filter((i) => i._id !== item._id));
+      refresh();
+      toast("Message deleted.");
+    } else toast("Could not delete the message.", "error");
   }
 
   const unreadCount = items.filter((i) => !i.read).length;
-  const query = search.toLowerCase();
-  const filtered = items.filter(
-    (i) =>
-      (filter === "all" || !i.read) &&
-      (i.name.toLowerCase().includes(query) ||
-        i.email.toLowerCase().includes(query) ||
-        i.message.toLowerCase().includes(query))
+  const q = search.toLowerCase();
+  const visible = items.filter(
+    (i) => (filter === "all" || !i.read) && (i.name.toLowerCase().includes(q) || i.email.toLowerCase().includes(q) || i.message.toLowerCase().includes(q)),
   );
 
   return (
     <div>
-      <div className="mb-6">
-        <h1 className="text-2xl font-heading font-bold">Messages</h1>
-        <p className="text-sm text-muted font-body">
-          Sent through the contact form on the About page
-          {unreadCount > 0 && ` · ${unreadCount} unread`}
-        </p>
-      </div>
+      <AdminPageHeader
+        group="Overview"
+        title="Messages"
+        description="Everything sent through the contact form (“Dear Sameer…”) on the About page. Reply opens your email app with the address filled in."
+        siteLink={{ label: "About → Get in Touch", href: "/about#contact" }}
+      />
 
-      <div className="flex flex-col sm:flex-row gap-3 mb-6">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
-          <input
-            type="text"
-            placeholder="Search messages..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] font-body text-sm focus:outline-none focus:ring-2 focus:ring-accent/40 transition-all"
-          />
+      {items.length > 0 && (
+        <div className="mb-5 flex flex-col gap-3 sm:flex-row">
+          <label className="relative flex-1">
+            <span className="sr-only">Search</span>
+            <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" />
+            <input
+              type="search"
+              placeholder="Search by name, email or words in the message…"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="h-10 w-full rounded-lg border border-border bg-surface pr-3 pl-9 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
+            />
+          </label>
+          <div role="group" aria-label="Show" className="flex rounded-lg border border-border bg-surface p-1">
+            {([
+              ["all", `All ${items.length}`],
+              ["unread", `Unread ${unreadCount}`],
+            ] as const).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={filter === value}
+                onClick={() => setFilter(value)}
+                className={cn("rounded-md px-3 py-1.5 text-xs font-medium transition-colors", filter === value ? "bg-ink text-background" : "text-muted hover:text-foreground")}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="flex gap-1 p-1 rounded-xl border border-[var(--border)] bg-[var(--surface)]">
-          {(["all", "unread"] as const).map((f) => (
-            <button
-              key={f}
-              onClick={() => setFilter(f)}
-              className={cn(
-                "px-4 py-1.5 rounded-lg text-sm font-body font-medium capitalize transition-colors cursor-pointer",
-                filter === f ? "bg-accent/10 text-accent" : "text-muted hover:text-foreground"
-              )}
-            >
-              {f}
-            </button>
-          ))}
-        </div>
-      </div>
+      )}
 
       {loading ? (
-        <div className="text-center py-12">
-          <div className="animate-spin w-6 h-6 border-2 border-accent border-t-transparent rounded-full mx-auto" />
-        </div>
+        <Spinner />
       ) : error ? (
-        <div className="glass-card p-6 text-center text-sm font-body text-red-600 dark:text-red-400">
-          {error}
-        </div>
-      ) : filtered.length === 0 ? (
-        <div className="glass-card p-12 text-center">
-          <Inbox className="w-12 h-12 text-muted/30 mx-auto mb-3" />
-          <p className="text-muted font-body">
-            {search ? "No matches" : filter === "unread" ? "No unread messages" : "No messages yet"}
-          </p>
-        </div>
+        <Notice tone="error">{error}</Notice>
+      ) : items.length === 0 ? (
+        <EmptyNote icon={<Inbox className="size-5" />} title="No messages yet">
+          When someone writes through the contact form on the About page, their letter arrives here.
+        </EmptyNote>
+      ) : visible.length === 0 ? (
+        <p className="rounded-lg border border-dashed border-ink/20 px-6 py-10 text-center text-sm text-muted">
+          {filter === "unread" && !q ? "No unread messages. You're all caught up." : "Nothing matches that search."}
+        </p>
       ) : (
-        <div className="space-y-4">
-          {filtered.map((item, i) => (
-            <motion.div
+        <ul className="space-y-4">
+          {visible.map((item) => (
+            <li
               key={item._id}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: Math.min(i, 10) * 0.03 }}
-              className={cn("glass-card p-5", !item.read && "border-l-4 border-l-accent")}
+              className={cn(
+                "bg-ruled relative rounded-lg border bg-paper py-5 pr-5 pl-8 shadow-[0_6px_20px_var(--shadow-color)] transition-opacity",
+                item.read ? "border-ink/10" : "border-accent/40",
+                busy === item._id && "opacity-50",
+              )}
+              style={{ ["--rule" as string]: "1.6rem" }}
             >
-              <div className="flex items-start justify-between gap-4 mb-3">
+              <span aria-hidden className={cn("absolute inset-y-0 left-4 w-[1.5px]", item.read ? "bg-ink/10" : "bg-accent/60")} />
+              <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className={cn("font-body", item.read ? "font-medium" : "font-semibold")}>
-                    {item.name}
+                  <p className="flex items-center gap-2">
+                    {!item.read && <span className="rounded-sm bg-accent px-1.5 py-0.5 font-mono text-[0.55rem] font-bold tracking-wider text-white uppercase">New</span>}
+                    <span className={cn("font-heading text-lg", item.read ? "font-semibold" : "font-bold")}>{item.name}</span>
                   </p>
-                  <p className="text-xs text-muted font-body truncate">
-                    {item.email} ·{" "}
-                    {new Date(item.createdAt).toLocaleString("en-IN", {
-                      dateStyle: "medium",
-                      timeStyle: "short",
-                    })}
+                  <p className="mt-0.5 truncate text-xs text-muted">
+                    <a href={`mailto:${item.email}`} className="font-mono hover:text-accent">
+                      {item.email}
+                    </a>
+                    {" · "}
+                    {new Date(item.createdAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
                   </p>
                 </div>
-                <div className="flex items-center gap-1 flex-shrink-0">
-                  <a
-                    href={`mailto:${item.email}?subject=${encodeURIComponent("Re: your message on 1000brains")}`}
-                    onClick={() => !item.read && setRead(item._id, true)}
-                    title="Reply by email"
-                    className="w-7 h-7 rounded-lg flex items-center justify-center text-muted hover:text-accent hover:bg-accent/10 transition-colors"
-                  >
-                    <Reply className="w-3.5 h-3.5" />
-                  </a>
-                  <button
-                    onClick={() => setRead(item._id, !item.read)}
-                    title={item.read ? "Mark as unread" : "Mark as read"}
-                    className="w-7 h-7 rounded-lg flex items-center justify-center text-muted hover:text-accent hover:bg-accent/10 transition-colors cursor-pointer"
-                  >
-                    {item.read ? <Mail className="w-3.5 h-3.5" /> : <MailOpen className="w-3.5 h-3.5" />}
-                  </button>
-                  <button
-                    onClick={() => deleteItem(item._id)}
-                    title="Delete"
-                    className="w-7 h-7 rounded-lg flex items-center justify-center text-muted hover:text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+                <div className="flex items-center gap-1">
+                  <Button asChild size="sm">
+                    <a
+                      href={`mailto:${item.email}?subject=${encodeURIComponent("Re: your message on 1000brains")}`}
+                      onClick={() => !item.read && setRead(item._id, true)}
+                    >
+                      <Reply />
+                      Reply
+                    </a>
+                  </Button>
+                  <Button variant="ghost" size="icon-sm" onClick={() => setRead(item._id, !item.read)} title={item.read ? "Mark as unread" : "Mark as read"} aria-label={item.read ? "Mark as unread" : "Mark as read"}>
+                    {item.read ? <Mail /> : <MailOpen />}
+                  </Button>
+                  <Button variant="ghost" size="icon-sm" onClick={() => remove(item)} title="Delete" aria-label="Delete message" className="hover:bg-red-500/10 hover:text-red-600">
+                    {busy === item._id ? <Loader2 className="animate-spin" /> : <Trash2 />}
+                  </Button>
                 </div>
               </div>
               {/* Plain text on purpose: messages come from the public, never render them as HTML. */}
-              <p className="text-sm font-body whitespace-pre-wrap break-words">{item.message}</p>
-            </motion.div>
+              <p className="mt-3 text-sm leading-[1.6rem] break-words whitespace-pre-wrap">{item.message}</p>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </div>
   );

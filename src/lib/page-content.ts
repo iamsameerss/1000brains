@@ -67,7 +67,7 @@ export const PAGE_DEFS: PageDef[] = [
       {
         key: "traits",
         label: "Traits section",
-        help: "The traits themselves are edited under Traits.",
+        help: "The traits themselves are edited under Home traits.",
         fields: HEADING,
         defaults: {
           title: "The",
@@ -98,7 +98,7 @@ export const PAGE_DEFS: PageDef[] = [
       {
         key: "impact",
         label: "Impact numbers",
-        help: "The numbers themselves are edited under Settings → Impact Stats.",
+        help: "The numbers themselves are edited under Profile & settings → Impact numbers.",
         fields: HEADING,
         defaults: {
           title: "Global",
@@ -185,7 +185,7 @@ export const PAGE_DEFS: PageDef[] = [
       {
         key: "research",
         label: "Research section",
-        help: "Papers are edited under Research.",
+        help: "Papers are edited under Research papers.",
         fields: HEADING,
         defaults: { title: "Live Research", highlight: "Feed", subtitle: "Latest publications, funded projects, and ongoing research" },
       },
@@ -311,7 +311,7 @@ export const PAGE_DEFS: PageDef[] = [
       {
         key: "hero",
         label: "Page header",
-        help: "The biography, photo and CV are edited under Settings.",
+        help: "The biography, photo and CV are edited under Profile & settings.",
         fields: { eyebrow: HERO.eyebrow, title: HEADING.title, highlight: HEADING.highlight },
         defaults: { eyebrow: "About · Connect", title: "About", highlight: "Sameer" },
       },
@@ -348,7 +348,7 @@ export const PAGE_DEFS: PageDef[] = [
       {
         key: "scholars",
         label: "PhD scholars section",
-        help: "The scholars themselves are edited under Settings → PhD Scholars.",
+        help: "The scholars themselves are edited under Profile & settings → PhD scholars.",
         fields: HEADING,
         defaults: { title: "PhD", highlight: "Scholars", subtitle: "Guiding the next generation of researchers" },
       },
