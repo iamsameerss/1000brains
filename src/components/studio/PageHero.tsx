@@ -28,7 +28,7 @@ export function PageHero({
   className?: string;
 }) {
   return (
-    <section className={cn("relative overflow-hidden pt-10 pb-16 md:pt-14 md:pb-24", className)}>
+    <section className={cn("relative overflow-hidden pt-10 pb-10 md:pt-14 md:pb-24", className)}>
       <div aria-hidden className="bg-graph mask-fade-b absolute inset-x-0 top-0 h-[70%] opacity-60" />
       <div className={cn("section-container relative grid items-center gap-12", children && "lg:grid-cols-[1.05fr_0.95fr]")}>
         <div className="enter">

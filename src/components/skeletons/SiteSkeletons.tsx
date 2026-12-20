@@ -76,7 +76,7 @@ export function ArtSkeleton({ shape }: { shape: ArtShape }) {
 /** The top of an inner page: the slate, the big title, the subtitle and the artwork. */
 export function HeroSkeleton({ art }: { art?: ArtShape }) {
   return (
-    <section className="relative overflow-hidden pt-10 pb-16 md:pt-14 md:pb-24">
+    <section className="relative overflow-hidden pt-10 pb-10 md:pt-14 md:pb-24">
       <div aria-hidden className="bg-graph mask-fade-b absolute inset-x-0 top-0 h-[70%] opacity-60" />
       <div className={cn("section-container relative grid items-center gap-12", art && "lg:grid-cols-[1.05fr_0.95fr]")}>
         <div>

@@ -16,7 +16,7 @@ const TAPE = ["-top-3 left-1/2 -translate-x-1/2 rotate-[-4deg]", "-top-3 -left-4
 export default function WorkWall({ pieces }: { pieces: WorkPiece[] }) {
   if (pieces.length === 0) return null;
   return (
-    <section id="work" className="relative scroll-mt-24 py-24 md:py-32">
+    <section id="work" className="relative scroll-mt-24 py-16 md:py-32">
       <div className="section-container">
         <div className="mb-16 flex flex-col items-start justify-between gap-8 md:flex-row md:items-end">
           <div className="max-w-2xl">

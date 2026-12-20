@@ -146,7 +146,7 @@ export default function AboutView({ settings, content }: { settings: Serialized<
 
       {/* The journey, pencilled down a line */}
       {milestones.length > 0 && (
-        <section className="relative py-20 md:py-28">
+        <section className="relative py-14 md:py-28">
           <div aria-hidden className="bg-graph mask-fade-radial absolute inset-0 opacity-60" />
           <div className="section-container relative">
             <SectionHead label="Timeline" title={journey.title} highlight={journey.highlight} subtitle={journey.subtitle} center />
@@ -173,7 +173,7 @@ export default function AboutView({ settings, content }: { settings: Serialized<
 
       {/* Recognitions: certificates */}
       {recognitionGroups.length > 0 && (
-        <section className="py-20 md:py-28">
+        <section className="py-14 md:py-28">
           <div className="section-container">
             <SectionHead label="On the wall" title={recognitions.title} highlight={recognitions.highlight} subtitle={recognitions.subtitle} />
             <ScrollReveal stagger={0.07} className="columns-1 gap-8 md:columns-2 lg:columns-3">
@@ -212,7 +212,7 @@ export default function AboutView({ settings, content }: { settings: Serialized<
 
       {/* PhD scholars: name tags */}
       {scholarsList.length > 0 && (
-        <section className="relative py-20 md:py-28">
+        <section className="relative py-14 md:py-28">
           <div aria-hidden className="bg-dots absolute inset-0 opacity-50" />
           <div className="section-container relative">
             <SectionHead label="The lab family" title={scholars.title} highlight={scholars.highlight} subtitle={scholars.subtitle} />
@@ -243,7 +243,7 @@ export default function AboutView({ settings, content }: { settings: Serialized<
 
       {/* Student projects: sheets clipped together */}
       {projectItems.length > 0 && (
-        <section className="py-20 md:py-28">
+        <section className="py-14 md:py-28">
           <div className="section-container">
             <SectionHead label="From the students" title={projects.title} highlight={projects.highlight} subtitle={projects.subtitle} />
             <ScrollReveal stagger={0.05} className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
@@ -275,7 +275,7 @@ export default function AboutView({ settings, content }: { settings: Serialized<
       )}
 
       {/* Contact: a letter */}
-      <section id="contact" className="scroll-mt-28 bg-surface-alt py-20 md:py-28">
+      <section id="contact" className="scroll-mt-28 bg-surface-alt py-14 md:py-28">
         <div className="section-container">
           <SectionHead label="Correspondence" title={contact.title} highlight={contact.highlight} subtitle={contact.subtitle} />
 

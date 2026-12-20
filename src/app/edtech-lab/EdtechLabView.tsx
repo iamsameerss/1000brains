@@ -87,7 +87,7 @@ export default function EdtechLabView({ research: researchList, content }: { res
 
       {/* The learning cycle, on a blueprint */}
       {lcmSteps.length > 0 && (
-        <section className="bg-blueprint-grid relative overflow-hidden py-20 text-white md:py-28">
+        <section className="bg-blueprint-grid relative overflow-hidden py-14 text-white md:py-28">
           <div className="section-container">
             <SectionHead label="Framework · drawing A" title={lcm.title} highlight={lcm.highlight} subtitle={lcm.subtitle} light />
 
@@ -176,7 +176,7 @@ export default function EdtechLabView({ research: researchList, content }: { res
 
       {/* The EdTech Society: a memo pinned to the board */}
       {(society.title || society.body) && (
-        <section className="py-20 md:py-28">
+        <section className="py-14 md:py-28">
           <div className="section-container">
             <ScrollReveal>
               <div className="relative mx-auto max-w-4xl -rotate-[0.8deg] bg-paper p-8 shadow-[0_24px_50px_var(--shadow-color)] md:p-12">
@@ -199,7 +199,7 @@ export default function EdtechLabView({ research: researchList, content }: { res
 
       {/* Active learning workshops: index cards */}
       {(workshopItems.length > 0 || workshops?.body) && (
-        <section className="relative py-20 md:py-28">
+        <section className="relative py-14 md:py-28">
           <div aria-hidden className="bg-dots absolute inset-0 opacity-50" />
           <div className="section-container relative">
             <SectionHead label="Workshops" title={workshops.title} highlight={workshops.highlight} subtitle={workshops.subtitle} />
@@ -241,7 +241,7 @@ export default function EdtechLabView({ research: researchList, content }: { res
       )}
 
       {/* Research: the filing cabinet */}
-      <section id="research" className="scroll-mt-28 bg-surface-alt py-20 md:py-28">
+      <section id="research" className="scroll-mt-28 bg-surface-alt py-14 md:py-28">
         <div className="section-container">
           <SectionHead
             label="Research · on file"

@@ -157,7 +157,7 @@ export default function Footer({
           {/* Link columns */}
           <div className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3">
             {columns.map((col) => (
-              <nav key={col.title} aria-label={col.title}>
+              <nav key={col.title} aria-label={col.title} className="last:col-span-2 sm:last:col-span-1">
                 <h2 className="relative mb-5 w-fit font-hand text-[1.7rem] leading-none font-bold text-heading">
                   {col.title}
                   <Scribble shape="underline" strokeWidth={3} className="absolute -bottom-2 left-0 h-2.5 w-full" />

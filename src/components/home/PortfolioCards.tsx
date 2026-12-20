@@ -123,10 +123,10 @@ function Collage({ card }: { card: BlockItem }) {
     <div className="relative flex h-full flex-col overflow-hidden rounded-xl bg-paper p-6 md:p-8">
       <div className="absolute inset-0 bg-dots opacity-60" />
       {/* Stamp */}
-      <div className="absolute top-5 right-5 grid size-20 rotate-12 place-items-center rounded-full border-[3px] border-double border-accent text-accent transition-transform duration-500 group-hover:rotate-[30deg]">
+      <div className="absolute top-5 right-5 grid size-16 rotate-12 md:size-20 place-items-center rounded-full border-[3px] border-double border-accent text-accent transition-transform duration-500 group-hover:rotate-[30deg]">
         <DynamicIcon name={card.icon} className="size-7" />
       </div>
-      <div className="relative mt-10 w-fit max-w-[85%] -rotate-2 bg-surface px-4 py-3 shadow-md [clip-path:polygon(0_4%,8%_0,20%_5%,35%_0,52%_4%,70%_0,86%_5%,100%_1%,99%_96%,84%_100%,66%_95%,48%_100%,30%_95%,12%_100%,0_96%)]">
+      <div className="relative mt-16 w-fit max-w-[85%] -rotate-2 md:mt-10 bg-surface px-4 py-3 shadow-md [clip-path:polygon(0_4%,8%_0,20%_5%,35%_0,52%_4%,70%_0,86%_5%,100%_1%,99%_96%,84%_100%,66%_95%,48%_100%,30%_95%,12%_100%,0_96%)]">
         <h3 className="font-heading text-3xl font-bold text-heading md:text-4xl">{card.title}</h3>
       </div>
       <span className="tape -top-1 left-10 rotate-[-8deg]" aria-hidden />
@@ -159,7 +159,7 @@ export default function PortfolioCards({ block }: { block: PageBlock }) {
   const cards = block.items ?? [];
 
   return (
-    <section id="portfolio" className="relative scroll-mt-24 py-24 md:py-32">
+    <section id="portfolio" className="relative scroll-mt-24 py-16 md:py-32">
       <div className="section-container">
         <div className="mb-16 flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-2xl">

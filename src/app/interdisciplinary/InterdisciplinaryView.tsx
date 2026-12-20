@@ -72,7 +72,7 @@ export default function InterdisciplinaryView({ talks, content }: { talks: TalkI
       </PageHero>
 
       {/* The percussionist: liner notes on a record sleeve */}
-      <section className="relative py-20 md:py-28">
+      <section className="relative py-14 md:py-28">
         <div className="section-container">
           <SectionHead label="Liner notes" title={percussion.title} highlight={percussion.highlight} subtitle={percussion.subtitle} />
           <ScrollReveal>
@@ -96,7 +96,7 @@ export default function InterdisciplinaryView({ talks, content }: { talks: TalkI
 
       {/* Intersections: scraps that add up */}
       {intersectionItems.length > 0 && (
-        <section className="relative py-20 md:py-28">
+        <section className="relative py-14 md:py-28">
           <div aria-hidden className="bg-dots absolute inset-0 opacity-50" />
           <div className="section-container relative">
             <SectionHead label="Where fields meet" title={intersections.title} highlight={intersections.highlight} subtitle={intersections.subtitle} center />
@@ -125,7 +125,7 @@ export default function InterdisciplinaryView({ talks, content }: { talks: TalkI
       )}
 
       {/* Talks: tickets */}
-      <section id="talks" className="scroll-mt-28 py-20 md:py-28">
+      <section id="talks" className="scroll-mt-28 py-14 md:py-28">
         <div className="section-container">
           <SectionHead label="On stage" title={talksHeading.title} highlight={talksHeading.highlight} subtitle={talksHeading.subtitle} />
 
@@ -137,7 +137,7 @@ export default function InterdisciplinaryView({ talks, content }: { talks: TalkI
                 <article
                   key={talk._id}
                   data-reveal
-                  className="group relative flex min-w-0 bg-paper shadow-[0_14px_34px_var(--shadow-color)] transition-transform duration-300 hover:-translate-y-1 hover:rotate-0!"
+                  className="group relative flex min-w-0 flex-col bg-paper shadow-[0_14px_34px_var(--shadow-color)] sm:flex-row transition-transform duration-300 hover:-translate-y-1 hover:rotate-0!"
                   style={{ rotate: `${[-0.8, 0.6, 0.4, -0.5][i % 4]}deg` }}
                 >
                   <div className="min-w-0 flex-1 p-6 md:p-7">
@@ -158,10 +158,10 @@ export default function InterdisciplinaryView({ talks, content }: { talks: TalkI
                     {talk.venue && <p className="mt-3 font-hand text-xl leading-tight text-ink/70">@ {talk.venue}</p>}
                   </div>
 
-                  {/* Stub, torn along the dashes */}
-                  <div className="relative flex w-28 shrink-0 flex-col items-center justify-between gap-3 border-l-2 border-dashed border-border bg-accent/8 px-3 py-6 text-center sm:w-32">
+                  {/* Stub, torn along the dashes: a strip along the bottom on phones, a side stub from sm up. */}
+                  <div className="relative flex shrink-0 items-center justify-between gap-3 border-t-2 border-dashed border-border bg-accent/8 px-6 py-3.5 text-center sm:w-32 sm:flex-col sm:border-t-0 sm:border-l-2 sm:px-3 sm:py-6">
                     <span aria-hidden className="absolute -top-3 -left-3 size-6 rounded-full bg-background" />
-                    <span aria-hidden className="absolute -bottom-3 -left-3 size-6 rounded-full bg-background" />
+                    <span aria-hidden className="absolute -top-3 -right-3 size-6 rounded-full bg-background sm:top-auto sm:right-auto sm:-bottom-3 sm:-left-3" />
                     <span className="font-mono text-[0.55rem] tracking-[0.25em] text-muted uppercase">Admit one</span>
                     <span className="font-hand text-2xl leading-none font-bold text-accent">{formatTalkDate(talk.date)}</span>
                     {talk.slidesUrl ? (

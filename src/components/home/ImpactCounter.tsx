@@ -26,7 +26,7 @@ export default function ImpactCounter({ stats: statsProp, heading }: { stats?: S
   ];
 
   return (
-    <section className="relative py-24 md:py-32">
+    <section className="relative py-16 md:py-32">
       <div className="section-container">
         <ScrollReveal>
           <div

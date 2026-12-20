@@ -88,7 +88,7 @@ export default function GlobalClassroomView({
       </PageHero>
 
       {/* MOOCs: pages from a lesson notebook */}
-      <section id="courses" className="scroll-mt-28 py-20 md:py-28">
+      <section id="courses" className="scroll-mt-28 py-14 md:py-28">
         <div className="section-container">
           <SectionHead label="Lesson plans" title={coursesHeading.title} highlight={coursesHeading.highlight} subtitle={coursesHeading.subtitle} />
 
@@ -163,7 +163,7 @@ export default function GlobalClassroomView({
       </section>
 
       {/* Learner voices: sticky notes on the wall */}
-      <section className="relative py-20 md:py-28">
+      <section className="relative py-14 md:py-28">
         <div aria-hidden className="absolute inset-0 bg-[#b98d5f]/15 dark:bg-[#3a2a1a]/40" />
         <div aria-hidden className="bg-dots absolute inset-0 opacity-50" />
         <div className="section-container relative">

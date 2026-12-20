@@ -15,6 +15,7 @@ import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { PageHero } from "@/components/studio/PageHero";
 import { Print, TILTS } from "@/components/studio/Print";
 import { HandNote } from "@/components/studio/HandNote";
+import { ScrollToCurrent } from "@/components/studio/ScrollToCurrent";
 import { VISUAL_TABS, type VisualTabId } from "./tabs";
 
 type FilmItem = Serialized<IFilm>;
@@ -161,7 +162,7 @@ export default function VisualNarrativeView({
       {/* The tabs: labels on film cans */}
       <nav aria-label="Visual Narrative sections" className="sticky top-[5.25rem] z-30 py-3 md:top-[5.75rem]">
         <div className="section-container">
-          <ul className="flex gap-2 overflow-x-auto rounded-2xl border border-border bg-background/85 p-1.5 shadow-[0_8px_24px_var(--shadow-color)] backdrop-blur-xl [scrollbar-width:none] sm:w-fit">
+          <ScrollToCurrent current={activeTab} className="flex gap-2 overflow-x-auto rounded-2xl border border-border bg-background/85 p-1.5 shadow-[0_8px_24px_var(--shadow-color)] backdrop-blur-xl [scrollbar-width:none] sm:w-fit">
             {VISUAL_TABS.map((tab, i) => {
               const Icon = TAB_ICONS[tab.id];
               const active = activeTab === tab.id;
@@ -192,7 +193,7 @@ export default function VisualNarrativeView({
                 </li>
               );
             })}
-          </ul>
+          </ScrollToCurrent>
         </div>
       </nav>
 
