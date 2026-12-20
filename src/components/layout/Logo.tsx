@@ -96,10 +96,11 @@ function useMotion() {
   return ok;
 }
 
-function Mark() {
+/** The split brain on its own, also used by the admin. Size it with className. */
+export function BrainMark({ className }: { className?: string }) {
   const motion = useMotion();
   return (
-    <svg viewBox="0 0 48 48" className="size-11 shrink-0 overflow-visible transition-transform duration-300 group-hover:-rotate-6" aria-hidden>
+    <svg viewBox="0 0 48 48" className={cn("size-11 shrink-0 overflow-visible transition-transform duration-300 group-hover:-rotate-6", className)} aria-hidden>
       {/* Science */}
       <g className="transition-transform duration-300 group-hover:-translate-x-[2px]">
         <path d={LEFT} className="fill-heading" />
@@ -111,7 +112,7 @@ function Mark() {
         ))}
         {motion &&
           TRACES.map((d, i) => (
-            <circle key={d} r={1.5} className="fill-accent-light">
+            <circle key={d} r={1.5} opacity={0} className="fill-accent-light">
               {/* a signal running in from the pad to the middle */}
               <animateMotion dur="2.4s" begin={`${i * 0.8}s`} repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear" path={d} />
               <animate attributeName="opacity" dur="2.4s" begin={`${i * 0.8}s`} repeatCount="indefinite" values="0;1;1;0" keyTimes="0;0.15;0.8;1" />
@@ -136,7 +137,7 @@ function Mark() {
       </g>
       {/* A spark crossing from science to art */}
       {motion && (
-        <circle r={1.3} className="fill-accent-light">
+        <circle r={1.3} opacity={0} className="fill-accent-light">
           <animateMotion dur="2.4s" repeatCount="indefinite" path="M21 23H28" keyTimes="0;1" keyPoints="0;1" calcMode="linear" />
           <animate attributeName="opacity" dur="2.4s" repeatCount="indefinite" values="0;0;1;0;0" keyTimes="0;0.3;0.4;0.5;1" />
         </circle>
@@ -159,7 +160,7 @@ export function Logo({ text, className }: { text: string; className?: string }) 
   const rest = parts ? parts.rest : text;
   return (
     <Link href="/" aria-label={`${text}, home`} className={cn("group flex items-center gap-2.5 text-foreground", className)}>
-      <Mark />
+      <BrainMark />
       <span className="flex items-end gap-0.5">
         {parts ? <Eyes count={parts.zeros} /> : null}
         {rest && (

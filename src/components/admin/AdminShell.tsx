@@ -7,7 +7,8 @@ import { createContext, useCallback, useContext, useEffect, useState } from "rea
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
-import { Brain, ExternalLink, LogOut, Menu } from "lucide-react";
+import { ExternalLink, LogOut, Menu } from "lucide-react";
+import { BrainMark } from "@/components/layout/Logo";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -25,10 +26,8 @@ export const useAdminStats = () => useContext(StatsContext);
 
 function Brand() {
   return (
-    <Link href="/admin" className="flex items-center gap-3 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring">
-      <span className="logo-blot grid size-10 place-items-center bg-accent text-white shadow-md">
-        <Brain className="size-5" />
-      </span>
+    <Link href="/admin" className="group flex items-center gap-3 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <BrainMark />
       <span>
         <span className="block font-heading text-lg leading-none font-bold text-heading">1000brains</span>
         <span className="mt-1 block font-mono text-[0.6rem] tracking-[0.25em] text-muted uppercase">Studio admin</span>

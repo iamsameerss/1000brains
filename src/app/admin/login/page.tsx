@@ -4,7 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { AlertCircle, ArrowLeft, Brain, Eye, EyeOff, Loader2, Lock, LogIn, Mail } from "lucide-react";
+import { BrainMark } from "@/components/layout/Logo";
+import { AlertCircle, ArrowLeft, Eye, EyeOff, Loader2, Lock, LogIn, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { inputBase } from "@/components/admin/kit/fields";
 import { cn } from "@/lib/utils";
@@ -47,9 +48,7 @@ export default function AdminLoginPage() {
 
       <div className="enter relative w-full max-w-sm">
         <div className="mb-8 flex flex-col items-center text-center">
-          <span className="logo-blot mb-4 grid size-14 place-items-center bg-accent text-white shadow-lg">
-            <Brain className="size-7" />
-          </span>
+          <BrainMark className="mb-4 size-16" />
           <h1 className="font-heading text-3xl font-bold text-heading">1000brains</h1>
           <p className="mt-1.5 font-mono text-[0.65rem] tracking-[0.25em] text-muted uppercase">Studio admin</p>
         </div>
