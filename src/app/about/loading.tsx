@@ -7,7 +7,7 @@ export default function Loading() {
       <div className="pt-24">
         <HeroSkeleton art="polaroid" />
         <section className="py-12 md:py-20">
-          <div className="section-container max-w-3xl">
+          <div className="section-container max-w-6xl">
             <TextLinesSkeleton paragraphs={3} />
           </div>
         </section>

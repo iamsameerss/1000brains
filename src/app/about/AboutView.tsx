@@ -98,6 +98,35 @@ export default function AboutView({ settings, content }: { settings: Serialized<
     blogLabel = new URL(blogUrl).hostname;
   } catch {}
 
+  const renderRecognition = (group: (typeof recognitionGroups)[number], i: number) => {
+    const entries = (group.text ?? "").split("\n").map((line) => line.trim()).filter(Boolean);
+    return (
+      <article
+        key={`${group.title}-${i}`}
+        data-reveal
+        className="relative bg-paper p-3 shadow-[0_14px_34px_var(--shadow-color)] transition-transform duration-300 hover:rotate-0!"
+        style={{ rotate: `${TILT[i % TILT.length] * 0.6}deg` }}
+      >
+        <div className="h-full border-2 border-double border-accent/50 p-6 pt-7">
+          {/* Seal */}
+          <span className="absolute -top-4 -right-3 grid size-16 rotate-12 place-items-center rounded-full bg-accent text-white shadow-md ring-4 ring-accent/25 ring-offset-2 ring-offset-paper">
+            <DynamicIcon name={group.icon || "Award"} className="size-6" />
+          </span>
+          <p className="font-mono text-[0.6rem] tracking-[0.25em] text-muted uppercase">Certificate of</p>
+          <h3 className="mt-1 pr-10 font-heading text-2xl font-bold text-heading">{group.title}</h3>
+          <ul className="mt-4 space-y-2.5">
+            {entries.map((entry) => (
+              <li key={entry} className="flex gap-2.5 text-sm leading-relaxed text-muted">
+                <span className="text-accent">✦</span>
+                <span>{entry}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </article>
+    );
+  };
+
   return (
     <main className="flex-1 pt-24">
       <PageHero eyebrow={hero.eyebrow} title={hero.title} highlight={hero.highlight} subtitle={heroSubtitle} sheet="Hello!">
@@ -108,7 +137,7 @@ export default function AboutView({ settings, content }: { settings: Serialized<
       <section className="py-12 md:py-20">
         <div className="section-container">
           <ScrollReveal>
-            <article className="relative mx-auto max-w-4xl -rotate-[0.4deg] bg-paper px-7 py-10 shadow-[0_24px_50px_var(--shadow-color)] md:px-14 md:py-14">
+            <article className="relative mx-auto max-w-6xl -rotate-[0.4deg] bg-paper px-7 py-10 shadow-[0_24px_50px_var(--shadow-color)] md:px-14 md:py-14 lg:px-20">
               <span className="tape -top-3 left-12 rotate-[-6deg]" aria-hidden />
               <span className="tape -top-3 right-12 rotate-[5deg]" aria-hidden />
               <p className="font-mono text-xs tracking-[0.25em] text-accent uppercase">Curriculum vitae · in brief</p>
@@ -176,35 +205,18 @@ export default function AboutView({ settings, content }: { settings: Serialized<
         <section className="py-14 md:py-28">
           <div className="section-container">
             <SectionHead label="On the wall" title={recognitions.title} highlight={recognitions.highlight} subtitle={recognitions.subtitle} />
-            <ScrollReveal stagger={0.07} className="columns-1 gap-8 md:columns-2 lg:columns-3">
-              {recognitionGroups.map((group, i) => {
-                const entries = (group.text ?? "").split("\n").map((line) => line.trim()).filter(Boolean);
-                return (
-                  <article
-                    key={`${group.title}-${i}`}
-                    data-reveal
-                    className="relative mb-10 break-inside-avoid bg-paper p-3 shadow-[0_14px_34px_var(--shadow-color)] transition-transform duration-300 hover:rotate-0!"
-                    style={{ rotate: `${TILT[i % TILT.length] * 0.6}deg` }}
-                  >
-                    <div className="h-full border-2 border-double border-accent/50 p-6 pt-7">
-                      {/* Seal */}
-                      <span className="absolute -top-4 -right-3 grid size-16 rotate-12 place-items-center rounded-full bg-accent text-white shadow-md ring-4 ring-accent/25 ring-offset-2 ring-offset-paper">
-                        <DynamicIcon name={group.icon || "Award"} className="size-6" />
-                      </span>
-                      <p className="font-mono text-[0.6rem] tracking-[0.25em] text-muted uppercase">Certificate of</p>
-                      <h3 className="mt-1 pr-10 font-heading text-2xl font-bold text-heading">{group.title}</h3>
-                      <ul className="mt-4 space-y-2.5">
-                        {entries.map((entry) => (
-                          <li key={entry} className="flex gap-2.5 text-sm leading-relaxed text-muted">
-                            <span className="text-accent">✦</span>
-                            <span>{entry}</span>
-                          </li>
-                        ))}
-                      </ul>
+            {/* Balanced columns (not CSS columns, which slice the seals in half where a column breaks). */}
+            <ScrollReveal stagger={0.07} className="pt-4">
+              <div className="flex flex-col gap-10 md:hidden">{recognitionGroups.map(renderRecognition)}</div>
+              {[2, 3].map((count) => (
+                <div key={count} className={cn("hidden items-start gap-8", count === 2 ? "md:flex lg:hidden" : "lg:flex")}>
+                  {stackInto(recognitionGroups, count, recognitionWeight).map((stack, c) => (
+                    <div key={c} className="flex min-w-0 flex-1 flex-col gap-10">
+                      {stack.map(({ item, index }) => renderRecognition(item, index))}
                     </div>
-                  </article>
-                );
-              })}
+                  ))}
+                </div>
+              ))}
             </ScrollReveal>
           </div>
         </section>
@@ -427,4 +439,18 @@ export default function AboutView({ settings, content }: { settings: Serialized<
       </section>
     </main>
   );
+}
+
+/** A card's rough height: its heading plus one line per entry. */
+const recognitionWeight = (group: { text?: string }) => 3 + (group.text ?? "").split("\n").filter((line) => line.trim()).length;
+
+/** Deal items into `count` columns, each to the shortest so far, keeping their order within a column. */
+function stackInto<T>(items: T[], count: number, weight: (item: T) => number) {
+  const stacks = Array.from({ length: count }, () => ({ height: 0, items: [] as { item: T; index: number }[] }));
+  items.forEach((item, index) => {
+    const shortest = stacks.reduce((a, b) => (b.height < a.height ? b : a));
+    shortest.items.push({ item, index });
+    shortest.height += weight(item);
+  });
+  return stacks.map((stack) => stack.items);
 }
