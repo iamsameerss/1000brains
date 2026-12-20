@@ -2,24 +2,20 @@
 
 // The studio desk: his name written in ink (Devanagari, drawn stroke by stroke),
 // the English name with a hand-drawn underline, a rotating trait in his
-// handwriting, and a cube of his real work beside a film-leader countdown.
+// handwriting, and a pile of prints. The pile
+// has one print per trait and follows the rotating trait: when the trait
+// changes, its own top piece of work comes to the top of the pile.
 // Everything is in the server HTML; motion stops under reduced motion.
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
-import { TRAITS } from "@/types";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { EASE } from "@/components/motion/tokens";
 import { Button } from "@/components/ui/button";
 import { Scribble } from "@/components/studio/Scribble";
 import { PrintStack } from "@/components/studio/PrintStack";
-import type { WorkPiece } from "@/lib/studio";
-import { FilmLeader } from "@/components/studio/FilmLeader";
-
-interface HeroTrait {
-  name: string;
-}
+import type { HeroCard } from "@/lib/hero-cards";
 
 interface DBSettings {
   heroTitle?: string;
@@ -54,36 +50,40 @@ const NAME_DEVANAGARI = "समीर सहस्रबुद्धे";
 
 const delay = (ms: number) => ({ ["--enter-delay" as string]: `${ms}ms` });
 
-/** Cycles through the trait names, one every few seconds. */
-function useRotatingIndex(length: number, ms = 2600) {
+/**
+ * Which trait the hero is naming. Moves on every few seconds (long enough to
+ * look at the print that comes up with it), holds while `held`, and can be
+ * stepped by hand.
+ */
+function useRotatingIndex(length: number, held: boolean, ms = 4000) {
   const reduced = useReducedMotion();
   const [index, setIndex] = useState(0);
   useEffect(() => {
-    if (reduced || length < 2) return;
+    if (reduced || held || length < 2) return;
     const id = setInterval(() => setIndex((i) => (i + 1) % length), ms);
     return () => clearInterval(id);
-  }, [reduced, length, ms]);
-  return index;
+  }, [reduced, held, length, ms, index]);
+  const next = useCallback(() => setIndex((i) => (i + 1) % Math.max(length, 1)), [length]);
+  return [index, next] as const;
 }
 
 export default function HeroSection({
-  traits,
   settings,
   lead,
-  prints,
+  cards,
 }: {
-  traits: HeroTrait[];
   settings: DBSettings | null;
   /** A short plain-text introduction (the bio's opening, or the tagline). */
   lead: string;
-  /** A few pieces of work for the stack of prints. */
-  prints: WorkPiece[];
+  /** One print per trait, in the traits' order. */
+  cards: HeroCard[];
 }) {
-  const list = traits.length > 0 ? traits : TRAITS;
-  const index = useRotatingIndex(list.length);
+  const [held, setHeld] = useState(false);
+  const [index, next] = useRotatingIndex(cards.length, held);
   const reduced = useReducedMotion();
   const title = settings?.heroTitle || "Sameer Sahasrabudhe";
-  const current = list[index]?.name ?? "";
+  const card = cards[index];
+  const current = card?.trait ?? "";
 
   return (
     <section className="relative isolate overflow-hidden pt-28 pb-20 md:pt-32 lg:min-h-[100svh]">
@@ -130,19 +130,21 @@ export default function HeroSection({
           >
             <span className="text-muted">the</span>
             <span className="relative inline-grid text-accent">
-              <span className="sr-only">{list.map((t) => t.name).join(", ")}</span>
+              <span className="sr-only">{cards.map((c) => c.trait).join(", ")}</span>
               <AnimatePresence mode="popLayout" initial={false}>
-                <motion.span
+                <motion.a
                   key={current}
+                  href={card?.traitHref}
                   aria-hidden
+                  tabIndex={-1}
                   initial={reduced ? false : { opacity: 0, y: "0.4em", rotate: -4, filter: "blur(6px)" }}
                   animate={{ opacity: 1, y: 0, rotate: -2, filter: "blur(0px)" }}
                   exit={reduced ? undefined : { opacity: 0, y: "-0.4em", filter: "blur(6px)" }}
                   transition={{ duration: 0.5, ease: EASE.enter }}
-                  className="col-start-1 row-start-1 whitespace-nowrap"
+                  className="col-start-1 row-start-1 whitespace-nowrap decoration-2 underline-offset-8 hover:underline"
                 >
                   {current}
-                </motion.span>
+                </motion.a>
               </AnimatePresence>
             </span>
           </p>
@@ -167,11 +169,10 @@ export default function HeroSection({
           </div>
         </div>
 
-        {/* The desk: a pile of prints, the film leader and a pencilled hint */}
+        {/* The desk: a pile of prints and a pencilled hint */}
         <div className="enter relative mx-auto grid place-items-center pt-6" style={delay(400)}>
           <div className="absolute inset-[-15%] -z-10 bg-glow" />
-          <PrintStack pieces={prints} />
-          <FilmLeader className="absolute bottom-14 -left-6 z-[70] scale-75 sm:-left-20 sm:scale-90" />
+          <PrintStack cards={cards} index={index} onNext={next} onHold={setHeld} />
           <div className="pointer-events-none absolute top-[18%] -right-4 z-[70] hidden flex-col items-center sm:-right-32 sm:flex">
             <span className="font-hand text-2xl font-bold text-accent" style={{ rotate: "8deg" }}>
               flick me!

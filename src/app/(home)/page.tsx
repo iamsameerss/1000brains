@@ -5,27 +5,36 @@ import ImpactCounter from "@/components/home/ImpactCounter";
 import PortfolioCards from "@/components/home/PortfolioCards";
 import ConnectBand from "@/components/home/ConnectBand";
 import WorkWall from "@/components/home/WorkWall";
-import { InkCursor } from "@/components/studio/InkCursor";
 import { getWorkPieces, interleave, traitImages } from "@/lib/studio";
-import { getPageContent, getSettings, getTraits } from "@/lib/data";
+import { getBlogPosts, getCourses, getFilms, getPageContent, getProjects, getResearch, getSettings, getTalks, getTraits } from "@/lib/data";
+import { heroCards } from "@/lib/hero-cards";
+import { TRAIT_TARGETS } from "@/lib/traits";
+import { TRAITS } from "@/types";
 import { firstSentences, plainText } from "@/lib/text";
 
 // Re-render at most every 5 minutes; admin edits revalidate immediately.
 export const revalidate = 300;
 
 export default async function Home() {
-  const [traits, settings, content, work] = await Promise.all([
+  const [traits, settings, content, work, films, projects, courses, research, talks, posts] = await Promise.all([
     getTraits(),
     getSettings(),
     getPageContent("home"),
     getWorkPieces(),
+    getFilms(),
+    getProjects(),
+    getCourses(),
+    getResearch(),
+    getTalks(),
+    getBlogPosts(4),
   ]);
 
   // Real work for the cube, the wall and the film strip.
   const all = interleave(work, 40);
   const wall = all.slice(0, 12);
-  // Prints for the hero pile, different from the wall's where there are enough.
-  const prints = all.length >= 16 ? all.slice(12, 18) : all.slice(0, 6);
+  // The hero's pile: one print per trait, each the top piece of that trait's work.
+  const heroTraits = traits.length > 0 ? traits : TRAITS.map((t) => ({ ...t, targetUrl: TRAIT_TARGETS[t.name] }));
+  const cards = heroCards(heroTraits, { films, projects, courses, research, talks, posts });
   const images = traitImages(traits.map((t) => t.name), work);
 
   // Plain-text versions for the places that show a short line, not the rich text.
@@ -35,8 +44,7 @@ export default async function Home() {
   return (
     <SiteShell>
       <main className="flex-1">
-        <InkCursor />
-        <HeroSection traits={traits} settings={settings} lead={lead} prints={prints} />
+        <HeroSection settings={settings} lead={lead} cards={cards} />
         <WorkWall pieces={wall} />
         <TraitsWheel traits={homeTraits} heading={content.traits} />
         <PortfolioCards block={content.portfolio} />
