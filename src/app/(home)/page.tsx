@@ -9,6 +9,8 @@ import { InkCursor } from "@/components/studio/InkCursor";
 import { getWorkPieces, interleave, traitImages } from "@/lib/studio";
 import { getPageContent, getSettings, getTraits } from "@/lib/data";
 import { firstSentences, plainText } from "@/lib/text";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { siteGraph } from "@/lib/site";
 
 // Re-render at most every 5 minutes; admin edits revalidate immediately.
 export const revalidate = 300;
@@ -34,6 +36,7 @@ export default async function Home() {
 
   return (
     <SiteShell>
+      <JsonLd data={siteGraph(settings, plainText(settings?.bio, 500) || lead)} />
       <main className="flex-1">
         <InkCursor />
         <HeroSection traits={traits} settings={settings} lead={lead} prints={prints} />

@@ -4,7 +4,8 @@ import { BookOpen, Calendar, ExternalLink, Users } from "lucide-react";
 import DetailPage, { ActionLink, MetaChip } from "@/components/detail/DetailPage";
 import RichText from "@/components/ui/RichText";
 import { getPaper } from "@/lib/data";
-import { paperLink } from "@/lib/items";
+import { itemPath, paperLink } from "@/lib/items";
+import { PERSON, workItem } from "@/lib/site";
 import { plainText } from "@/lib/text";
 
 export const revalidate = 300;
@@ -35,6 +36,22 @@ export default async function PaperPage({ params }: Props) {
         { label: "EdTech Lab", href: "/edtech-lab" },
         { label: "Research", href: "/edtech-lab#research" },
       ]}
+      path={itemPath.paper(paper.slug)}
+      jsonLd={workItem(paper.status === "published" ? "ScholarlyArticle" : "ResearchProject", {
+        name: paper.title,
+        path: itemPath.paper(paper.slug) ?? "/edtech-lab",
+        description: plainText(paper.abstract, 300) || undefined,
+        extra: {
+          ...(paper.authors.length
+            ? { author: paper.authors.map((name) => ({ "@type": "Person", name: /sahasrabudhe/i.test(name) ? PERSON.name : name })) }
+            : {}),
+          ...(paper.year ? { datePublished: String(paper.year) } : {}),
+          ...(paper.journal ? { publisher: { "@type": "Organization", name: paper.journal } } : {}),
+          ...(paper.tags.length ? { keywords: paper.tags.join(", ") } : {}),
+          ...(link ? { sameAs: link } : {}),
+          ...(paper.fundingSource ? { funder: { "@type": "Organization", name: paper.fundingSource } } : {}),
+        },
+      })}
       eyebrow={STATUS_LABEL[paper.status] ?? paper.status}
       title={paper.title}
       subtitle={paper.journal ? <span className="italic">{paper.journal}</span> : undefined}

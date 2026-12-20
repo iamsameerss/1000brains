@@ -191,7 +191,7 @@ export default function Footer({
         {/* Bottom bar */}
         <div className="mt-14 flex flex-col items-center justify-between gap-2 border-t border-border pt-6 text-center sm:flex-row sm:text-left">
           <p className="font-mono text-[0.7rem] tracking-wide text-muted">
-            &copy; {new Date().getFullYear()} Prof. Sameer Sahasrabudhe &middot; {logoText}. All rights reserved.
+            &copy; {new Date().getFullYear()} Prof. Sameer Sahasrabudhe (<span lang="hi">समीर सहस्रबुद्धे</span>), IIT Gandhinagar &middot; {logoText}. All rights reserved.
           </p>
           <p className="flex shrink-0 -rotate-2 items-center gap-1.5 font-hand text-xl text-muted">
             Crafted with <Heart className="size-3 fill-accent text-accent" /> by{" "}

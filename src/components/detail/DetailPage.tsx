@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbs } from "@/lib/site";
 import SiteShell from "@/components/layout/SiteShell";
 import { cn } from "@/lib/utils";
 import { Scribble } from "@/components/studio/Scribble";
@@ -16,6 +18,8 @@ export default function DetailPage({
   title,
   subtitle,
   meta,
+  path,
+  jsonLd,
   children,
 }: {
   /** Category, then section, e.g. Visual Narrative › Films Archive. */
@@ -25,12 +29,24 @@ export default function DetailPage({
   subtitle?: React.ReactNode;
   /** Small facts under the title: year, venue, platform… */
   meta?: React.ReactNode;
+  /** This page's address, for search engines' breadcrumb trail. */
+  path?: string;
+  /** What the page is about, for search engines (see lib/site.ts). */
+  jsonLd?: object;
   children: React.ReactNode;
 }) {
   const back = crumbs[crumbs.length - 1];
 
+  // The breadcrumb trail for search engines: section links like
+  // "/edtech-lab#research" are the same page as "/edtech-lab", so keep one.
+  const trail: { name: string; path: string }[] = [];
+  for (const crumb of [...crumbs.map((c) => ({ name: c.label, path: c.href.split("#")[0] })), ...(path ? [{ name: title, path }] : [])]) {
+    if (trail.at(-1)?.path !== crumb.path) trail.push(crumb);
+  }
+
   return (
     <SiteShell>
+      <JsonLd data={[breadcrumbs(trail), ...(jsonLd ? [jsonLd] : [])]} />
       <main className="relative flex-1 pt-24">
         <div aria-hidden className="bg-graph mask-fade-b absolute inset-x-0 top-0 h-[28rem] opacity-60" />
         <article className="relative py-10 md:py-14">

@@ -112,6 +112,10 @@ export default function HeroSection({
           </svg>
 
           <h1 className="relative mt-1 font-heading text-hero font-bold text-heading">
+            {/* The Devanagari name drawn above, as text, for search engines and screen readers. */}
+            <span lang="hi" className="sr-only">
+              {NAME_DEVANAGARI} ·{" "}
+            </span>
             <span className="enter-text inline-block" style={delay(500)}>
               {title}
             </span>
