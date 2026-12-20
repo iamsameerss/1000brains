@@ -34,7 +34,15 @@ const yatra = Yatra_One({
   preload: false,
 });
 
+// The site's own address, so shared links get full links to their preview
+// picture. On Vercel it's the production address; set NEXT_PUBLIC_SITE_URL
+// to use a custom domain instead.
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
     default: "Prof. Sameer Sahasrabudhe | 1000brains",
     template: "%s | 1000brains",
@@ -54,19 +62,15 @@ export const metadata: Metadata = {
     "SWAYAM",
   ],
   authors: [{ name: "Prof. Sameer Sahasrabudhe" }],
+  // Each page's own title and description fill in its share card; the
+  // picture is app/opengraph-image.tsx.
   openGraph: {
     type: "website",
     locale: "en_IN",
     siteName: "1000brains",
-    title: "Prof. Sameer Sahasrabudhe | 1000brains",
-    description:
-      "10 traits, 1 digital identity — Designer, Film-maker, Animator, EdTech Researcher, Professor, Blogger, Speaker, Percussionist, Ideator & Calligrapher.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Prof. Sameer Sahasrabudhe | 1000brains",
-    description:
-      "10 traits, 1 digital identity — Designer, Film-maker, Animator, EdTech Researcher, Professor & more.",
   },
 };
 
