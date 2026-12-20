@@ -52,7 +52,7 @@ export default function AboutView({ settings, content }: { settings: Serialized<
   const [showAllProjects, setShowAllProjects] = useState(false);
   const visibleProjects = showAllProjects ? projectItems : projectItems.slice(0, PROJECTS_SHOWN);
   const milestones = journey.items ?? [];
-  const [formState, setFormState] = useState({ name: "", email: "", message: "", website: "" });
+  const [formState, setFormState] = useState({ name: "", email: "", subject: "", message: "", website: "" });
   const [formError, setFormError] = useState("");
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -72,7 +72,7 @@ export default function AboutView({ settings, content }: { settings: Serialized<
       if (res.ok) {
         setFormSubmitted(true);
         setTimeout(() => setFormSubmitted(false), 3500);
-        setFormState({ name: "", email: "", message: "", website: "" });
+        setFormState({ name: "", email: "", subject: "", message: "", website: "" });
       } else {
         const data = await res.json().catch(() => null);
         setFormError(data?.error || "Your message could not be sent. Please try again or email directly.");
@@ -348,6 +348,21 @@ export default function AboutView({ settings, content }: { settings: Serialized<
                           placeholder="you@example.com"
                         />
                       </div>
+                    </div>
+                    <div>
+                      <label htmlFor="subject" className="block font-mono text-[0.62rem] tracking-[0.2em] text-muted uppercase">
+                        Subject
+                      </label>
+                      <input
+                        id="subject"
+                        type="text"
+                        required
+                        maxLength={150}
+                        value={formState.subject}
+                        onChange={(e) => setFormState({ ...formState, subject: e.target.value })}
+                        className={LINE_FIELD}
+                        placeholder="a talk, a collaboration, a course…"
+                      />
                     </div>
                     <div>
                       <label htmlFor="message" className="block font-mono text-[0.62rem] tracking-[0.2em] text-muted uppercase">

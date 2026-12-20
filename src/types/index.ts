@@ -218,6 +218,8 @@ export interface IContactMessage {
   _id?: string;
   name: string;
   email: string;
+  /** Empty on messages sent before the form had a subject field. */
+  subject?: string;
   message: string;
   read: boolean;
   createdAt: Date;

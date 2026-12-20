@@ -13,6 +13,7 @@ interface MessageItem {
   _id: string;
   name: string;
   email: string;
+  subject?: string;
   message: string;
   read: boolean;
   createdAt: string;
@@ -65,7 +66,7 @@ export default function AdminMessagesPage() {
   const unreadCount = items.filter((i) => !i.read).length;
   const q = search.toLowerCase();
   const visible = items.filter(
-    (i) => (filter === "all" || !i.read) && (i.name.toLowerCase().includes(q) || i.email.toLowerCase().includes(q) || i.message.toLowerCase().includes(q)),
+    (i) => (filter === "all" || !i.read) && (i.name.toLowerCase().includes(q) || i.email.toLowerCase().includes(q) || (i.subject ?? "").toLowerCase().includes(q) || i.message.toLowerCase().includes(q)),
   );
 
   return (
@@ -84,7 +85,7 @@ export default function AdminMessagesPage() {
             <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" />
             <input
               type="search"
-              placeholder="Search by name, email or words in the message…"
+              placeholder="Search by name, email, subject or words in the message…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="h-10 w-full rounded-lg border border-border bg-surface pr-3 pl-9 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
@@ -154,7 +155,7 @@ export default function AdminMessagesPage() {
                 <div className="flex items-center gap-1">
                   <Button asChild size="sm">
                     <a
-                      href={`mailto:${item.email}?subject=${encodeURIComponent("Re: your message on 1000brains")}`}
+                      href={`mailto:${item.email}?subject=${encodeURIComponent(item.subject ? `Re: ${item.subject}` : "Re: your message on 1000brains")}`}
                       onClick={() => !item.read && setRead(item._id, true)}
                     >
                       <Reply />
@@ -170,7 +171,8 @@ export default function AdminMessagesPage() {
                 </div>
               </div>
               {/* Plain text on purpose: messages come from the public, never render them as HTML. */}
-              <p className="mt-3 text-sm leading-[1.6rem] break-words whitespace-pre-wrap">{item.message}</p>
+              {item.subject && <p className="mt-3 font-heading text-base font-semibold break-words text-heading">{item.subject}</p>}
+              <p className={cn(item.subject ? "mt-1" : "mt-3", "text-sm leading-[1.6rem] break-words whitespace-pre-wrap")}>{item.message}</p>
             </li>
           ))}
         </ul>
