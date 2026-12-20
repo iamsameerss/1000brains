@@ -2,6 +2,7 @@
 // and a pencilled caption. Used for design, 3D and calligraphy work.
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import LoadingImg from "@/components/ui/LoadingImg";
 
 export const TILTS = [-2.2, 1.5, -1.1, 2, -1.6, 0.8, 1.8, -2, 1.1, -0.7, 2.3, -1.4];
 const TAPES = ["-top-3 left-1/2 -translate-x-1/2 rotate-[-4deg]", "-top-3 -left-4 rotate-[-38deg]", "-top-3 -right-4 rotate-[36deg]"];
@@ -42,11 +43,12 @@ export function Print({
       <span className={cn("tape", TAPES[index % TAPES.length])} aria-hidden />
       <div className={cn("relative overflow-hidden bg-surface-alt", square && "aspect-square")}>
         {image ? (
-          // eslint-disable-next-line @next/next/no-img-element -- admin images from any host, shown at their own shape
-          <img
+          <LoadingImg
             src={image}
             alt={alt}
             loading="lazy"
+            wrapperClassName={cn(square && "h-full")}
+            minHeight={square ? "" : undefined}
             className={cn(
               "block w-full saturate-[0.85] sepia-[0.1] transition-all duration-500 group-hover:scale-105 group-hover:saturate-100 group-hover:sepia-0",
               square ? "h-full object-cover" : "h-auto",

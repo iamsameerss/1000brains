@@ -4,6 +4,7 @@ import { Award, Calendar, Film as FilmIcon, Play } from "lucide-react";
 import DetailPage, { ActionLink, MetaChip } from "@/components/detail/DetailPage";
 import RichText from "@/components/ui/RichText";
 import CoverImage from "@/components/ui/CoverImage";
+import LoadingImg from "@/components/ui/LoadingImg";
 import { getFilm, getProject } from "@/lib/data";
 import { plainText } from "@/lib/text";
 import { youTubeEmbedUrl } from "@/lib/video";
@@ -118,11 +119,11 @@ export default async function VisualItemPage({ params }: Props) {
         <div className={`grid gap-4 mb-10 ${images.length > 1 ? "sm:grid-cols-2" : ""}`}>
           {images.map((src, i) => (
             // Natural size: artwork should not be cropped.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
+            <LoadingImg
               key={src}
               src={src}
               alt={images.length > 1 ? `${project.title} (${i + 1})` : project.title}
+              wrapperClassName="rounded-2xl"
               className="w-full h-auto rounded-2xl shadow-lg"
               loading={i === 0 ? "eager" : "lazy"}
             />
