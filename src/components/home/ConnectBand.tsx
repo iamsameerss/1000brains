@@ -1,7 +1,8 @@
 // The closing call to action as a postcard: a handwritten note on the left,
 // a stamp, a postmark and the "address" (his email and the About page) on the right.
 import Link from "next/link";
-import { ArrowRight, Brain, Mail } from "lucide-react";
+import { ArrowRight, Mail } from "lucide-react";
+import { BrainMark } from "@/components/layout/Logo";
 import { Button } from "@/components/ui/button";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { Scribble } from "@/components/studio/Scribble";
@@ -39,9 +40,9 @@ export default function ConnectBand({ email }: { email: string }) {
                 </span>
                 {/* Stamp: a dotted paper edge reads as perforation */}
                 <div className="rotate-3 bg-paper p-1 shadow-sm">
-                  <div className="grid size-20 place-items-center border-4 border-dotted border-paper bg-accent text-white outline outline-1 outline-accent/40">
-                    <Brain className="size-8" />
-                    <span className="-mt-3 font-mono text-[0.55rem] tracking-widest">₹ 1000</span>
+                  <div className="flex size-20 flex-col items-center justify-center gap-0.5 border-2 border-accent/50 bg-accent/10 outline outline-1 outline-offset-2 outline-accent/30">
+                    <BrainMark className="size-11" />
+                    <span className="font-mono text-[0.55rem] font-bold tracking-widest text-accent">₹ 1000</span>
                   </div>
                 </div>
               </div>
