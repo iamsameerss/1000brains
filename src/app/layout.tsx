@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Playfair_Display, Inter, Caveat, Yatra_One } from "next/font/google";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { FilmCut } from "@/components/studio/FilmCut";
+import { SiteAnalytics } from "@/components/providers/SiteAnalytics";
 import "./globals.css";
 
 const playfair = Playfair_Display({
@@ -95,6 +96,7 @@ export default function RootLayout({
           {children}
           <FilmCut />
         </ThemeProvider>
+        <SiteAnalytics />
       </body>
     </html>
   );
