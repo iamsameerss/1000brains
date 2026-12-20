@@ -4,7 +4,8 @@ import { Calendar, FileText, MapPin, Mic } from "lucide-react";
 import DetailPage, { ActionLink, MetaChip } from "@/components/detail/DetailPage";
 import RichText from "@/components/ui/RichText";
 import { getTalk } from "@/lib/data";
-import { formatTalkDate } from "@/lib/items";
+import { formatTalkDate, itemPath } from "@/lib/items";
+import { PERSON, workItem } from "@/lib/site";
 import { plainText } from "@/lib/text";
 import { youTubeEmbedUrl } from "@/lib/video";
 
@@ -34,6 +35,20 @@ export default async function TalkPage({ params }: Props) {
         { label: "Interdisciplinary", href: "/interdisciplinary" },
         { label: "Talks", href: "/interdisciplinary#talks" },
       ]}
+      path={itemPath.talk(talk.slug)}
+      jsonLd={workItem("Event", {
+        name: talk.title,
+        path: itemPath.talk(talk.slug) ?? "/interdisciplinary",
+        description: plainText(talk.description, 300) || talk.event,
+        extra: {
+          startDate: new Date(talk.date).toISOString().slice(0, 10),
+          eventStatus: "https://schema.org/EventScheduled",
+          location: { "@type": "Place", name: talk.venue || talk.event, ...(talk.venue ? { address: talk.venue } : {}) },
+          performer: { "@type": "Person", name: PERSON.name },
+          superEvent: { "@type": "Event", name: talk.event },
+          ...(talk.videoUrl ? { sameAs: talk.videoUrl } : {}),
+        },
+      })}
       eyebrow={talk.type.replace("-", " ")}
       title={talk.title}
       subtitle={talk.event}

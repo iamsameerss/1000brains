@@ -7,7 +7,7 @@ export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Interdisciplinary",
-  description: "Talks, workshops, percussion and ideation by Prof. Sameer Sahasrabudhe.",
+  description: "Keynotes, workshops and guest lectures, percussion and ideation by Prof. Sameer Sahasrabudhe (समीर सहस्रबुद्धे), IIT Gandhinagar.",
 };
 
 export default async function InterdisciplinaryPage() {

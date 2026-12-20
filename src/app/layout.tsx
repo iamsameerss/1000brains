@@ -4,6 +4,7 @@ import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { FilmCut } from "@/components/studio/FilmCut";
 import { SiteAnalytics } from "@/components/providers/SiteAnalytics";
 import "./globals.css";
+import { INDEXABLE, PERSON, SITE_NAME, SITE_URL } from "@/lib/site";
 
 const playfair = Playfair_Display({
   variable: "--font-playfair",
@@ -35,40 +36,57 @@ const yatra = Yatra_One({
   preload: false,
 });
 
-// The site's own address, so shared links get full links to their preview
-// picture. On Vercel it's the production address; set NEXT_PUBLIC_SITE_URL
-// to use a custom domain instead.
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
-
+// What search engines and share cards show. Each page sets its own title and
+// description; the share picture is app/opengraph-image.tsx; who the site is
+// about is described in lib/site.ts.
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Prof. Sameer Sahasrabudhe | 1000brains",
-    template: "%s | 1000brains",
+    default: `${PERSON.fullName} (${PERSON.nameHindi}) · ${PERSON.organization.name}`,
+    template: `%s | ${PERSON.name}`,
   },
-  description:
-    "Portfolio of Professor Sameer Sahasrabudhe — Designer, Film-maker, Animator, EdTech Researcher, Professor, Blogger, Speaker, Percussionist, Ideator & Calligrapher. 10 traits, 1 digital identity.",
+  description: `${PERSON.fullName} (${PERSON.nameHindi}), ${PERSON.jobTitle} at ${PERSON.organization.name}: designer, film-maker, animator, EdTech researcher, speaker, percussionist and calligrapher. 1000brains: 10 traits, 1 digital identity.`,
+  applicationName: SITE_NAME,
   keywords: [
-    "Sameer Sahasrabudhe",
+    PERSON.name,
+    PERSON.nameHindi,
+    "Prof. Sameer Sahasrabudhe",
+    "Sameer Sahasrabudhe IIT Gandhinagar",
+    "Sameer Sahasrabudhe IITGN",
+    "समीर सहस्रबुद्धे आईआईटी गांधीनगर",
     "1000brains",
     "IIT Gandhinagar",
-    "EdTech",
-    "Design",
-    "Film-maker",
     "Professor of Practice",
+    "EdTech",
+    "Educational technology",
     "MOOC",
     "NPTEL",
     "SWAYAM",
+    "Design",
+    "Film-maker",
+    "Animation",
+    "Calligraphy",
   ],
-  authors: [{ name: "Prof. Sameer Sahasrabudhe" }],
-  // Each page's own title and description fill in its share card; the
-  // picture is app/opengraph-image.tsx.
+  authors: [{ name: PERSON.fullName, url: SITE_URL }],
+  creator: PERSON.fullName,
+  publisher: PERSON.fullName,
+  category: "education",
+  // Each page's own address on the main domain, so copies (such as the
+  // vercel.app address) don't compete with it in search results.
+  alternates: { canonical: "./" },
+  robots: INDEXABLE
+    ? { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } }
+    : { index: false, follow: false },
+  // Ownership checks for Google Search Console and Bing Webmaster Tools.
+  verification: {
+    ...(process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : {}),
+    ...(process.env.BING_SITE_VERIFICATION ? { other: { "msvalidate.01": process.env.BING_SITE_VERIFICATION } } : {}),
+  },
+  // Each page's own title and description fill in its share card.
   openGraph: {
     type: "website",
     locale: "en_IN",
-    siteName: "1000brains",
+    siteName: SITE_NAME,
   },
   twitter: {
     card: "summary_large_image",

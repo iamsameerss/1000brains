@@ -5,7 +5,7 @@ export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Visual Narrative",
-  description: "Films, design, 3D visualization and calligraphy by Prof. Sameer Sahasrabudhe.",
+  description: "Films, design and animation, 3D visualization and calligraphy by Prof. Sameer Sahasrabudhe (समीर सहस्रबुद्धे), film-maker, animator and designer at IIT Gandhinagar.",
 };
 
 export default function VisualNarrativePage() {

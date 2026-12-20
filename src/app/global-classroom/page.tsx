@@ -7,7 +7,7 @@ export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Global Classroom",
-  description: "MOOCs and learner testimonials from Prof. Sameer Sahasrabudhe's teaching.",
+  description: "NPTEL, SWAYAM and other MOOCs taught by Prof. Sameer Sahasrabudhe (समीर सहस्रबुद्धे) of IIT Gandhinagar, with what learners say.",
 };
 
 export default async function GlobalClassroomPage() {

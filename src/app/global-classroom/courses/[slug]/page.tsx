@@ -6,6 +6,8 @@ import RichText from "@/components/ui/RichText";
 import CoverImage from "@/components/ui/CoverImage";
 import { getCourse } from "@/lib/data";
 import { plainText } from "@/lib/text";
+import { itemPath } from "@/lib/items";
+import { PERSON, workItem } from "@/lib/site";
 import { formatNumber } from "@/lib/utils";
 
 export const revalidate = 300;
@@ -33,6 +35,18 @@ export default async function CoursePage({ params }: Props) {
         { label: "Global Classroom", href: "/global-classroom" },
         { label: "Courses", href: "/global-classroom#courses" },
       ]}
+      path={itemPath.course(course.slug)}
+      jsonLd={workItem("Course", {
+        name: course.title,
+        path: itemPath.course(course.slug) ?? "/global-classroom",
+        description: plainText(course.description, 300),
+        image: course.thumbnail || undefined,
+        extra: {
+          provider: { "@type": "Organization", name: course.platform === "other" ? PERSON.organization.name : course.platform },
+          creator: { "@type": "Person", name: PERSON.name },
+          ...(course.url && course.url !== "#" ? { sameAs: course.url } : {}),
+        },
+      })}
       eyebrow={course.platform === "other" ? "Course" : course.platform}
       title={course.title}
       meta={

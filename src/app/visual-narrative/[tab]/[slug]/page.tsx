@@ -7,6 +7,7 @@ import CoverImage from "@/components/ui/CoverImage";
 import LoadingImg from "@/components/ui/LoadingImg";
 import { getFilm, getProject } from "@/lib/data";
 import { plainText } from "@/lib/text";
+import { PERSON, workItem } from "@/lib/site";
 import { youTubeEmbedUrl } from "@/lib/video";
 import { findVisualTab } from "../../tabs";
 
@@ -49,12 +50,28 @@ export default async function VisualItemPage({ params }: Props) {
     { label: item.tab.label, href: `/visual-narrative/${item.tab.id}` },
   ];
 
+  const path = `/visual-narrative/${item.tab.id}/${slug}`;
+
   if (item.film) {
     const film = item.film;
+    const jsonLd = workItem("Movie", {
+      name: film.title,
+      path,
+      description: plainText(film.description, 300),
+      image: film.thumbnail || undefined,
+      extra: {
+        director: { "@type": "Person", name: PERSON.name },
+        ...(film.year ? { dateCreated: String(film.year) } : {}),
+        ...(film.awards.length ? { award: film.awards } : {}),
+        ...(film.videoUrl ? { sameAs: film.videoUrl } : {}),
+      },
+    });
     const embed = youTubeEmbedUrl(film.videoUrl);
     return (
       <DetailPage
         crumbs={crumbs}
+        path={path}
+        jsonLd={jsonLd}
         eyebrow={film.category}
         title={film.title}
         subtitle={film.subtitle}
@@ -110,6 +127,14 @@ export default async function VisualItemPage({ params }: Props) {
   return (
     <DetailPage
       crumbs={crumbs}
+      path={path}
+      jsonLd={workItem(project.category === "calligraphy" ? "VisualArtwork" : "CreativeWork", {
+        name: project.title,
+        path,
+        description: plainText(project.description, 300),
+        image: project.images?.[0],
+        extra: { genre: item.tab.label, ...(project.tools?.length ? { keywords: project.tools.join(", ") } : {}) },
+      })}
       title={project.title}
       meta={(project.tools ?? []).map((tool) => (
         <MetaChip key={tool}>{tool}</MetaChip>
