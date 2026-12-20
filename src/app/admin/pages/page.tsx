@@ -11,7 +11,8 @@ import RichTextArea from "@/components/admin/RichTextArea";
 import { useAdminStats } from "@/components/admin/AdminShell";
 import { Field, Switch, TextArea, inputBase } from "@/components/admin/kit/fields";
 import { useUnsavedWarning } from "@/components/admin/kit/hooks";
-import { Notice, Spinner, StatusStamp, useConfirm, useToast } from "@/components/admin/kit/feedback";
+import { Notice, StatusStamp, useConfirm, useToast } from "@/components/admin/kit/feedback";
+import { ListSkeleton } from "@/components/admin/kit/skeletons";
 import { AdminPageHeader, EmptyNote, Panel } from "@/components/admin/kit/layout";
 import { slugify } from "@/lib/pages";
 import { cn } from "@/lib/utils";
@@ -290,7 +291,7 @@ export default function AdminPagesPage() {
       )}
 
       {loading ? (
-        <Spinner />
+        <ListSkeleton filter={false} status={false} thumb="size-11" meta={false} />
       ) : items.length === 0 ? (
         <EmptyNote
           icon={<Files className="size-5" />}

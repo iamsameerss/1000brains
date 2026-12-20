@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button";
 import RichTextArea from "@/components/admin/RichTextArea";
 import ImageField from "@/components/admin/ImageField";
 import { Field, FieldRow, NumberInput, TextInput } from "@/components/admin/kit/fields";
-import { Notice, Spinner, useToast } from "@/components/admin/kit/feedback";
+import { Notice, useToast } from "@/components/admin/kit/feedback";
+import { SettingsSkeleton } from "@/components/admin/kit/skeletons";
 import { useUnsavedWarning } from "@/components/admin/kit/hooks";
 import { AdminPageHeader, Panel } from "@/components/admin/kit/layout";
 
@@ -107,7 +108,7 @@ export default function AdminSettingsPage() {
     return (
       <div>
         <Header />
-        {error ? <Notice tone="error">{error}</Notice> : <Spinner />}
+        {error ? <Notice tone="error">{error}</Notice> : <SettingsSkeleton />}
       </div>
     );
   }

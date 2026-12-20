@@ -7,6 +7,7 @@ import { ArrowRight, CheckCircle2, ExternalLink, Inbox, PenLine, Plus } from "lu
 import { useAdminStats } from "@/components/admin/AdminShell";
 import { ADMIN_SCREENS } from "@/components/admin/nav";
 import { AdminPageHeader, Panel } from "@/components/admin/kit/layout";
+import { Bone, Loading } from "@/components/admin/kit/skeletons";
 
 const SITE_MAP: { page: string; href: string; edits: { label: string; href: string }[] }[] = [
   { page: "Home", href: "/", edits: [{ label: "Home traits", href: "/admin/traits" }, { label: "Profile (name, intro, numbers)", href: "/admin/settings" }, { label: "Page text → Home", href: "/admin/page-text?page=home" }] },
@@ -58,11 +59,15 @@ export default function AdminDashboard() {
                 <p className="text-sm text-muted">{tile.label}</p>
                 <Icon className="size-5 text-accent" />
               </div>
-              <p className="mt-3 font-heading text-5xl leading-none font-bold text-heading tabular-nums">{stats ? tile.value : "–"}</p>
-              <p className="mt-3 flex items-center gap-1 text-xs text-muted">
-                {tile.note}
-                {tile.href && <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />}
-              </p>
+              <p className="mt-3 font-heading text-5xl leading-none font-bold text-heading tabular-nums">{stats ? tile.value : <Bone className="h-12 w-20" />}</p>
+              {stats ? (
+                <p className="mt-3 flex items-center gap-1 text-xs text-muted">
+                  {tile.note}
+                  {tile.href && <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />}
+                </p>
+              ) : (
+                <Bone className="mt-3.5 h-3 w-32" />
+              )}
             </>
           );
           const cls =
@@ -138,7 +143,10 @@ export default function AdminDashboard() {
           {/* Needs attention */}
           <Panel title="Needs attention" tape>
             {!stats ? (
-              <p className="text-sm text-muted">Checking…</p>
+              <Loading label="Checking…" className="space-y-2">
+                <Bone className="h-11 w-full rounded-lg" />
+                <Bone className="h-14 w-full rounded-lg" />
+              </Loading>
             ) : unread === 0 && withDrafts.length === 0 ? (
               <p className="flex items-center gap-2 text-sm text-emerald-700 dark:text-emerald-400">
                 <CheckCircle2 className="size-4" />

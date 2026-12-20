@@ -9,7 +9,8 @@ import { ArrowDown, ArrowUp, ExternalLink, Loader2, Plus, RotateCcw, Trash2 } fr
 import { Button } from "@/components/ui/button";
 import RichTextArea from "@/components/admin/RichTextArea";
 import { Field, IconPicker, TextArea, TextInput } from "@/components/admin/kit/fields";
-import { Notice, Spinner, useConfirm, useToast } from "@/components/admin/kit/feedback";
+import { Notice, useConfirm, useToast } from "@/components/admin/kit/feedback";
+import { BlocksSkeleton } from "@/components/admin/kit/skeletons";
 import { useUnsavedWarning } from "@/components/admin/kit/hooks";
 import { AdminPageHeader, Panel } from "@/components/admin/kit/layout";
 import { cn } from "@/lib/utils";
@@ -160,7 +161,7 @@ export default function AdminPageTextPage() {
           )}
 
           {!blocks ? (
-            !error && <Spinner />
+            !error && <BlocksSkeleton />
           ) : (
             <ol className="space-y-8">
               {pageDef.blocks.map((def, i) => (

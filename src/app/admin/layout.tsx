@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { SessionProvider, useSession } from "next-auth/react";
 import AdminShell from "@/components/admin/AdminShell";
-import { Spinner } from "@/components/admin/kit/feedback";
+import { ShellSkeleton } from "@/components/admin/kit/skeletons";
 
 /** Sends visitors who are not signed in to the login page. */
 function AdminGuard({ children }: { children: React.ReactNode }) {
@@ -18,13 +18,7 @@ function AdminGuard({ children }: { children: React.ReactNode }) {
   }, [status, router, isLoginPage]);
 
   if (isLoginPage) return <>{children}</>;
-  if (status === "loading") {
-    return (
-      <div className="grid min-h-screen place-items-center bg-background">
-        <Spinner label="Opening the studio…" />
-      </div>
-    );
-  }
+  if (status === "loading") return <ShellSkeleton />;
   if (!session?.user) return null;
 
   return <AdminShell>{children}</AdminShell>;

@@ -6,7 +6,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, Download, ExternalLink, Loader2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Notice, Spinner, useConfirm, useToast } from "@/components/admin/kit/feedback";
+import { Notice, useConfirm, useToast } from "@/components/admin/kit/feedback";
+import { ImportRowsSkeleton } from "@/components/admin/kit/skeletons";
 import { AdminPageHeader, Panel } from "@/components/admin/kit/layout";
 import { useAdminStats } from "@/components/admin/AdminShell";
 import { cn } from "@/lib/utils";
@@ -147,7 +148,7 @@ function WordPressImport() {
         )}
 
         {loading && !rows ? (
-          <Spinner label="Asking WordPress for its pages…" />
+          <ImportRowsSkeleton />
         ) : rows && rows.length > 0 ? (
           <>
             <div className="overflow-hidden rounded-lg border border-ink/10 bg-surface">

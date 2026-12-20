@@ -12,7 +12,8 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { useAdminStats } from "@/components/admin/AdminShell";
-import { Notice, Spinner, StatusStamp, useConfirm, useToast } from "@/components/admin/kit/feedback";
+import { ListSkeleton } from "@/components/admin/kit/skeletons";
+import { Notice, StatusStamp, useConfirm, useToast } from "@/components/admin/kit/feedback";
 import { AdminPageHeader, EmptyNote } from "@/components/admin/kit/layout";
 import { Switch } from "@/components/admin/kit/fields";
 import { useUnsavedWarning } from "@/components/admin/kit/hooks";
@@ -305,7 +306,7 @@ export function CollectionManager<I extends BaseItem, F extends object>({ config
       )}
 
       {loading ? (
-        <Spinner />
+        <ListSkeleton filter={!!c.filters} status={publishable} stamp={publishable} />
       ) : loadError ? (
         <Notice tone="error">{loadError}</Notice>
       ) : items.length === 0 ? (

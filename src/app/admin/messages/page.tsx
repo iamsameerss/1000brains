@@ -5,7 +5,8 @@ import { Inbox, Loader2, Mail, MailOpen, Reply, Search, Trash2 } from "lucide-re
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useAdminStats } from "@/components/admin/AdminShell";
-import { Notice, Spinner, useConfirm, useToast } from "@/components/admin/kit/feedback";
+import { Notice, useConfirm, useToast } from "@/components/admin/kit/feedback";
+import { LettersSkeleton, ToolbarSkeleton } from "@/components/admin/kit/skeletons";
 import { AdminPageHeader, EmptyNote } from "@/components/admin/kit/layout";
 
 interface MessageItem {
@@ -109,7 +110,10 @@ export default function AdminMessagesPage() {
       )}
 
       {loading ? (
-        <Spinner />
+        <>
+          <ToolbarSkeleton filter={false} />
+          <LettersSkeleton />
+        </>
       ) : error ? (
         <Notice tone="error">{error}</Notice>
       ) : items.length === 0 ? (
