@@ -25,6 +25,8 @@ const DESTINATIONS: { value: string; label: string }[] = [
   { value: "/edtech-lab#research", label: "EdTech Lab → Research" },
   { value: "/global-classroom", label: "Global Classroom" },
   { value: "/interdisciplinary", label: "Interdisciplinary" },
+  { value: "/interdisciplinary#percussion", label: "Interdisciplinary → Percussion" },
+  { value: "/interdisciplinary#ideation", label: "Interdisciplinary → Ideation" },
   { value: "/interdisciplinary#talks", label: "Interdisciplinary → Talks" },
   { value: "/blog", label: "Blog" },
   { value: "/about", label: "About" },

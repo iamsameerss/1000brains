@@ -11,8 +11,8 @@ export const TRAIT_TARGETS: Record<string, string> = {
   Professor: "/about",
   Blogger: "/blog",
   Speaker: "/interdisciplinary#talks",
-  Percussionist: "/interdisciplinary",
-  Ideator: "/interdisciplinary",
+  Percussionist: "/interdisciplinary#percussion",
+  Ideator: "/interdisciplinary#ideation",
   Calligrapher: "/visual-narrative/calligraphy",
 };
 
@@ -27,6 +27,8 @@ const PAGE_TITLES: [prefix: string, title: string][] = [
   ["/blog", "the Blog"],
   ["/global-classroom", "The Global Classroom"],
   ["/interdisciplinary#talks", "the Talks"],
+  ["/interdisciplinary#percussion", "Rhythm & Percussion"],
+  ["/interdisciplinary#ideation", "Ideation & Intersections"],
   ["/interdisciplinary", "Interdisciplinary Expression"],
   ["/about", "About & Connect"],
 ];
