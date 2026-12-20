@@ -7,6 +7,7 @@ import type { ICourse, ISiteSettings, ITestimonial, Serialized } from "@/types";
 import type { PageBlocks } from "@/lib/page-content";
 import { itemPath } from "@/lib/items";
 import { cn, formatNumber } from "@/lib/utils";
+import { stackInto } from "@/lib/stack";
 import RichText from "@/components/ui/RichText";
 import CoverImage from "@/components/ui/CoverImage";
 import EmptyState from "@/components/ui/EmptyState";
@@ -74,6 +75,39 @@ export default function GlobalClassroomView({
   const { hero, courses: coursesHeading, testimonials: testimonialsHeading } = content;
   const stats = settings?.stats;
   const platformCount = new Set(courses.map((c) => c.platform)).size;
+
+  const renderNote = (t: Serialized<ITestimonial>, i: number) => {
+    // Stars only when the learner gave a rating; a quote is not a review.
+    const stars = t.rating ? Math.max(1, Math.min(5, Math.round(t.rating))) : 0;
+    return (
+      <figure
+        key={t._id}
+        data-reveal
+        className={cn(
+          "relative p-6 pt-8 text-ink shadow-[0_12px_28px_var(--shadow-color)] transition-transform duration-300 hover:scale-[1.02] hover:rotate-0!",
+          NOTES[i % NOTES.length],
+        )}
+        style={{ rotate: `${TILT[i % TILT.length]}deg` }}
+      >
+        {/* Push pin */}
+        <span aria-hidden className="absolute -top-2 left-1/2 size-5 -translate-x-1/2 rounded-full bg-accent shadow-[inset_-2px_-2px_3px_rgba(0,0,0,0.3),0_3px_4px_rgba(0,0,0,0.25)]" />
+        {stars > 0 && (
+          <p aria-label={`Rated ${stars} out of 5`} className="mb-3 font-mono text-sm tracking-widest text-accent-dark dark:text-accent-light">
+            {"★".repeat(stars)}
+            <span className="opacity-25">{"★".repeat(5 - stars)}</span>
+          </p>
+        )}
+        <blockquote>
+          <RichText html={t.content} className="font-hand text-[1.45rem] leading-snug text-ink/65 dark:text-ink/90" />
+        </blockquote>
+        <figcaption className="mt-4 border-t border-ink/15 pt-3">
+          <p className="font-heading text-sm font-semibold text-ink">— {t.name}</p>
+          {t.role && <p className="text-xs text-ink/60">{t.role}</p>}
+          {t.courseName && <p className="mt-1 font-mono text-[0.6rem] tracking-[0.15em] text-ink/50 uppercase">{t.courseName}</p>}
+        </figcaption>
+      </figure>
+    );
+  };
 
   return (
     <main className="flex-1 pt-24">
@@ -164,7 +198,7 @@ export default function GlobalClassroomView({
 
       {/* Learner voices: sticky notes on the wall */}
       <section className="relative py-14 md:py-28">
-        <div aria-hidden className="absolute inset-0 bg-[#b98d5f]/15 dark:bg-[#3a2a1a]/40" />
+        <div aria-hidden className="absolute inset-0 bg-surface-alt dark:bg-[#3a2a1a]/40" />
         <div aria-hidden className="bg-dots absolute inset-0 opacity-50" />
         <div className="section-container relative">
           <SectionHead
@@ -176,38 +210,26 @@ export default function GlobalClassroomView({
           />
 
           {testimonials.length === 0 && <EmptyState>Learner stories will appear here soon.</EmptyState>}
-          <ScrollReveal stagger={0.06} className="columns-1 gap-8 md:columns-2 lg:columns-3">
-            {testimonials.map((t, i) => {
-              const stars = Math.max(0, Math.min(5, Math.round(t.rating ?? 0)));
-              return (
-              <figure
-                key={t._id}
-                data-reveal
-                className={cn(
-                  "relative mb-10 break-inside-avoid p-6 pt-8 text-ink shadow-[0_12px_28px_var(--shadow-color)] transition-transform duration-300 hover:scale-[1.02] hover:rotate-0!",
-                  NOTES[i % NOTES.length],
-                )}
-                style={{ rotate: `${TILT[i % TILT.length]}deg` }}
-              >
-                {/* Push pin */}
-                <span aria-hidden className="absolute -top-2 left-1/2 size-5 -translate-x-1/2 rounded-full bg-accent shadow-[inset_-2px_-2px_3px_rgba(0,0,0,0.3),0_3px_4px_rgba(0,0,0,0.25)]" />
-                <p aria-label={`Rated ${stars} out of 5`} className="font-mono text-sm tracking-widest text-accent-dark dark:text-accent-light">
-                  {"★".repeat(stars)}
-                  <span className="opacity-25">{"★".repeat(5 - stars)}</span>
-                </p>
-                <blockquote>
-                  <RichText html={t.content} className="mt-3 font-hand text-[1.45rem] leading-snug text-ink/90" />
-                </blockquote>
-                <figcaption className="mt-4 border-t border-ink/15 pt-3">
-                  <p className="font-heading text-sm font-semibold text-ink">— {t.name}</p>
-                  {t.role && <p className="text-xs text-ink/60">{t.role}</p>}
-                </figcaption>
-              </figure>
-              );
-            })}
-          </ScrollReveal>
+          {/* Balanced columns: see stackInto. */}
+          {testimonials.length > 0 && (
+            <ScrollReveal stagger={0.06} className="pt-2">
+              <div className="flex flex-col gap-10 md:hidden">{testimonials.map(renderNote)}</div>
+              {[2, 3].map((count) => (
+                <div key={count} className={cn("hidden items-start gap-8", count === 2 ? "md:flex lg:hidden" : "lg:flex")}>
+                  {stackInto(testimonials, count, noteWeight).map((stack, c) => (
+                    <div key={c} className="flex min-w-0 flex-1 flex-col gap-10">
+                      {stack.map(({ item, index }) => renderNote(item, index))}
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </ScrollReveal>
+          )}
         </div>
       </section>
     </main>
   );
 }
+
+/** A note's rough height: its quote's length plus the name lines. */
+const noteWeight = (t: { content?: string }) => 4 + (t.content ?? "").replace(/<[^>]+>/g, "").length / 45;

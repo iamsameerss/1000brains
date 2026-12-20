@@ -9,6 +9,7 @@ import { ArrowUpRight, Download, Globe, Mail, MapPin, Paperclip, Send, User } fr
 import type { ISiteSettings, Serialized } from "@/types";
 import type { PageBlocks } from "@/lib/page-content";
 import { cn } from "@/lib/utils";
+import { stackInto } from "@/lib/stack";
 import RichText from "@/components/ui/RichText";
 import DynamicIcon from "@/components/ui/DynamicIcon";
 import CoverImage from "@/components/ui/CoverImage";
@@ -205,7 +206,7 @@ export default function AboutView({ settings, content }: { settings: Serialized<
         <section className="py-14 md:py-28">
           <div className="section-container">
             <SectionHead label="On the wall" title={recognitions.title} highlight={recognitions.highlight} subtitle={recognitions.subtitle} />
-            {/* Balanced columns (not CSS columns, which slice the seals in half where a column breaks). */}
+            {/* Balanced columns: see stackInto. */}
             <ScrollReveal stagger={0.07} className="pt-4">
               <div className="flex flex-col gap-10 md:hidden">{recognitionGroups.map(renderRecognition)}</div>
               {[2, 3].map((count) => (
@@ -443,14 +444,3 @@ export default function AboutView({ settings, content }: { settings: Serialized<
 
 /** A card's rough height: its heading plus one line per entry. */
 const recognitionWeight = (group: { text?: string }) => 3 + (group.text ?? "").split("\n").filter((line) => line.trim()).length;
-
-/** Deal items into `count` columns, each to the shortest so far, keeping their order within a column. */
-function stackInto<T>(items: T[], count: number, weight: (item: T) => number) {
-  const stacks = Array.from({ length: count }, () => ({ height: 0, items: [] as { item: T; index: number }[] }));
-  items.forEach((item, index) => {
-    const shortest = stacks.reduce((a, b) => (b.height < a.height ? b : a));
-    shortest.items.push({ item, index });
-    shortest.height += weight(item);
-  });
-  return stacks.map((stack) => stack.items);
-}
