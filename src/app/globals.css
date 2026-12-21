@@ -700,7 +700,10 @@ body::after {
 
 /* The Devanagari name: ink strokes draw, then the fill soaks in. */
 @media (prefers-reduced-motion: no-preference) {
+  /* The outline draws the letters, then thins away as the ink fills in, so the
+     name ends at the font's normal weight. */
   .ink-write {
+    stroke-width: 1.4px;
     stroke-dasharray: 900;
     stroke-dashoffset: 900;
     fill-opacity: 0;
@@ -713,7 +716,7 @@ body::after {
   to { stroke-dashoffset: 0; }
 }
 @keyframes ink-fill {
-  to { fill-opacity: 1; }
+  to { fill-opacity: 1; stroke-width: 0; }
 }
 
 @keyframes tabla-bar {

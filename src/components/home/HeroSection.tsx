@@ -105,13 +105,13 @@ export default function HeroSection({
               style={{ fontFamily: "var(--font-yatra)", fontSize: 118 }}
               fill="currentColor"
               stroke="currentColor"
-              strokeWidth={1.4}
+              strokeWidth={0}
             >
               {NAME_DEVANAGARI}
             </text>
           </svg>
 
-          <h1 className="relative mt-1 font-heading text-hero font-bold text-heading">
+          <h1 className="relative mt-1 font-heading text-hero font-normal text-heading">
             {/* The Devanagari name drawn above, as text, for search engines and screen readers. */}
             <span lang="hi" className="sr-only">
               {NAME_DEVANAGARI} ·{" "}
@@ -129,7 +129,7 @@ export default function HeroSection({
 
           {/* Rotating trait, in the name's serif. All of them are read once to screen readers. */}
           <p
-            className="enter mt-8 flex items-baseline justify-center gap-[0.3em] font-heading text-[clamp(1.6rem,1.2rem+1.6vw,2.6rem)] leading-none font-bold lg:justify-start"
+            className="enter mt-8 flex items-baseline justify-center gap-[0.3em] font-heading text-[clamp(1.6rem,1.2rem+1.6vw,2.6rem)] leading-none font-normal lg:justify-start"
             style={delay(800)}
           >
             <span className="text-muted">the</span>
