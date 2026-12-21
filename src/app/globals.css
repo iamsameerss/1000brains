@@ -733,10 +733,6 @@ body::after {
   .group:hover .logo-blot {
     animation-duration: 1.2s;
   }
-  /* The eyes blink every few seconds. */
-  .logo-eye {
-    animation: blink 5.5s infinite;
-  }
 }
 /* Logo mark: the arc across the brain's gap only shows on hover. */
 .logo-arc {
@@ -769,10 +765,6 @@ body::after {
   0%, 100% { border-radius: 58% 42% 55% 45% / 47% 58% 42% 53%; }
   33% { border-radius: 44% 56% 41% 59% / 58% 43% 57% 42%; }
   66% { border-radius: 52% 48% 62% 38% / 40% 55% 45% 60%; }
-}
-@keyframes blink {
-  0%, 92%, 100% { scale: 1 1; }
-  95% { scale: 1 0.08; }
 }
 
 /* ---------- Vinyl record (Interdisciplinary) ---------- */
