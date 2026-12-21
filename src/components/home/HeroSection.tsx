@@ -97,12 +97,12 @@ export default function HeroSection({
           </p>
 
           {/* The name, written in ink */}
-          <svg viewBox="0 0 720 150" aria-hidden className="mx-auto mt-6 h-auto w-full max-w-[34rem] overflow-visible text-accent lg:mx-0">
+          <svg viewBox="-4 0 652 150" aria-hidden className="mx-auto mt-6 h-auto w-full max-w-[31rem] overflow-visible text-accent lg:mx-0">
             <text
               x="0"
               y="112"
               className="ink-write"
-              style={{ fontFamily: "var(--font-yatra)", fontSize: 118 }}
+              style={{ fontFamily: "var(--font-tiro)", fontSize: 118 }}
               fill="currentColor"
               stroke="currentColor"
               strokeWidth={0}
