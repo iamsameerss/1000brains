@@ -84,7 +84,7 @@ export default function Navbar({ navigation, settings }: { navigation: INavigati
                     onFocus={() => setHovered(item.href)}
                     onBlur={() => setHovered(null)}
                     className={cn(
-                      "relative isolate flex h-10 items-center px-3 font-hand text-[1.4rem] leading-none font-bold transition-[color,rotate] duration-200 outline-none hover:-rotate-2 focus-visible:ring-2 focus-visible:ring-ring rounded-md",
+                      "relative isolate flex h-10 items-center px-3 font-body text-[0.95rem] leading-none font-medium transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md",
                       active ? "text-accent" : "text-foreground/75 hover:text-foreground",
                     )}
                   >
@@ -95,7 +95,7 @@ export default function Navbar({ navigation, settings }: { navigation: INavigati
                         aria-hidden
                         viewBox="0 0 100 12"
                         preserveAspectRatio="none"
-                        className={cn("absolute bottom-0.5 left-2 -z-10 h-2.5 w-[calc(100%-1rem)]", active ? "text-accent" : "text-accent/45")}
+                        className={cn("absolute bottom-1 left-2 -z-10 h-2 w-[calc(100%-1rem)]", active ? "text-accent" : "text-accent/45")}
                         transition={reduced ? { duration: 0 } : SPRING.morph}
                       >
                         {/* A brush stroke: thick in the middle, tapering at both ends */}
@@ -132,7 +132,7 @@ export default function Navbar({ navigation, settings }: { navigation: INavigati
                             href={item.href}
                             aria-current={active ? "page" : undefined}
                             className={cn(
-                              "group flex items-center justify-between py-3.5 font-hand text-[2.6rem] leading-none font-bold transition-colors",
+                              "group flex items-center justify-between py-4 font-body text-[1.75rem] leading-none font-semibold tracking-tight transition-colors",
                               active ? "text-accent" : "text-foreground hover:text-accent",
                             )}
                           >
