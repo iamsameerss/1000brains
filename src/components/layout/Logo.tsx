@@ -6,8 +6,8 @@
 //    along, the right half terracotta with brush strokes that keep painting
 //    themselves, and a spark keeps crossing from one half to the other. On
 //    hover the halves pull apart and an arc jumps the gap;
-//  - the wordmark is set in the sans (Inter): the number in navy, the word
-//    in terracotta, e.g. "1000" + "brains".
+//  - the wordmark is handwritten (Caveat), like the menu links: the number
+//    in navy, the word in terracotta, e.g. "1000" + "brains".
 // Under reduced motion the mark is the same drawing, standing still.
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -107,7 +107,7 @@ export function Logo({ text, className }: { text: string; className?: string }) 
   return (
     <Link href="/" aria-label={`${text}, home`} className={cn("group flex items-center gap-2.5 text-foreground", className)}>
       <BrainMark />
-      <span className="font-body text-[1.6rem] leading-none font-bold tracking-tight">
+      <span className="font-hand text-[2rem] leading-none font-bold">
         {number && <span className="text-heading">{number}</span>}
         {word && <span className="text-accent">{word}</span>}
       </span>
