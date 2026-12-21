@@ -127,9 +127,9 @@ export default function HeroSection({
             />
           </h1>
 
-          {/* Rotating trait, in handwriting. All of them are read once to screen readers. */}
+          {/* Rotating trait, in the name's serif. All of them are read once to screen readers. */}
           <p
-            className="enter mt-8 flex items-baseline justify-center gap-3 font-hand text-[clamp(2rem,1.5rem+2vw,3.25rem)] leading-none font-bold lg:justify-start"
+            className="enter mt-8 flex items-baseline justify-center gap-[0.3em] font-heading text-[clamp(1.6rem,1.2rem+1.6vw,2.6rem)] leading-none font-bold lg:justify-start"
             style={delay(800)}
           >
             <span className="text-muted">the</span>
@@ -141,8 +141,8 @@ export default function HeroSection({
                   href={card?.traitHref}
                   aria-hidden
                   tabIndex={-1}
-                  initial={reduced ? false : { opacity: 0, y: "0.4em", rotate: -4, filter: "blur(6px)" }}
-                  animate={{ opacity: 1, y: 0, rotate: -2, filter: "blur(0px)" }}
+                  initial={reduced ? false : { opacity: 0, y: "0.4em", filter: "blur(6px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                   exit={reduced ? undefined : { opacity: 0, y: "-0.4em", filter: "blur(6px)" }}
                   transition={{ duration: 0.5, ease: EASE.enter }}
                   className="col-start-1 row-start-1 whitespace-nowrap decoration-2 underline-offset-8 hover:underline"
