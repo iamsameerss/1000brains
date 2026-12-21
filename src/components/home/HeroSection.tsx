@@ -96,8 +96,9 @@ export default function HeroSection({
             {settings?.heroSubtitle || "Professor of Practice in Design · IIT Gandhinagar"}
           </p>
 
-          {/* The name, written in ink */}
-          <svg viewBox="-4 0 652 150" aria-hidden className="mx-auto mt-6 h-auto w-full max-w-[31rem] overflow-visible text-accent lg:mx-0">
+          {/* The name, written in ink. Hidden for now: remove "hidden" (and set the
+              h1 below back to mt-1) to show it again. */}
+          <svg viewBox="-4 0 652 150" aria-hidden className="mx-auto mt-6 hidden h-auto w-full max-w-[31rem] overflow-visible text-accent lg:mx-0">
             <text
               x="0"
               y="112"
@@ -111,7 +112,7 @@ export default function HeroSection({
             </text>
           </svg>
 
-          <h1 className="relative mt-1 font-heading text-hero font-normal text-heading">
+          <h1 className="relative mt-5 font-heading text-hero font-normal text-heading">
             {/* The Devanagari name drawn above, as text, for search engines and screen readers. */}
             <span lang="hi" className="sr-only">
               {NAME_DEVANAGARI} ·{" "}

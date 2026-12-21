@@ -89,7 +89,8 @@
   --font-brush: var(--font-yatra);
 
   /* Type scale, from the platform design system (fluid, clamp-based). */
-  --text-hero: clamp(3rem, 1.4rem + 6.5vw, 7.25rem);
+  /* The home hero name (70% of its first size). */
+  --text-hero: clamp(2.1rem, 0.98rem + 4.55vw, 5.075rem);
   --text-hero--line-height: 0.95;
   --text-hero--letter-spacing: -0.035em;
   --text-display: clamp(2.5rem, 1.6rem + 4vw, 5rem);
