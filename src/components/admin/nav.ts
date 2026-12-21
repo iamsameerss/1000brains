@@ -1,6 +1,7 @@
 // The admin's screens, grouped by what they change on the site. Used by the
 // sidebar and the dashboard, so both always agree.
 import {
+  BarChart3,
   BookOpen,
   Brain,
   Download,
@@ -40,6 +41,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     label: "Overview",
     screens: [
       { label: "Dashboard", href: "/admin", icon: LayoutDashboard, description: "Where to start, and what needs attention" },
+      { label: "Analytics", href: "/admin/analytics", icon: BarChart3, description: "Visitors, pages, where they came from and their devices" },
       { label: "Messages", href: "/admin/messages", icon: Inbox, description: "Sent through the contact form on the About page" },
     ],
   },
