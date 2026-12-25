@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import connectDB from "@/lib/mongodb";
+import { publicJson } from "@/lib/public-json";
 import { auth } from "@/lib/auth";
 import Page from "@/models/Page";
 import { PUBLISHED } from "@/lib/drafts";
@@ -14,7 +15,7 @@ export async function GET() {
     const pages = await Page.find(session?.user ? {} : PUBLISHED)
       .select("-content")
       .sort({ updatedAt: -1 });
-    return NextResponse.json(pages);
+    return await publicJson(pages);
   } catch {
     return NextResponse.json({ error: "Failed to fetch pages" }, { status: 500 });
   }

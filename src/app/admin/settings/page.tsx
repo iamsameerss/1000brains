@@ -57,8 +57,8 @@ const STATS: { key: StatKey; label: string; hint: string }[] = [
 ];
 
 const SOCIAL: { key: SocialKey; label: string; example: string; hint?: string; type?: string }[] = [
-  { key: "email", label: "Work email", example: "name@iitgn.ac.in", hint: "Shown first on the About page and in the footer.", type: "email" },
-  { key: "gmail", label: "Personal email", example: "name@gmail.com", hint: "Shown under the work email.", type: "email" },
+  { key: "email", label: "Work email", example: "name@iitgn.ac.in", hint: "Shown on the About page and in the footer in coded form (name at iitgn dot ac dot in), so spam bots can't collect it.", type: "email" },
+  { key: "gmail", label: "Personal email", example: "name@gmail.com", hint: "Shown under the work email, also in coded form.", type: "email" },
   { key: "linkedin", label: "LinkedIn", example: "https://www.linkedin.com/in/…" },
   { key: "scholar", label: "Google Scholar", example: "https://scholar.google.com/citations?user=…" },
   { key: "youtube", label: "YouTube", example: "https://www.youtube.com/@…" },

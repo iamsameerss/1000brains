@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isValidObjectId } from "mongoose";
 import connectDB from "@/lib/mongodb";
+import { publicJson } from "@/lib/public-json";
 import { auth } from "@/lib/auth";
 import Page from "@/models/Page";
 import { pageSaveError, pickPageFields } from "@/lib/pages";
@@ -17,7 +18,7 @@ export async function GET(request: NextRequest, { params }: Params) {
     await connectDB();
     const page = await Page.findById(id);
     if (!page || (page.published === false && !(await auth())?.user)) return notFound();
-    return NextResponse.json(page);
+    return await publicJson(page);
   } catch {
     return NextResponse.json({ error: "Failed to fetch page" }, { status: 500 });
   }

@@ -3,6 +3,7 @@
  * Shared by GET /api/settings and server-rendered pages.
  */
 import { BUILTIN_BIO } from "@/lib/builtin-content";
+import { CODED_EMAILS } from "@/lib/coded-email";
 
 export const DEFAULT_SETTINGS = {
   bio: BUILTIN_BIO,
@@ -13,8 +14,7 @@ export const DEFAULT_SETTINGS = {
   logoText: "1000brains",
   stats: { learners: 100000, blogVisits: 176181, yearsExperience: 25, phdScholars: 3 },
   socialLinks: {
-    email: "sameerss@iitgn.ac.in",
-    gmail: "iamsameerss@gmail.com",
+    ...CODED_EMAILS,
     blog: "https://ssameers.wordpress.com/",
     twitter: "https://x.com/drsameerss",
     facebook: "https://www.facebook.com/sameerss23",

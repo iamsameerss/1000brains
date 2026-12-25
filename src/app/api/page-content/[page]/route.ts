@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import connectDB from "@/lib/mongodb";
+import { publicJson } from "@/lib/public-json";
 import { auth } from "@/lib/auth";
 import PageContent from "@/models/PageContent";
 import { getPageDef, pickBlocks, resolveBlocks } from "@/lib/page-content";
@@ -15,7 +16,7 @@ export async function GET(request: NextRequest, { params }: Params) {
   try {
     await connectDB();
     const doc = await PageContent.findOne({ page }).lean<{ blocks?: Record<string, object> }>();
-    return NextResponse.json({ page, blocks: resolveBlocks(page, doc?.blocks) });
+    return await publicJson({ page, blocks: resolveBlocks(page, doc?.blocks) });
   } catch {
     return NextResponse.json({ error: "Failed to load page text" }, { status: 500 });
   }

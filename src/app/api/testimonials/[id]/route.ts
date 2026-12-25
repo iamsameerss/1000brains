@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { saveErrorResponse } from "@/lib/api-errors";
 import connectDB from "@/lib/mongodb";
+import { publicJson } from "@/lib/public-json";
 import Testimonial from "@/models/Testimonial";
 import { auth } from "@/lib/auth";
 import { revalidateSite } from "@/lib/revalidate";
@@ -12,7 +13,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     const item = await Testimonial.findById(id);
     // Drafts are only visible to admins.
     if (!item || (item.published === false && !(await auth())?.user)) return NextResponse.json({ error: "Not found" }, { status: 404 });
-    return NextResponse.json(item);
+    return await publicJson(item);
   } catch {
     return NextResponse.json({ error: "Failed to fetch" }, { status: 500 });
   }

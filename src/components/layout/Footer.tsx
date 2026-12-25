@@ -3,6 +3,7 @@
 // links, and a large wordmark that fades into the page.
 import Link from "next/link";
 import { ArrowUpRight, Mail, Heart } from "lucide-react";
+import { CODED_EMAILS } from "@/lib/coded-email";
 import { Logo } from "@/components/layout/Logo";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { Scribble } from "@/components/studio/Scribble";
@@ -87,8 +88,8 @@ export default function Footer({
   portfolio: BlockItem[];
 }) {
   const logoText = settings?.logoText || "1000brains";
-  const email = settings?.socialLinks?.email || "sameerss@iitgn.ac.in";
-  const gmail = settings?.socialLinks?.gmail || "iamsameerss@gmail.com";
+  const email = settings?.socialLinks?.email || CODED_EMAILS.email;
+  const gmail = settings?.socialLinks?.gmail || CODED_EMAILS.gmail;
 
   const socialLinks = [
     { icon: LinkedinIcon, href: settings?.socialLinks?.linkedin || "https://www.linkedin.com/in/sssameer/", label: "LinkedIn" },
@@ -128,11 +129,12 @@ export default function Footer({
             </p>
 
             <div className="mt-6 space-y-2 font-mono text-[0.8rem]">
+              {/* Coded addresses, not links, so spam bots can't collect them (see lib/coded-email). */}
               {[email, gmail].map((address) => (
-                <a key={address} href={`mailto:${address}`} className="group flex items-center gap-2.5 text-foreground/80 hover:text-accent">
-                  <Mail className="size-4 shrink-0 text-accent" />
-                  <span className="truncate underline-offset-4 group-hover:underline">{address}</span>
-                </a>
+                <p key={address} className="flex items-start gap-2.5 text-foreground/80">
+                  <Mail className="mt-0.5 size-4 shrink-0 text-accent" />
+                  <span>{address}</span>
+                </p>
               ))}
             </div>
 

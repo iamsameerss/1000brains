@@ -8,6 +8,7 @@ import { useState } from "react";
 import { ArrowUpRight, Download, Globe, Mail, MapPin, Paperclip, Send, User } from "lucide-react";
 import type { ISiteSettings, Serialized } from "@/types";
 import type { PageBlocks } from "@/lib/page-content";
+import { CODED_EMAILS } from "@/lib/coded-email";
 import { cn } from "@/lib/utils";
 import { stackInto } from "@/lib/stack";
 import RichText from "@/components/ui/RichText";
@@ -89,8 +90,8 @@ export default function AboutView({ settings, content }: { settings: Serialized<
   const heroTitle = settings?.heroTitle || "Prof. Sameer Sahasrabudhe";
   const heroSubtitle = settings?.heroSubtitle || "Professor of Practice in Design · IIT Gandhinagar";
   const cvUrl = settings?.cvUrl || "#";
-  const email1 = settings?.socialLinks?.email || "sameerss@iitgn.ac.in";
-  const email2 = settings?.socialLinks?.gmail || "iamsameerss@gmail.com";
+  const email1 = settings?.socialLinks?.email || CODED_EMAILS.email;
+  const email2 = settings?.socialLinks?.gmail || CODED_EMAILS.gmail;
   const blogUrl = settings?.socialLinks?.blog || "https://ssameers.wordpress.com/";
   const profileImage = settings?.profileImage || "";
 
@@ -417,14 +418,9 @@ export default function AboutView({ settings, content }: { settings: Serialized<
                     <p className="flex items-center gap-2 font-hand text-xl text-ink/70">
                       <Mail className="size-4" /> by post-electronic
                     </p>
-                    <a href={`mailto:${email1}`} className="mt-1 block truncate font-mono text-sm text-ink hover:text-accent">
-                      {email1}
-                    </a>
-                    {email2 && (
-                      <a href={`mailto:${email2}`} className="block truncate font-mono text-sm text-ink hover:text-accent">
-                        {email2}
-                      </a>
-                    )}
+                    {/* Coded addresses, not links, so spam bots can't collect them (see lib/coded-email). */}
+                    <p className="mt-1 font-mono text-sm text-ink">{email1}</p>
+                    {email2 && <p className="mt-1 font-mono text-sm text-ink">{email2}</p>}
                   </li>
                   {contact.meta && (
                     <li>

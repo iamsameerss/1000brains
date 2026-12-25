@@ -12,6 +12,7 @@
  */
 import { cache } from "react";
 import connectDB from "@/lib/mongodb";
+import { codeEmails, codeEmailsIn } from "@/lib/coded-email";
 import { DEFAULT_SETTINGS } from "@/lib/site-defaults";
 import { PUBLISHED } from "@/lib/drafts";
 import { resolveBlocks, type PageBlocks } from "@/lib/page-content";
@@ -47,10 +48,11 @@ import type {
 
 /**
  * Convert Mongoose output into plain JSON (ObjectIds and Dates become
- * strings) so it can be passed as props to client components.
+ * strings) so it can be passed as props to client components. Email
+ * addresses are coded here, because props end up in the page source.
  */
 function toPlain<T>(value: unknown): T {
-  return JSON.parse(JSON.stringify(value)) as T;
+  return codeEmailsIn(JSON.parse(JSON.stringify(value)) as T);
 }
 
 async function query<T>(label: string, fallback: T, run: () => Promise<unknown>): Promise<T> {
@@ -175,7 +177,7 @@ function wpCard(post: WpPostCard): BlogPostSummary {
   return {
     id: String(post.id),
     title: decodeEntities(post.title.rendered) || "Untitled",
-    excerpt: excerptOf(post.excerpt.rendered || post.content?.rendered || ""),
+    excerpt: codeEmails(excerptOf(post.excerpt.rendered || post.content?.rendered || "")),
     date: formatPostDate(`${post.date_gmt}Z`),
     coverImage: cardImage(post.jetpack_featured_media_url || firstImage(post.content?.rendered ?? "")),
     url: post.link,

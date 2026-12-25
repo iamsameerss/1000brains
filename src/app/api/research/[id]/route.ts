@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { saveErrorResponse } from "@/lib/api-errors";
 import connectDB from "@/lib/mongodb";
+import { publicJson } from "@/lib/public-json";
 import Research from "@/models/Research";
 import { auth } from "@/lib/auth";
 import { revalidateSite } from "@/lib/revalidate";
@@ -12,7 +13,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     const paper = await Research.findById(id);
     // Drafts are only visible to admins.
     if (!paper || (paper.published === false && !(await auth())?.user)) return NextResponse.json({ error: "Not found" }, { status: 404 });
-    return NextResponse.json(paper);
+    return await publicJson(paper);
   } catch {
     return NextResponse.json({ error: "Failed to fetch" }, { status: 500 });
   }

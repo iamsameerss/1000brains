@@ -1,18 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import { saveErrorResponse } from "@/lib/api-errors";
 import connectDB from "@/lib/mongodb";
+import { publicJson } from "@/lib/public-json";
 import SiteSettings from "@/models/SiteSettings";
 import { auth } from "@/lib/auth";
 import { DEFAULT_SETTINGS } from "@/lib/site-defaults";
 import { revalidateSite } from "@/lib/revalidate";
 
-// GET /api/settings — Get site settings (public)
+// GET /api/settings — Get site settings (public; email addresses coded unless signed in)
 export async function GET() {
   try {
     await connectDB();
     // Default settings until the admin saves some.
     const settings = (await SiteSettings.findOne()) ?? DEFAULT_SETTINGS;
-    return NextResponse.json(settings);
+    return await publicJson(settings);
   } catch {
     return NextResponse.json({ error: "Failed to fetch settings" }, { status: 500 });
   }

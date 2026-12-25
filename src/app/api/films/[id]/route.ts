@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { saveErrorResponse } from "@/lib/api-errors";
 import connectDB from "@/lib/mongodb";
+import { publicJson } from "@/lib/public-json";
 import Film from "@/models/Film";
 import { auth } from "@/lib/auth";
 import { revalidateSite } from "@/lib/revalidate";
@@ -18,7 +19,7 @@ export async function GET(
     if (!film || (film.published === false && !(await auth())?.user)) {
       return NextResponse.json({ error: "Film not found" }, { status: 404 });
     }
-    return NextResponse.json(film);
+    return await publicJson(film);
   } catch {
     return NextResponse.json({ error: "Failed to fetch film" }, { status: 500 });
   }

@@ -1,13 +1,14 @@
 // The closing call to action as a postcard: a handwritten note on the left,
-// a stamp, a postmark and the "address" (his email and the About page) on the right.
+// a stamp, a postmark and the "address" (the contact form and the About page) on the right.
 import Link from "next/link";
 import { ArrowRight, Mail } from "lucide-react";
+import { CONTACT_HREF } from "@/lib/coded-email";
 import { BrainMark } from "@/components/layout/Logo";
 import { Button } from "@/components/ui/button";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { Scribble } from "@/components/studio/Scribble";
 
-export default function ConnectBand({ email }: { email: string }) {
+export default function ConnectBand() {
   return (
     <section className="section-container pt-16 pb-12 md:pt-24 md:pb-16">
       <ScrollReveal>
@@ -51,10 +52,10 @@ export default function ConnectBand({ email }: { email: string }) {
               <ul className="mt-1">
                 <li className="border-b border-border py-3">
                   <Button asChild size="lg">
-                    <a href={`mailto:${email}`}>
+                    <Link href={CONTACT_HREF}>
                       <Mail />
-                      {email}
-                    </a>
+                      Send me a message
+                    </Link>
                   </Button>
                 </li>
                 <li className="border-b border-border py-3">

@@ -5,12 +5,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Home, Mail } from "lucide-react";
+import { CONTACT_HREF } from "@/lib/coded-email";
 import SiteShell from "@/components/layout/SiteShell";
 import { BrainMark } from "@/components/layout/Logo";
 import { Button } from "@/components/ui/button";
 import DynamicIcon from "@/components/ui/DynamicIcon";
 import { Scribble } from "@/components/studio/Scribble";
-import { getPageContent, getSettings } from "@/lib/data";
+import { getPageContent } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Page not found",
@@ -18,9 +19,8 @@ export const metadata: Metadata = {
 };
 
 export default async function NotFound() {
-  const [settings, home] = await Promise.all([getSettings(), getPageContent("home")]);
+  const home = await getPageContent("home");
   const rooms = (home.portfolio.items ?? []).filter((room) => room.link).slice(0, 4);
-  const email = settings?.socialLinks?.email;
 
   return (
     <SiteShell>
@@ -96,19 +96,14 @@ export default async function NotFound() {
               ))}
             </ul>
 
-            {email && (
-              <p className="mt-12 text-center text-sm text-muted">
-                Think something should be here?{" "}
-                <a
-                  href={`mailto:${email}?subject=${encodeURIComponent("A page on 1000brains is missing")}`}
-                  className="inline-flex items-center gap-1 font-medium text-accent underline-offset-4 hover:underline"
-                >
-                  <Mail className="size-3.5" />
-                  Let me know
-                </a>
-                .
-              </p>
-            )}
+            <p className="mt-12 text-center text-sm text-muted">
+              Think something should be here?{" "}
+              <Link href={CONTACT_HREF} className="inline-flex items-center gap-1 font-medium text-accent underline-offset-4 hover:underline">
+                <Mail className="size-3.5" />
+                Let me know
+              </Link>
+              .
+            </p>
           </section>
         )}
       </main>

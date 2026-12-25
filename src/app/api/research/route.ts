@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { saveErrorResponse } from "@/lib/api-errors";
 import connectDB from "@/lib/mongodb";
+import { publicJson } from "@/lib/public-json";
 import Research from "@/models/Research";
 import { auth } from "@/lib/auth";
 import { PUBLISHED } from "@/lib/drafts";
@@ -12,7 +13,7 @@ export async function GET() {
     const session = await auth();
     await connectDB();
     const papers = await Research.find(session?.user ? {} : PUBLISHED).sort({ year: -1, createdAt: -1 });
-    return NextResponse.json(papers);
+    return await publicJson(papers);
   } catch {
     return NextResponse.json({ error: "Failed to fetch research" }, { status: 500 });
   }

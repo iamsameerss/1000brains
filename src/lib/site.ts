@@ -79,7 +79,6 @@ export function siteGraph(settings: Settings, description?: string) {
         knowsAbout: PERSON.knowsAbout,
         hasOccupation: PERSON.traits.map((name) => ({ "@type": "Occupation", name })),
         sameAs: profiles(settings),
-        ...(settings?.socialLinks?.email ? { email: `mailto:${settings.socialLinks.email}` } : {}),
       },
       {
         "@type": "CollegeOrUniversity",

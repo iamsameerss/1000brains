@@ -52,7 +52,7 @@ export default async function Home() {
         <TraitsWheel traits={homeTraits} heading={content.traits} />
         <PortfolioCards block={content.portfolio} />
         <ImpactCounter stats={settings?.stats} heading={content.impact} />
-        <ConnectBand email={settings?.socialLinks?.email || "sameerss@iitgn.ac.in"} />
+        <ConnectBand />
       </main>
     </SiteShell>
   );
