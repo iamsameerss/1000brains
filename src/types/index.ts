@@ -200,6 +200,17 @@ export const NAV_ITEMS: INavItem[] = [
   { label: "About", href: "/about" },
 ];
 
+/** A few words under each menu label saying what the page holds. Links without one show the label alone. */
+export const NAV_HINTS: Record<string, string> = {
+  "/": "start here",
+  "/visual-narrative": "films, design, 3D",
+  "/edtech-lab": "research",
+  "/global-classroom": "online courses",
+  "/interdisciplinary": "talks and rhythm",
+  "/blog": "stories",
+  "/about": "bio, contact",
+};
+
 // ---------- Serialized documents ----------
 /**
  * A document as server components hand it to client components: passed

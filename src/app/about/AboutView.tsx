@@ -143,11 +143,18 @@ export default function AboutView({ settings, content }: { settings: Serialized<
             <article className="relative mx-auto max-w-6xl -rotate-[0.4deg] bg-paper px-7 py-10 shadow-[0_24px_50px_var(--shadow-color)] md:px-14 md:py-14 lg:px-20">
               <span className="tape -top-3 left-12 rotate-[-6deg]" aria-hidden />
               <span className="tape -top-3 right-12 rotate-[5deg]" aria-hidden />
-              <p className="font-mono text-xs tracking-[0.25em] text-accent uppercase">Curriculum vitae · in brief</p>
-              <h2 className="mt-3 font-heading text-headline font-bold text-heading">{heroTitle}</h2>
+              {/* Opens like the introduction on the home page: slate, role, then the name in the same serif. */}
+              <p className="flex flex-wrap items-center gap-3 font-mono text-[0.72rem] tracking-[0.22em] text-muted uppercase">
+                <span className="rounded-sm border border-accent px-1.5 py-0.5 text-[0.62rem] text-accent">About me</span>
+                {heroSubtitle}
+              </p>
+              <h2 className="relative mt-4 w-fit font-heading text-headline font-normal text-heading">
+                {heroTitle}
+                <Scribble shape="double" strokeWidth={3} className="absolute -bottom-3 left-0 h-4 w-full" />
+              </h2>
               <RichText
                 html={bioText}
-                className="mt-6 leading-relaxed text-muted first-letter:float-left first-letter:mr-2 first-letter:font-heading first-letter:text-6xl first-letter:leading-[0.85] first-letter:font-bold first-letter:text-accent"
+                className="mt-9 leading-relaxed text-muted first-letter:float-left first-letter:mr-2 first-letter:font-heading first-letter:text-6xl first-letter:leading-[0.85] first-letter:font-bold first-letter:text-accent"
               />
               <div className="mt-8 flex flex-wrap items-end justify-between gap-6">
                 <div className="flex flex-wrap gap-3">

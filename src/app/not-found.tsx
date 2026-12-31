@@ -63,7 +63,7 @@ export default async function NotFound() {
               </Link>
             </Button>
             <Button asChild variant="outline" size="lg">
-              <Link href="/about">About Sameer</Link>
+              <Link href="/about">About me</Link>
             </Button>
           </div>
         </section>

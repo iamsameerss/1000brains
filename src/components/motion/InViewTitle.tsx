@@ -3,7 +3,7 @@
 // Source: Arc UI "in-view-title" (free tier), https://uiarc.dev/components/in-view-title,
 // via the platform design system. Licence: MIT. Adapted: the words blur in one
 // by one, the real text stays in the server HTML, static under reduced motion.
-// `highlight` words get the terracotta-to-navy gradient.
+// `highlight` words get the terracotta accent.
 import { Fragment, useRef } from "react";
 import { useReveal } from "@/hooks/use-reveal";
 import { EASE } from "@/components/motion/tokens";

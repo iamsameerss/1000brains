@@ -62,7 +62,7 @@ export default function WorkWall({ mix, groups }: { mix: WorkPiece[]; groups: Re
                       onClick={() => setKind(f.kind)}
                       className={cn(
                         "cursor-pointer rounded-full border px-4 py-2 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                        active ? "border-accent bg-accent text-white" : "border-border bg-paper text-muted hover:border-accent hover:text-accent",
+                        active ? "border-accent bg-accent text-white" : "border-border bg-paper text-foreground/75 hover:border-accent hover:text-accent",
                       )}
                     >
                       {f.label}

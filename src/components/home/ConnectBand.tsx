@@ -61,7 +61,7 @@ export default function ConnectBand() {
                 <li className="border-b border-border py-3">
                   <Button asChild variant="link" className="h-auto px-0 text-base">
                     <Link href="/about">
-                      About &amp; connect
+                      More about me
                       <ArrowRight className="transition-transform group-hover/button:translate-x-0.5" />
                     </Link>
                   </Button>

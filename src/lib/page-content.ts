@@ -313,7 +313,7 @@ export const PAGE_DEFS: PageDef[] = [
         label: "Page header",
         help: "The biography, photo and CV are edited under Profile & settings.",
         fields: { eyebrow: HERO.eyebrow, title: HEADING.title, highlight: HEADING.highlight },
-        defaults: { eyebrow: "About · Connect", title: "About", highlight: "Sameer" },
+        defaults: { eyebrow: "Sameer Sahasrabudhe", title: "About", highlight: "Me" },
       },
       {
         key: "journey",

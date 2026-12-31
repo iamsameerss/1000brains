@@ -9,7 +9,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight, Menu } from "lucide-react";
-import { NAV_ITEMS, type INavigationItem } from "@/types";
+import { NAV_HINTS, NAV_ITEMS, type INavigationItem } from "@/types";
 import { cn } from "@/lib/utils";
 import { SPRING } from "@/components/motion/tokens";
 import { ThemeSwitch } from "@/components/layout/ThemeSwitch";
@@ -84,18 +84,23 @@ export default function Navbar({ navigation, settings }: { navigation: INavigati
                     onFocus={() => setHovered(item.href)}
                     onBlur={() => setHovered(null)}
                     className={cn(
-                      "relative isolate flex h-10 items-center px-3 font-body text-[0.95rem] leading-none font-medium transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md",
+                      "relative isolate flex h-12 flex-col items-center justify-center gap-1.5 px-2 font-body text-[0.88rem] leading-none whitespace-nowrap xl:px-3 xl:text-[0.95rem] font-medium transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md",
                       active ? "text-accent" : "text-foreground/75 hover:text-foreground",
                     )}
                   >
                     {item.label}
+                    {NAV_HINTS[item.href] && (
+                      <span className={cn("hidden text-[0.7rem] leading-none font-normal xl:block", active ? "text-accent" : "text-foreground/60")}>
+                        {NAV_HINTS[item.href]}
+                      </span>
+                    )}
                     {highlighted === item.href && (
                       <motion.svg
                         layoutId="nav-indicator"
                         aria-hidden
                         viewBox="0 0 100 12"
                         preserveAspectRatio="none"
-                        className={cn("absolute bottom-1 left-2 -z-10 h-2 w-[calc(100%-1rem)]", active ? "text-accent" : "text-accent/45")}
+                        className={cn("absolute bottom-1 left-2 xl:-bottom-1 -z-10 h-2 w-[calc(100%-1rem)]", active ? "text-accent" : "text-accent/45")}
                         transition={reduced ? { duration: 0 } : SPRING.morph}
                       >
                         {/* A brush stroke: thick in the middle, tapering at both ends */}
@@ -113,8 +118,9 @@ export default function Navbar({ navigation, settings }: { navigation: INavigati
           <ThemeSwitch />
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open menu">
+              <Button variant="outline" className="lg:hidden">
                 <Menu className="size-5" />
+                Menu
               </Button>
             </SheetTrigger>
             <SheetContent side="top" className="h-dvh gap-0 overflow-y-auto px-6 pt-5 pb-10">
@@ -141,6 +147,9 @@ export default function Navbar({ navigation, settings }: { navigation: INavigati
                                 {String(i + 1).padStart(2, "0")}
                               </span>
                               {item.label}
+                              {NAV_HINTS[item.href] && (
+                                <span className="mt-2 ml-7 block text-sm leading-none font-normal tracking-normal text-foreground/60">{NAV_HINTS[item.href]}</span>
+                              )}
                             </span>
                             <ArrowUpRight className="size-6 opacity-40 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
                           </Link>

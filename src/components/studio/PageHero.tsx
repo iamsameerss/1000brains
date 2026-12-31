@@ -4,6 +4,7 @@
 // children, shown beside the words on large screens.
 import { cn } from "@/lib/utils";
 import { Marked } from "@/components/studio/Scribble";
+import { Highlighted } from "@/components/studio/Highlighted";
 import { HandNote } from "@/components/studio/HandNote";
 
 export function PageHero({
@@ -43,7 +44,7 @@ export function PageHero({
             {title && highlight ? " " : null}
             {highlight && <Marked className="gradient-text pb-[0.08em]">{highlight}</Marked>}
           </h1>
-          {subtitle && <p className="mt-6 max-w-2xl text-lead leading-relaxed text-muted">{subtitle}</p>}
+          {subtitle && <p className="mt-6 max-w-2xl text-lead leading-relaxed text-muted"><Highlighted text={subtitle} /></p>}
           {note && (
             <HandNote className="mt-5 ml-1" tilt={-2}>
               {note}

@@ -13,6 +13,7 @@ import { ArrowRight } from "lucide-react";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { EASE } from "@/components/motion/tokens";
 import { Button } from "@/components/ui/button";
+import { Highlighted } from "@/components/studio/Highlighted";
 import { Scribble } from "@/components/studio/Scribble";
 import { PrintStack } from "@/components/studio/PrintStack";
 import type { HeroCard } from "@/lib/hero-cards";
@@ -20,29 +21,6 @@ import type { HeroCard } from "@/lib/hero-cards";
 interface DBSettings {
   heroTitle?: string;
   heroSubtitle?: string;
-}
-
-/** Words in the introduction that get a highlighter swipe. */
-const HIGHLIGHT = /(design|filmmaking|film-making|3D animation|animation|educational technology|EdTech|research|calligraphy|teaching)/gi;
-
-/** The introduction with his disciplines marked as if with a highlighter pen. */
-function Highlighted({ text }: { text: string }) {
-  return (
-    <>
-      {text.split(HIGHLIGHT).map((part, i) =>
-        i % 2 === 1 ? (
-          <mark
-            key={i}
-            className="rounded-[0.2em] bg-transparent bg-[linear-gradient(104deg,transparent_0.2em,color-mix(in_srgb,var(--accent)_26%,transparent)_0.35em,color-mix(in_srgb,var(--accent)_18%,transparent)_92%,transparent)] px-[0.15em] text-foreground [box-decoration-break:clone]"
-          >
-            {part}
-          </mark>
-        ) : (
-          part
-        ),
-      )}
-    </>
-  );
 }
 
 /** His name in Devanagari, written in ink above the English one. */
@@ -92,7 +70,9 @@ export default function HeroSection({
 
       <div className="section-container grid items-center gap-16 lg:grid-cols-[1.25fr_1fr]">
         <div className="text-center lg:text-left">
-          <p className="enter font-mono text-[0.72rem] tracking-[0.28em] text-muted uppercase" style={delay(0)}>
+          {/* The same "About me" slate opens the biography on the About page. */}
+          <p className="enter flex flex-wrap items-center justify-center gap-3 font-mono text-[0.72rem] tracking-[0.22em] text-muted uppercase lg:justify-start" style={delay(0)}>
+            <span className="rounded-sm border border-accent px-1.5 py-0.5 text-[0.62rem] text-accent">About me</span>
             {settings?.heroSubtitle || "Professor of Practice in Design · IIT Gandhinagar"}
           </p>
 
@@ -169,7 +149,7 @@ export default function HeroSection({
               </Link>
             </Button>
             <Button asChild size="xl" variant="outline">
-              <Link href="/about">About &amp; connect</Link>
+              <Link href="/about">More about me</Link>
             </Button>
           </div>
         </div>
