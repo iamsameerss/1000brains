@@ -83,12 +83,12 @@ export default function TraitsWheel({ traits, heading }: { traits: HomeTrait[]; 
 
   // Sticky scene: the strip moves left by however much wider it is than the screen.
   const scene = useRef<HTMLElement>(null);
-  const track = useRef<HTMLUListElement>(null);
+  const track = useRef<HTMLDivElement>(null);
   const [distance, setDistance] = useState(0);
   useLayoutEffect(() => {
     if (!pinned || !track.current) return;
     const el = track.current;
-    const measure = () => setDistance(Math.max(0, el.scrollWidth - window.innerWidth + 96));
+    const measure = () => setDistance(Math.max(0, el.scrollWidth - window.innerWidth));
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
@@ -144,27 +144,28 @@ export default function TraitsWheel({ traits, heading }: { traits: HomeTrait[]; 
   );
 
   const strip = (
-    <div className="relative bg-film py-1 shadow-[0_30px_60px_rgba(0,0,0,0.25)]">
-      <div className="sprocket-row" />
-      <motion.ul
-        ref={track}
-        style={pinned ? { x } : undefined}
-        className={cn(
-          "flex gap-4 px-6 py-3 sm:gap-5",
-          pinned ? "w-max" : "snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]",
-        )}
-      >
-        {list.map((trait, i) => (
-          <Frame
-            key={trait._id || trait.name}
-            trait={trait}
-            index={i}
-            onOpen={() => setOpen(trait)}
-            onHover={() => tabla.on && playTabla(i)}
-          />
-        ))}
-      </motion.ul>
-      <div className="sprocket-row" />
+    // The perforations are part of the film, so they roll with the frames.
+    <div
+      className={cn(
+        "relative bg-film shadow-[0_30px_60px_rgba(0,0,0,0.25)]",
+        !pinned && "snap-x snap-mandatory scroll-px-6 overflow-x-auto [scrollbar-width:none]",
+      )}
+    >
+      <motion.div ref={track} style={pinned ? { x } : undefined} className="w-max min-w-full">
+        <div className="sprocket-row [--pitch:1.9rem]" />
+        <ul className={cn("flex gap-4 px-6 py-1.5 sm:gap-5", pinned && "pr-30")}>
+          {list.map((trait, i) => (
+            <Frame
+              key={trait._id || trait.name}
+              trait={trait}
+              index={i}
+              onOpen={() => setOpen(trait)}
+              onHover={() => tabla.on && playTabla(i)}
+            />
+          ))}
+        </ul>
+        <div className="sprocket-row [--pitch:1.9rem]" />
+      </motion.div>
     </div>
   );
 

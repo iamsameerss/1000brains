@@ -40,9 +40,9 @@ function FilmStrip({ films }: { films: FilmItem[] }) {
   if (frames.length < 2) return null;
   return (
     <div className="relative mx-auto max-w-xl -rotate-[4deg] lg:mr-0">
-      <div className="overflow-hidden rounded-md bg-film py-2 shadow-[0_30px_60px_var(--shadow-color)]">
+      <div className="overflow-hidden rounded-md bg-film py-0.5 shadow-[0_30px_60px_var(--shadow-color)]">
         <div className="sprocket-row" />
-        <div className="grid grid-cols-2 gap-2 px-3 py-2">
+        <div className="grid grid-cols-2 gap-2 px-3 py-0.5">
           {frames.map((film, i) => (
             <Link
               key={film._id}
@@ -71,8 +71,8 @@ function FilmFrame({ film, index, className }: { film: FilmItem; index: number; 
   return (
     <article data-reveal className={cn("group relative h-full", className)}>
       <div className="flex h-full flex-col overflow-hidden rounded-md bg-film text-[#f1ead9] shadow-[0_14px_40px_var(--shadow-color)] transition-transform duration-300 ease-out group-hover:-translate-y-1 group-hover:rotate-[-0.6deg]">
-        <div className="sprocket-row mt-1.5" />
-        <div className="relative mx-3 my-1.5 aspect-video overflow-hidden rounded-sm bg-white/5">
+        <div className="sprocket-row" />
+        <div className="relative mx-3 aspect-video overflow-hidden rounded-sm bg-white/5">
           {film.thumbnail ? (
             <CoverImage src={film.thumbnail} alt={film.title} className="transition-transform duration-500 group-hover:scale-105" />
           ) : (
@@ -85,7 +85,7 @@ function FilmFrame({ film, index, className }: { film: FilmItem; index: number; 
           </span>
         </div>
         <div className="sprocket-row" />
-        <div className="flex flex-1 flex-col p-5 pt-3">
+        <div className="flex flex-1 flex-col p-5 pt-2">
           <p className="flex justify-between font-mono text-[0.6rem] tracking-[0.2em] text-white/45 uppercase">
             <span>Frame {pad(index + 1)}</span>
             {film.year ? <span>{film.year}</span> : null}

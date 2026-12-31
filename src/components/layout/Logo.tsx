@@ -102,10 +102,10 @@ export function BrainMark({ className }: { className?: string }) {
   );
 }
 
-export function Logo({ text, className }: { text: string; className?: string }) {
+export function Logo({ text, className, onClick }: { text: string; className?: string; onClick?: () => void }) {
   const [number, word] = split(text);
   return (
-    <Link href="/" aria-label={`${text}, home`} className={cn("group flex items-center gap-2.5 text-foreground", className)}>
+    <Link href="/" onClick={onClick} aria-label={`${text}, home`} className={cn("group flex items-center gap-2.5 text-foreground", className)}>
       <BrainMark />
       <span className="font-body text-[1.6rem] leading-none font-bold tracking-tight">
         {number && <span className="text-heading">{number}</span>}

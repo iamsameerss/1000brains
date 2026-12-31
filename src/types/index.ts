@@ -191,8 +191,8 @@ export interface INavItem {
   href: string;
 }
 
+/** The menu when none is saved. No Home link: the logo goes there. */
 export const NAV_ITEMS: INavItem[] = [
-  { label: "Home", href: "/" },
   { label: "Visual Narrative", href: "/visual-narrative" },
   { label: "EdTech Lab", href: "/edtech-lab" },
   { label: "Global Classroom", href: "/global-classroom" },

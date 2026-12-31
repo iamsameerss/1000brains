@@ -118,15 +118,14 @@ export default function Navbar({ navigation, settings }: { navigation: INavigati
           <ThemeSwitch />
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
-              <Button variant="outline" className="lg:hidden">
+              <Button variant="ghost" size="icon" className="hover:bg-transparent hover:text-accent aria-expanded:bg-transparent lg:hidden" aria-label="Open menu">
                 <Menu className="size-5" />
-                Menu
               </Button>
             </SheetTrigger>
             <SheetContent side="top" className="h-dvh gap-0 overflow-y-auto px-6 pt-5 pb-10">
               <SheetTitle className="sr-only">Menu</SheetTitle>
               <SheetDescription className="sr-only">Pages on this site</SheetDescription>
-              <Logo text={logoText} className="self-start" />
+              <Logo text={logoText} className="self-start" onClick={() => setOpen(false)} />
               <nav aria-label="Main" className="mt-12">
                 <ul className="flex flex-col">
                   {items.map((item, i) => {

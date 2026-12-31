@@ -16,7 +16,7 @@ import { TRAIT_TARGETS } from "@/lib/traits";
  * on the live site under the professor's name.
  */
 const DEFAULT_NAV = [
-  { label: "Home", href: "/", order: 0, active: true },
+  { label: "Home", href: "/", order: 0, active: false },
   { label: "Visual Narrative", href: "/visual-narrative", order: 1, active: true },
   { label: "EdTech Lab", href: "/edtech-lab", order: 2, active: true },
   { label: "Global Classroom", href: "/global-classroom", order: 3, active: true },
