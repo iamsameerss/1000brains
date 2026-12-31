@@ -12,6 +12,7 @@
  */
 import { cache } from "react";
 import connectDB from "@/lib/mongodb";
+import { BLOG_CATEGORIES, categoriesOf } from "@/lib/blog-categories";
 import { codeEmails, codeEmailsIn } from "@/lib/coded-email";
 import { DEFAULT_SETTINGS } from "@/lib/site-defaults";
 import { PUBLISHED } from "@/lib/drafts";
@@ -142,6 +143,8 @@ export interface BlogPostSummary {
   coverImage?: string;
   /** The post on WordPress, where it is read. */
   url: string;
+  /** The name of its category, when it has one. */
+  category?: string;
 }
 
 const formatPostDate = (date: Date | string) =>
@@ -184,26 +187,81 @@ function wpCard(post: WpPostCard): BlogPostSummary {
   };
 }
 
+const WP_CACHE = { next: { revalidate: 300 } };
+
+async function wpList<T>(url: string): Promise<{ items: T[]; pages: number }> {
+  const res = await fetch(url, WP_CACHE);
+  if (!res.ok) throw new Error(`WordPress returned ${res.status}`);
+  return { items: (await res.json()) as T[], pages: Number(res.headers.get("X-WP-TotalPages") || 1) };
+}
+
+/**
+ * Every post's id with its categories, newest first: what the category buttons
+ * filter and count by. Null when WordPress cannot be reached; the blog then
+ * shows without buttons.
+ */
+const getBlogIndex = cache(async (): Promise<{ id: number; categories: string[] }[] | null> => {
+  const apiBase = wordpressApiBase();
+  if (!apiBase) return null;
+  type Row = { id: number; categories?: number[] };
+  const postsUrl = (page: number) => `${apiBase}/posts?per_page=100&page=${page}&_fields=id,categories`;
+  try {
+    const [names, first] = await Promise.all([
+      wpList<{ id: number; name: string }>(`${apiBase}/categories?per_page=100&_fields=id,name`),
+      wpList<Row>(postsUrl(1)),
+    ]);
+    const rest = await Promise.all(Array.from({ length: Math.max(0, first.pages - 1) }, (_, i) => wpList<Row>(postsUrl(i + 2))));
+    const nameOf = new Map(names.items.map((c) => [c.id, decodeEntities(c.name)]));
+    return [first, ...rest].flatMap((list) =>
+      list.items.map((post) => ({ id: post.id, categories: categoriesOf(post.id, (post.categories ?? []).map((id) => nameOf.get(id) ?? "")) }))
+    );
+  } catch (error) {
+    console.error("[data] Blog categories unavailable:", error instanceof Error ? error.message : error);
+    return null;
+  }
+});
+
+/** The categories that have posts, for the buttons on the blog. */
+export const getBlogCategories = cache(async () => {
+  const index = (await getBlogIndex()) ?? [];
+  return BLOG_CATEGORIES.map(({ slug, name }) => ({ slug, name, count: index.filter((post) => post.categories.includes(slug)).length })).filter(
+    (category) => category.count > 0
+  );
+});
+
 /**
  * A page of blog posts, newest first, read live from WordPress (cached for 5
- * minutes) so new posts appear on their own. If WordPress cannot be reached,
- * the copy saved in the database is shown instead.
+ * minutes) so new posts appear on their own; `category` (a slug) keeps only
+ * that category. If WordPress cannot be reached, the copy saved in the
+ * database is shown instead.
  */
-export const getBlogPage = cache(async (page = 1, perPage = 12) => {
+export const getBlogPage = cache(async (page = 1, perPage = 12, category?: string) => {
   const apiBase = wordpressApiBase();
   if (apiBase) {
     try {
+      const index = await getBlogIndex();
+      const inCategory = category && index ? index.filter((post) => post.categories.includes(category)) : null;
+      const ids = inCategory?.slice((page - 1) * perPage, page * perPage).map((post) => post.id);
+      const filteredPages = Math.max(1, Math.ceil((inCategory?.length ?? 0) / perPage));
+      if (ids?.length === 0) return { posts: [], total: inCategory?.length ?? 0, pages: filteredPages };
       const query = new URLSearchParams({
-        page: String(page),
+        page: String(ids ? 1 : page),
         per_page: String(perPage),
+        ...(ids ? { include: ids.join(",") } : {}),
         _fields: "id,link,date_gmt,title,excerpt,content,jetpack_featured_media_url",
       });
-      const res = await fetch(`${apiBase}/posts?${query}`, { next: { revalidate: 300 } });
+      const res = await fetch(`${apiBase}/posts?${query}`, WP_CACHE);
       // WordPress answers 400 for a page past the end.
       if (res.status === 400) return { posts: [], total: Number(res.headers.get("X-WP-Total") || 0), pages: 1 };
       if (!res.ok) throw new Error(`WordPress returned ${res.status}`);
       const total = Number(res.headers.get("X-WP-Total") || 0);
-      const posts = ((await res.json()) as WpPostCard[]).map(wpCard);
+      const slugOf = new Map(index?.map((post) => [post.id, post.categories[0]]));
+      const posts = ((await res.json()) as WpPostCard[]).map((post) => ({
+        ...wpCard(post),
+        // Under a button, the card says that category even if the post has more.
+        category: BLOG_CATEGORIES.find((c) => c.slug === (inCategory ? category : slugOf.get(post.id)))?.name,
+      }));
+      if (inCategory) return { posts, total: inCategory.length, pages: filteredPages };
       return { posts, total, pages: Math.max(1, Number(res.headers.get("X-WP-TotalPages") || 1)) };
     } catch (error) {
       console.error("[data] WordPress blog unavailable, using the saved copy:", error instanceof Error ? error.message : error);

@@ -6,7 +6,8 @@ import { TRIO_GRID, trioCell } from "@/lib/last-row";
 import SiteShell from "@/components/layout/SiteShell";
 import BlogCard from "@/components/blog/BlogCard";
 import EmptyState from "@/components/ui/EmptyState";
-import { getBlogPage, getPageContent, getSettings } from "@/lib/data";
+import { getBlogCategories, getBlogPage, getPageContent, getSettings } from "@/lib/data";
+import { ScrollToCurrent } from "@/components/studio/ScrollToCurrent";
 import { PageHero } from "@/components/studio/PageHero";
 
 // The posts come from WordPress, refreshed every 5 minutes.
@@ -17,13 +18,18 @@ export const metadata: Metadata = {
 
 const PER_PAGE = 12;
 
-type Props = { searchParams: Promise<{ page?: string }> };
+type Props = { searchParams: Promise<{ page?: string; category?: string }> };
 
 export default async function BlogPage({ searchParams }: Props) {
-  const requested = Number.parseInt((await searchParams).page ?? "1", 10);
+  const params = await searchParams;
+  const requested = Number.parseInt(params.page ?? "1", 10);
   const page = Number.isFinite(requested) && requested > 0 ? requested : 1;
-  const [{ posts, total, pages }, settings, content] = await Promise.all([
-    getBlogPage(page, PER_PAGE),
+  const categories = await getBlogCategories();
+  // An unknown or empty category shows every post.
+  const category = categories.find((c) => c.slug === params.category)?.slug;
+  const [{ posts, pages }, { total }, settings, content] = await Promise.all([
+    getBlogPage(page, PER_PAGE, category),
+    getBlogPage(1, PER_PAGE),
     getSettings(),
     getPageContent("blog"),
   ]);
@@ -34,7 +40,11 @@ export default async function BlogPage({ searchParams }: Props) {
     ...(total > 0 ? [{ value: formatNumber(total), label: total === 1 ? "entry written" : "entries written" }] : []),
   ];
   const blogUrl = settings?.socialLinks?.blog;
-  const pageHref = (n: number) => (n === 1 ? "/blog" : `/blog?page=${n}`);
+  const blogHref = (slug: string | undefined, n = 1) => {
+    const query = new URLSearchParams({ ...(slug ? { category: slug } : {}), ...(n > 1 ? { page: String(n) } : {}) }).toString();
+    return query ? `/blog?${query}` : "/blog";
+  };
+  const pageHref = (n: number) => blogHref(category, n);
 
   return (
     <SiteShell>
@@ -73,6 +83,33 @@ export default async function BlogPage({ searchParams }: Props) {
 
         <section className="pb-24">
           <div className="section-container">
+            {categories.length > 0 && (
+              <nav aria-label="Blog categories" className="mb-12">
+                {/* One row to swipe on phones; wraps from sm up. */}
+                <ScrollToCurrent current={category ?? "all"} className="flex gap-2 overflow-x-auto [scrollbar-width:none] sm:flex-wrap sm:overflow-visible">
+                  {[{ slug: undefined, name: "All", count: total }, ...categories].map((c) => {
+                    const active = c.slug === category;
+                    return (
+                      <li key={c.name} className="shrink-0">
+                        <Link
+                          href={blogHref(c.slug)}
+                          scroll={false}
+                          aria-current={active ? "page" : undefined}
+                          className={cn(
+                            "inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                            active ? "border-accent bg-accent text-white" : "border-border bg-paper text-foreground/75 hover:border-accent hover:text-accent",
+                          )}
+                        >
+                          {c.name}
+                          <span className={cn("text-xs", active ? "text-white/80" : "text-foreground/50")}>{c.count}</span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ScrollToCurrent>
+              </nav>
+            )}
+
             {posts.length === 0 && <EmptyState>No posts here yet.</EmptyState>}
             {/* A grid, not columns, so the newest posts read across each row. */}
             <div className={cn("gap-x-8 gap-y-10", TRIO_GRID)}>

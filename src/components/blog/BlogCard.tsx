@@ -33,6 +33,7 @@ export default function BlogCard({ post, index = 0, className }: { post: BlogPos
         ) : (
           <PenTool className="mt-4 size-8 text-accent/40" aria-hidden />
         )}
+        {post.category && <p className="mt-4 -mb-2 text-xs font-medium text-accent">{post.category}</p>}
         <h2 className="mt-4 font-heading text-xl leading-snug font-semibold text-heading transition-colors group-hover:text-accent">{post.title}</h2>
         {post.excerpt && <p className="mt-2 line-clamp-4 text-sm leading-[1.75rem] text-muted">{post.excerpt}</p>}
         <span className="mt-auto inline-flex items-center pt-3 gap-1 font-hand text-xl text-accent">
