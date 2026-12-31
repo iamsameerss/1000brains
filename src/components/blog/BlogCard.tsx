@@ -3,19 +3,20 @@
 import { ArrowUpRight, PenTool } from "lucide-react";
 import CoverImage from "@/components/ui/CoverImage";
 import type { BlogPostSummary } from "@/lib/data";
+import { cn } from "@/lib/utils";
 
 const TILT = [-1.2, 0.9, -0.6, 1.3, -1, 0.5];
 
-export default function BlogCard({ post, index = 0 }: { post: BlogPostSummary; index?: number }) {
+export default function BlogCard({ post, index = 0, className }: { post: BlogPostSummary; index?: number; className?: string }) {
   return (
     <a
       href={post.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="group relative mb-10 block break-inside-avoid outline-none"
+      className={cn("group relative flex outline-none", className)}
     >
       <article
-        className="bg-ruled relative flex flex-col bg-paper p-5 pt-6 shadow-[0_12px_30px_var(--shadow-color)] transition-all duration-300 group-hover:-translate-y-1 group-hover:rotate-0! group-hover:shadow-[0_22px_44px_var(--shadow-color)] group-focus-visible:ring-2 group-focus-visible:ring-ring md:p-6"
+        className="bg-ruled relative flex w-full flex-col bg-paper p-5 pt-6 shadow-[0_12px_30px_var(--shadow-color)] transition-all duration-300 group-hover:-translate-y-1 group-hover:rotate-0! group-hover:shadow-[0_22px_44px_var(--shadow-color)] group-focus-visible:ring-2 group-focus-visible:ring-ring md:p-6"
         style={{ rotate: `${TILT[index % TILT.length]}deg`, ["--rule" as string]: "1.75rem" }}
       >
         <div className="flex items-baseline justify-between gap-3">
@@ -34,7 +35,7 @@ export default function BlogCard({ post, index = 0 }: { post: BlogPostSummary; i
         )}
         <h2 className="mt-4 font-heading text-xl leading-snug font-semibold text-heading transition-colors group-hover:text-accent">{post.title}</h2>
         {post.excerpt && <p className="mt-2 line-clamp-4 text-sm leading-[1.75rem] text-muted">{post.excerpt}</p>}
-        <span className="mt-3 inline-flex items-center gap-1 font-hand text-xl text-accent">
+        <span className="mt-auto inline-flex items-center pt-3 gap-1 font-hand text-xl text-accent">
           read on the blog
           <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           <span className="sr-only">(opens in a new tab)</span>

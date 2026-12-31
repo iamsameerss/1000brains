@@ -91,14 +91,14 @@ export default function AboutView({ settings, content }: { settings: Serialized<
   const heroTitle = settings?.heroTitle || "Prof. Sameer Sahasrabudhe";
   const heroSubtitle = settings?.heroSubtitle || "Professor of Practice in Design · IIT Gandhinagar";
   const cvUrl = settings?.cvUrl || "#";
-  const email1 = settings?.socialLinks?.email || CODED_EMAILS.email;
-  const email2 = settings?.socialLinks?.gmail || CODED_EMAILS.gmail;
-  const blogUrl = settings?.socialLinks?.blog || "https://ssameers.wordpress.com/";
+  // Only what the admin has filled in: an empty box hides that line.
+  const emails = (settings ? [settings.socialLinks?.email, settings.socialLinks?.gmail] : Object.values(CODED_EMAILS)).filter((address) => !!address);
+  const blogUrl = settings?.socialLinks?.blog;
   const profileImage = settings?.profileImage || "";
 
-  let blogLabel = "ssameers.wordpress.com";
+  let blogLabel = blogUrl;
   try {
-    blogLabel = new URL(blogUrl).hostname;
+    if (blogUrl) blogLabel = new URL(blogUrl).hostname;
   } catch {}
 
   const renderRecognition = (group: (typeof recognitionGroups)[number], i: number) => {
@@ -418,14 +418,17 @@ export default function AboutView({ settings, content }: { settings: Serialized<
                 </span>
                 <p className="font-mono text-[0.62rem] tracking-[0.25em] text-ink/60 uppercase">Or find me at</p>
                 <ul className="mt-6 space-y-5 pr-16">
-                  <li>
-                    <p className="flex items-center gap-2 font-hand text-xl text-ink/70">
-                      <Mail className="size-4" /> by post-electronic
-                    </p>
-                    {/* Coded addresses, not links, so spam bots can't collect them (see lib/coded-email). */}
-                    <p className="mt-1 font-mono text-sm text-ink">{email1}</p>
-                    {email2 && <p className="mt-1 font-mono text-sm text-ink">{email2}</p>}
-                  </li>
+                  {emails.length > 0 && (
+                    <li>
+                      <p className="flex items-center gap-2 font-hand text-xl text-ink/70">
+                        <Mail className="size-4" /> by post-electronic
+                      </p>
+                      {/* Coded addresses, not links, so spam bots can't collect them (see lib/coded-email). */}
+                      {emails.map((address) => (
+                        <p key={address} className="mt-1 font-mono text-sm text-ink">{address}</p>
+                      ))}
+                    </li>
+                  )}
                   {contact.meta && (
                     <li>
                       <p className="flex items-center gap-2 font-hand text-xl text-ink/70">
@@ -434,15 +437,17 @@ export default function AboutView({ settings, content }: { settings: Serialized<
                       <p className="mt-1 text-sm text-ink">{contact.meta}</p>
                     </li>
                   )}
-                  <li>
-                    <p className="flex items-center gap-2 font-hand text-xl text-ink/70">
-                      <Globe className="size-4" /> on the blog
-                    </p>
-                    <a href={blogUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 font-mono text-sm text-ink hover:text-accent">
-                      {blogLabel}
-                      <ArrowUpRight className="size-3.5" />
-                    </a>
-                  </li>
+                  {blogUrl && (
+                    <li>
+                      <p className="flex items-center gap-2 font-hand text-xl text-ink/70">
+                        <Globe className="size-4" /> on the blog
+                      </p>
+                      <a href={blogUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 font-mono text-sm text-ink hover:text-accent">
+                        {blogLabel}
+                        <ArrowUpRight className="size-3.5" />
+                      </a>
+                    </li>
+                  )}
                 </ul>
                 {/* Postmark */}
                 <span aria-hidden className="absolute right-8 bottom-6 grid size-20 -rotate-12 place-items-center rounded-full border-2 border-ink/25 font-mono text-[0.5rem] tracking-widest text-ink/40 uppercase">

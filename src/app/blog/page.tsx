@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { formatNumber } from "@/lib/utils";
+import { cn, formatNumber } from "@/lib/utils";
+import { TRIO_GRID, trioCell } from "@/lib/last-row";
 import SiteShell from "@/components/layout/SiteShell";
 import BlogCard from "@/components/blog/BlogCard";
 import EmptyState from "@/components/ui/EmptyState";
@@ -32,7 +33,7 @@ export default async function BlogPage({ searchParams }: Props) {
     ...(visits > 0 ? [{ value: `${formatNumber(visits)}+`, label: "visits so far" }] : []),
     ...(total > 0 ? [{ value: formatNumber(total), label: total === 1 ? "entry written" : "entries written" }] : []),
   ];
-  const blogUrl = settings?.socialLinks?.blog || process.env.WORDPRESS_URL;
+  const blogUrl = settings?.socialLinks?.blog;
   const pageHref = (n: number) => (n === 1 ? "/blog" : `/blog?page=${n}`);
 
   return (
@@ -73,14 +74,15 @@ export default async function BlogPage({ searchParams }: Props) {
         <section className="pb-24">
           <div className="section-container">
             {posts.length === 0 && <EmptyState>No posts here yet.</EmptyState>}
-            <div className="columns-1 gap-8 md:columns-2 lg:columns-3">
+            {/* A grid, not columns, so the newest posts read across each row. */}
+            <div className={cn("gap-x-8 gap-y-10", TRIO_GRID)}>
               {posts.map((post, i) => (
-                <BlogCard key={post.id} post={post} index={(page - 1) * PER_PAGE + i} />
+                <BlogCard key={post.id} post={post} index={(page - 1) * PER_PAGE + i} className={trioCell(i, posts.length)} />
               ))}
             </div>
 
             {pages > 1 && (
-              <nav aria-label="Pages" className="mt-8 flex items-center justify-between gap-4 border-t-2 border-dashed border-border pt-8">
+              <nav aria-label="Pages" className="mt-16 flex items-center justify-between gap-4 border-t-2 border-dashed border-border pt-8">
                 {page > 1 ? (
                   <Link href={pageHref(page - 1)} className="font-hand text-2xl text-accent hover:text-accent-dark">
                     ← newer entries

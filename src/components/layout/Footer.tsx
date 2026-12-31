@@ -44,6 +44,14 @@ function InstagramIcon({ className }: { className?: string }) {
   );
 }
 
+function YoutubeIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+      <path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.5A3.02 3.02 0 0 0 .5 6.19C0 8.07 0 12 0 12s0 3.93.5 5.81a3.02 3.02 0 0 0 2.12 2.14c1.88.5 9.38.5 9.38.5s7.5 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14C24 15.93 24 12 24 12s0-3.93-.5-5.81zM9.55 15.57V8.43L15.82 12l-6.27 3.57z" />
+    </svg>
+  );
+}
+
 function GoogleScholarIcon({ className }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -71,6 +79,7 @@ interface DBSettings {
     twitter?: string;
     facebook?: string;
     instagram?: string;
+    youtube?: string;
     scholar?: string;
     blog?: string;
     email: string;
@@ -88,17 +97,18 @@ export default function Footer({
   portfolio: BlockItem[];
 }) {
   const logoText = settings?.logoText || "1000brains";
-  const email = settings?.socialLinks?.email || CODED_EMAILS.email;
-  const gmail = settings?.socialLinks?.gmail || CODED_EMAILS.gmail;
-
+  // Only what the admin has filled in: an empty box hides that link.
+  const links = settings?.socialLinks;
+  const emails = (settings ? [links?.email, links?.gmail] : Object.values(CODED_EMAILS)).filter((address) => !!address);
   const socialLinks = [
-    { icon: LinkedinIcon, href: settings?.socialLinks?.linkedin || "https://www.linkedin.com/in/sssameer/", label: "LinkedIn" },
-    { icon: TwitterIcon, href: settings?.socialLinks?.twitter || "https://x.com/drsameerss", label: "Twitter" },
-    { icon: FacebookIcon, href: settings?.socialLinks?.facebook || "https://www.facebook.com/sameerss23", label: "Facebook" },
-    { icon: InstagramIcon, href: settings?.socialLinks?.instagram || "https://www.instagram.com/sameerss_insta/", label: "Instagram" },
-    { icon: GoogleScholarIcon, href: settings?.socialLinks?.scholar || "https://scholar.google.com/citations?user=fEZp1N8AAAAJ&hl=en&authuser=1", label: "Google Scholar" },
-    { icon: GlobeIcon, href: settings?.socialLinks?.blog || "https://ssameers.wordpress.com/", label: "Blog" },
-  ];
+    { icon: LinkedinIcon, href: links?.linkedin, label: "LinkedIn" },
+    { icon: TwitterIcon, href: links?.twitter, label: "Twitter" },
+    { icon: FacebookIcon, href: links?.facebook, label: "Facebook" },
+    { icon: InstagramIcon, href: links?.instagram, label: "Instagram" },
+    { icon: YoutubeIcon, href: links?.youtube, label: "YouTube" },
+    { icon: GoogleScholarIcon, href: links?.scholar, label: "Google Scholar" },
+    { icon: GlobeIcon, href: links?.blog, label: "Blog" },
+  ].filter((social) => !!social.href);
 
   const activeNavList = navigationList.length > 0 ? navigationList : NAV_ITEMS;
 
@@ -111,7 +121,7 @@ export default function Footer({
         { label: "IIT Gandhinagar", href: "https://iitgn.ac.in", external: true },
         { label: "NPTEL / SWAYAM", href: "https://nptel.ac.in", external: true },
         { label: "EdTech Society", href: "#", external: true },
-        { label: "1000 Brains Blog", href: settings?.socialLinks?.blog || "https://ssameers.wordpress.com/", external: true },
+        ...(links?.blog ? [{ label: "1000 Brains Blog", href: links.blog, external: true }] : []),
       ],
     },
   ];
@@ -130,7 +140,7 @@ export default function Footer({
 
             <div className="mt-6 space-y-2 font-mono text-[0.8rem]">
               {/* Coded addresses, not links, so spam bots can't collect them (see lib/coded-email). */}
-              {[email, gmail].map((address) => (
+              {emails.map((address) => (
                 <p key={address} className="flex items-start gap-2.5 text-foreground/80">
                   <Mail className="mt-0.5 size-4 shrink-0 text-accent" />
                   <span>{address}</span>
@@ -138,22 +148,24 @@ export default function Footer({
               ))}
             </div>
 
-            <ul className="mt-6 flex flex-wrap items-center gap-2" aria-label="Social links">
-              {socialLinks.map(({ icon: Icon, href, label }) => (
-                <li key={label}>
-                  <a
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={label}
-                    title={label}
-                    className="grid size-10 place-items-center rounded-full border border-card-border bg-background/60 text-foreground/70 transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/40 hover:bg-accent hover:text-white"
-                  >
-                    <Icon className="size-4" />
-                  </a>
-                </li>
-              ))}
-            </ul>
+            {socialLinks.length > 0 && (
+              <ul className="mt-6 flex flex-wrap items-center gap-2" aria-label="Social links">
+                {socialLinks.map(({ icon: Icon, href, label }) => (
+                  <li key={label}>
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={label}
+                      title={label}
+                      className="grid size-10 place-items-center rounded-full border border-card-border bg-background/60 text-foreground/70 transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/40 hover:bg-accent hover:text-white"
+                    >
+                      <Icon className="size-4" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
           {/* Link columns */}
