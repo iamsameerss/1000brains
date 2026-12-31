@@ -74,7 +74,7 @@ export default function InterdisciplinaryView({ talks, content }: { talks: TalkI
       </PageHero>
 
       {/* The percussionist: liner notes on a record sleeve */}
-      <section id="percussion" className="relative scroll-mt-28 py-14 md:py-28">
+      <section id="percussion" className="relative scroll-mt-28 py-14 md:py-20">
         <div className="section-container">
           <SectionHead label="Liner notes" title={percussion.title} highlight={percussion.highlight} subtitle={percussion.subtitle} />
           <ScrollReveal>
@@ -98,7 +98,7 @@ export default function InterdisciplinaryView({ talks, content }: { talks: TalkI
 
       {/* Intersections: scraps that add up */}
       {intersectionItems.length > 0 && (
-        <section id="ideation" className="relative scroll-mt-28 py-14 md:py-28">
+        <section id="ideation" className="relative scroll-mt-28 py-14 md:py-20">
           <div aria-hidden className="bg-dots absolute inset-0 opacity-50" />
           <div className="section-container relative">
             <SectionHead label="Where fields meet" title={intersections.title} highlight={intersections.highlight} subtitle={intersections.subtitle} center />
@@ -127,7 +127,7 @@ export default function InterdisciplinaryView({ talks, content }: { talks: TalkI
       )}
 
       {/* Talks: tickets */}
-      <section id="talks" className="scroll-mt-28 py-14 md:py-28">
+      <section id="talks" className="scroll-mt-28 py-14 md:py-20">
         <div className="section-container">
           <SectionHead label="On stage" title={talksHeading.title} highlight={talksHeading.highlight} subtitle={talksHeading.subtitle} />
 

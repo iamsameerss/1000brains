@@ -10,6 +10,7 @@ import type { ISiteSettings, Serialized } from "@/types";
 import type { PageBlocks } from "@/lib/page-content";
 import { CODED_EMAILS } from "@/lib/coded-email";
 import { cn } from "@/lib/utils";
+import { TRIO_GRID, trioCell } from "@/lib/last-row";
 import { stackInto } from "@/lib/stack";
 import RichText from "@/components/ui/RichText";
 import DynamicIcon from "@/components/ui/DynamicIcon";
@@ -177,7 +178,7 @@ export default function AboutView({ settings, content }: { settings: Serialized<
 
       {/* The journey, pencilled down a line */}
       {milestones.length > 0 && (
-        <section className="relative py-14 md:py-28">
+        <section className="relative py-14 md:py-20">
           <div aria-hidden className="bg-graph mask-fade-radial absolute inset-0 opacity-60" />
           <div className="section-container relative">
             <SectionHead label="Timeline" title={journey.title} highlight={journey.highlight} subtitle={journey.subtitle} center />
@@ -204,7 +205,7 @@ export default function AboutView({ settings, content }: { settings: Serialized<
 
       {/* Recognitions: certificates */}
       {recognitionGroups.length > 0 && (
-        <section className="py-14 md:py-28">
+        <section className="py-14 md:py-20">
           <div className="section-container">
             <SectionHead label="On the wall" title={recognitions.title} highlight={recognitions.highlight} subtitle={recognitions.subtitle} />
             {/* Balanced columns: see stackInto. */}
@@ -226,23 +227,26 @@ export default function AboutView({ settings, content }: { settings: Serialized<
 
       {/* PhD scholars: name tags */}
       {scholarsList.length > 0 && (
-        <section className="relative py-14 md:py-28">
+        <section className="relative py-14 md:py-20">
           <div aria-hidden className="bg-dots absolute inset-0 opacity-50" />
           <div className="section-container relative">
             <SectionHead label="The lab family" title={scholars.title} highlight={scholars.highlight} subtitle={scholars.subtitle} />
-            <ScrollReveal stagger={0.08} className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            <ScrollReveal stagger={0.08} className={cn("gap-8", scholarsList.length === 4 ? "grid sm:grid-cols-2 lg:grid-cols-4" : TRIO_GRID)}>
               {scholarsList.map((scholar, i) => (
                 <article
                   key={scholar.name || i}
                   data-reveal
-                  className="overflow-hidden rounded-xl bg-paper shadow-[0_14px_34px_var(--shadow-color)] transition-transform duration-300 hover:rotate-0!"
+                  className={cn(
+                    "flex flex-col overflow-hidden rounded-xl bg-paper shadow-[0_14px_34px_var(--shadow-color)] transition-transform duration-300 hover:rotate-0!",
+                    scholarsList.length !== 4 && trioCell(i, scholarsList.length),
+                  )}
                   style={{ rotate: `${TILT[(i + 2) % TILT.length]}deg` }}
                 >
                   <div className="bg-accent px-5 pt-3 pb-2 text-center text-white">
                     <p className="font-heading text-3xl leading-none font-black tracking-wider uppercase">Hello</p>
                     <p className="font-mono text-[0.6rem] tracking-[0.3em] uppercase opacity-85">my name is</p>
                   </div>
-                  <div className="px-5 pt-4 pb-5 text-center">
+                  <div className="flex-1 px-5 pt-4 pb-5 text-center">
                     <p className="font-hand text-[2.1rem] leading-tight font-bold text-ink">{scholar.name}</p>
                     {scholar.institution && <p className="mt-1 font-mono text-[0.65rem] tracking-[0.15em] text-accent uppercase">{scholar.institution}</p>}
                     {scholar.topic && <p className="mt-3 text-sm leading-relaxed text-muted">{scholar.topic}</p>}
@@ -257,7 +261,7 @@ export default function AboutView({ settings, content }: { settings: Serialized<
 
       {/* Student projects: sheets clipped together */}
       {projectItems.length > 0 && (
-        <section className="py-14 md:py-28">
+        <section className="py-14 md:py-20">
           <div className="section-container">
             <SectionHead label="From the students" title={projects.title} highlight={projects.highlight} subtitle={projects.subtitle} />
             <ScrollReveal stagger={0.05} className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
@@ -289,7 +293,7 @@ export default function AboutView({ settings, content }: { settings: Serialized<
       )}
 
       {/* Contact: a letter */}
-      <section id="contact" className="scroll-mt-28 bg-surface-alt py-14 md:py-28">
+      <section id="contact" className="scroll-mt-28 bg-surface-alt py-14 md:py-20">
         <div className="section-container">
           <SectionHead label="Correspondence" title={contact.title} highlight={contact.highlight} subtitle={contact.subtitle} />
 

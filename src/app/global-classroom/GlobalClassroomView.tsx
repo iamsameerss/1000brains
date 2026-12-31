@@ -7,6 +7,7 @@ import type { ICourse, ISiteSettings, ITestimonial, Serialized } from "@/types";
 import type { PageBlocks } from "@/lib/page-content";
 import { itemPath } from "@/lib/items";
 import { cn, formatNumber } from "@/lib/utils";
+import { PAIR_GRID, pairCell } from "@/lib/last-row";
 import { stackInto } from "@/lib/stack";
 import RichText from "@/components/ui/RichText";
 import CoverImage from "@/components/ui/CoverImage";
@@ -122,19 +123,22 @@ export default function GlobalClassroomView({
       </PageHero>
 
       {/* MOOCs: pages from a lesson notebook */}
-      <section id="courses" className="scroll-mt-28 py-14 md:py-28">
+      <section id="courses" className="scroll-mt-28 py-14 md:py-20">
         <div className="section-container">
           <SectionHead label="Lesson plans" title={coursesHeading.title} highlight={coursesHeading.highlight} subtitle={coursesHeading.subtitle} />
 
           {courses.length === 0 && <EmptyState>Courses will appear here soon.</EmptyState>}
-          <ScrollReveal stagger={0.07} className="grid gap-10 md:grid-cols-2">
+          <ScrollReveal stagger={0.07} className={cn("gap-10", PAIR_GRID)}>
             {courses.map((course, i) => {
               const href = course.slug ? itemPath.course(course.slug) : undefined;
               return (
                 <article
                   key={course._id}
                   data-reveal
-                  className="bg-ruled group relative flex flex-col bg-paper py-7 pr-6 pl-12 shadow-[0_16px_40px_var(--shadow-color)] transition-transform duration-300 hover:rotate-0! md:pr-8 md:pl-16"
+                  className={cn(
+                    "bg-ruled group relative flex flex-col bg-paper py-7 pr-6 pl-12 shadow-[0_16px_40px_var(--shadow-color)] transition-transform duration-300 hover:rotate-0! md:pr-8 md:pl-16",
+                    pairCell(i, courses.length),
+                  )}
                   style={{ rotate: `${TILT[i % TILT.length] * 0.5}deg`, ["--rule" as string]: "1.85rem" }}
                 >
                   {/* Red margin and punched holes */}
@@ -197,7 +201,7 @@ export default function GlobalClassroomView({
       </section>
 
       {/* Learner voices: sticky notes on the wall */}
-      <section className="relative py-14 md:py-28">
+      <section className="relative py-14 md:py-20">
         <div aria-hidden className="absolute inset-0 bg-surface-alt dark:bg-[#3a2a1a]/40" />
         <div aria-hidden className="bg-dots absolute inset-0 opacity-50" />
         <div className="section-container relative">

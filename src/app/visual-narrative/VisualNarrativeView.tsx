@@ -8,6 +8,7 @@ import type { IFilm, IProject, Serialized } from "@/types";
 import type { PageBlocks } from "@/lib/page-content";
 import { plainText } from "@/lib/text";
 import { cn } from "@/lib/utils";
+import { TRIO_GRID, trioCell } from "@/lib/last-row";
 import RichText from "@/components/ui/RichText";
 import CoverImage from "@/components/ui/CoverImage";
 import EmptyState from "@/components/ui/EmptyState";
@@ -65,10 +66,10 @@ function FilmStrip({ films }: { films: FilmItem[] }) {
 }
 
 /** A film as a frame cut from a reel: sprocket holes above and below. */
-function FilmFrame({ film, index }: { film: FilmItem; index: number }) {
+function FilmFrame({ film, index, className }: { film: FilmItem; index: number; className?: string }) {
   const href = itemHref("films", film.slug);
   return (
-    <article data-reveal className="group relative h-full">
+    <article data-reveal className={cn("group relative h-full", className)}>
       <div className="flex h-full flex-col overflow-hidden rounded-md bg-film text-[#f1ead9] shadow-[0_14px_40px_var(--shadow-color)] transition-transform duration-300 ease-out group-hover:-translate-y-1 group-hover:rotate-[-0.6deg]">
         <div className="sprocket-row mt-1.5" />
         <div className="relative mx-3 my-1.5 aspect-video overflow-hidden rounded-sm bg-white/5">
@@ -162,7 +163,7 @@ export default function VisualNarrativeView({
       {/* The tabs: labels on film cans */}
       <nav aria-label="Visual Narrative sections" className="sticky top-[5.25rem] z-30 py-3 md:top-[5.75rem]">
         <div className="section-container">
-          <ScrollToCurrent current={activeTab} className="flex gap-2 overflow-x-auto rounded-2xl border border-border bg-background/85 p-1.5 shadow-[0_8px_24px_var(--shadow-color)] backdrop-blur-xl [scrollbar-width:none] sm:w-fit">
+          <ScrollToCurrent current={activeTab} className="flex gap-2 overflow-x-auto rounded-2xl border border-border bg-background/85 p-1.5 shadow-[0_8px_24px_var(--shadow-color)] backdrop-blur-xl [scrollbar-width:none] sm:w-fit sm:max-w-full">
             {VISUAL_TABS.map((tab, i) => {
               const Icon = TAB_ICONS[tab.id];
               const active = activeTab === tab.id;
@@ -207,9 +208,9 @@ export default function VisualNarrativeView({
             (films.length === 0 ? (
               <EmptyState>Films will appear here soon.</EmptyState>
             ) : (
-              <ScrollReveal key="films" stagger={0.06} className="grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
+              <ScrollReveal key="films" stagger={0.06} className={cn("gap-7", TRIO_GRID)}>
                 {films.map((film, i) => (
-                  <FilmFrame key={film._id} film={film} index={i} />
+                  <FilmFrame key={film._id} film={film} index={i} className={trioCell(i, films.length)} />
                 ))}
               </ScrollReveal>
             ))}
@@ -221,10 +222,10 @@ export default function VisualNarrativeView({
               <ScrollReveal
                 key={activeTab}
                 stagger={0.05}
-                className={cn("gap-7", activeTab === "3d" ? "grid grid-cols-2 gap-y-10 lg:grid-cols-3" : "columns-1 sm:columns-2 lg:columns-3")}
+                className={cn("gap-7", activeTab === "3d" ? cn("grid grid-cols-2 gap-y-10", byCategory["3d"].length % 4 === 0 ? "lg:grid-cols-4" : "lg:grid-cols-3") : "columns-1 sm:columns-2 lg:columns-3")}
               >
                 {byCategory[activeTab].map((project, i) => (
-                  <div key={project._id} data-reveal className={cn(activeTab === "design" && "mb-10 break-inside-avoid")}>
+                  <div key={project._id} data-reveal className={cn(activeTab === "design" && "mb-6 break-inside-avoid pt-4")}>
                     <Print
                       href={itemHref(activeTab, project.slug)}
                       index={i}

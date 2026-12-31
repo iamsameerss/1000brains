@@ -159,7 +159,7 @@ export default function PortfolioCards({ block }: { block: PageBlock }) {
   const cards = block.items ?? [];
 
   return (
-    <section id="portfolio" className="relative scroll-mt-24 py-16 md:py-32">
+    <section id="portfolio" className="relative scroll-mt-24 py-14 md:py-20">
       <div className="section-container">
         <div className="mb-16 flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-2xl">

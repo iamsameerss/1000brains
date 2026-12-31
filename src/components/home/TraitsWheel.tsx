@@ -175,7 +175,7 @@ export default function TraitsWheel({ traits, heading }: { traits: HomeTrait[]; 
       className="relative scroll-mt-24 overflow-x-clip"
       style={pinned ? { height: `calc(100vh + ${distance}px)` } : undefined}
     >
-      <div className={cn(pinned ? "sticky top-0 flex h-screen flex-col justify-center gap-12 overflow-hidden pt-16" : "flex flex-col gap-12 py-16 md:py-32")}>
+      <div className={cn(pinned ? "sticky top-0 flex h-screen flex-col justify-center gap-12 overflow-hidden pt-16" : "flex flex-col gap-12 py-14 md:py-20")}>
         {header}
         <div className="-rotate-1">{strip}</div>
       </div>

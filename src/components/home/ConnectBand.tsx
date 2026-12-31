@@ -10,7 +10,7 @@ import { Scribble } from "@/components/studio/Scribble";
 
 export default function ConnectBand() {
   return (
-    <section className="section-container pt-16 pb-12 md:pt-24 md:pb-16">
+    <section className="section-container pt-14 pb-12 md:pt-20 md:pb-16">
       <ScrollReveal>
         <div className="relative mx-auto max-w-5xl rotate-[1deg] bg-paper shadow-[0_30px_60px_var(--shadow-color),0_2px_4px_rgba(0,0,0,0.06)] transition-transform duration-500 hover:rotate-0">
           <span className="tape -top-3 left-1/2 -translate-x-1/2 -rotate-2" aria-hidden />

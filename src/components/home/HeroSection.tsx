@@ -86,7 +86,7 @@ export default function HeroSection({
   const current = card?.trait ?? "";
 
   return (
-    <section className="relative isolate overflow-hidden pt-28 pb-20 md:pt-32 lg:min-h-[100svh]">
+    <section className="relative isolate overflow-hidden pt-28 pb-16 md:pt-32 lg:flex lg:min-h-[min(100svh,50rem)] lg:items-center">
       <div className="absolute inset-0 -z-10 bg-graph opacity-60 mask-fade-radial" />
       <div className="absolute -top-40 -right-40 -z-10 size-[36rem] bg-glow opacity-70" />
 

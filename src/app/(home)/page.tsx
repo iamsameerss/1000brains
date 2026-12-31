@@ -48,7 +48,7 @@ export default async function Home() {
       <JsonLd data={siteGraph(settings, plainText(settings?.bio, 500) || lead)} />
       <main className="flex-1">
         <HeroSection settings={settings} lead={lead} cards={cards} />
-        <WorkWall pieces={wall} />
+        <WorkWall mix={wall} groups={work} />
         <TraitsWheel traits={homeTraits} heading={content.traits} />
         <PortfolioCards block={content.portfolio} />
         <ImpactCounter stats={settings?.stats} heading={content.impact} />
