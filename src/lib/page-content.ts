@@ -360,6 +360,7 @@ export const PAGE_DEFS: PageDef[] = [
       {
         key: "journey",
         label: "Journey timeline",
+        help: "Keep the oldest first here and add new milestones at the end. The page shows the newest at the top.",
         fields: HEADING,
         items: { label: "Milestone", fields: { meta: "Year", title: "Milestone", icon: "Icon" } },
         defaults: {

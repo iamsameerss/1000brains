@@ -46,7 +46,8 @@ function Polaroid({ image, name, subtitle }: { image: string; name: string; subt
 export default function AboutView({ settings, content }: { settings: Serialized<ISiteSettings> | null; content: PageBlocks }) {
   const { hero, journey, recognitions, contact } = content;
   const recognitionGroups = (recognitions?.items ?? []).filter((group) => group.title || group.text);
-  const milestones = journey.items ?? [];
+  // Saved oldest first in the admin; shown newest first.
+  const milestones = [...(journey.items ?? [])].reverse();
   const [formState, setFormState] = useState({ name: "", email: "", subject: "", message: "", website: "" });
   const [formError, setFormError] = useState("");
   const [formSubmitted, setFormSubmitted] = useState(false);
