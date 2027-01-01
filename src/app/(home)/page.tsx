@@ -40,6 +40,9 @@ export default async function Home() {
   const heroTraits = traits.length > 0 ? traits : TRAITS.map((t) => ({ ...t, targetUrl: TRAIT_TARGETS[t.name] }));
   const cards = heroCards(heroTraits, { films, projects, courses, research, talks, posts });
   const images = traitImages(traits.map((t) => t.name), work);
+  // The Blogger shows the newest post's photo; without one it keeps a piece of work.
+  const postPhoto = posts.find((post) => post.coverImage)?.coverImage;
+  if (postPhoto) images.Blogger = postPhoto;
 
   // Plain-text versions for the places that show a short line, not the rich text.
   const homeTraits = traits.map((t) => ({ ...t, summary: plainText(t.description, 240), image: images[t.name] }));
