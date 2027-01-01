@@ -17,7 +17,7 @@ import { codeEmails, codeEmailsIn } from "@/lib/coded-email";
 import { DEFAULT_SETTINGS } from "@/lib/site-defaults";
 import { PUBLISHED } from "@/lib/drafts";
 import { resolveBlocks, type PageBlocks } from "@/lib/page-content";
-import { decodeEntities, wordpressApiBase } from "@/lib/wordpress";
+import { decodeEntities, visitsIn, wordpressApiBase } from "@/lib/wordpress";
 import { toPlainText } from "@/lib/sanitize";
 import { truncate } from "@/lib/utils";
 import Page from "@/models/Page";
@@ -194,6 +194,27 @@ async function wpList<T>(url: string): Promise<{ items: T[]; pages: number }> {
   if (!res.ok) throw new Error(`WordPress returned ${res.status}`);
   return { items: (await res.json()) as T[], pages: Number(res.headers.get("X-WP-TotalPages") || 1) };
 }
+
+/**
+ * Visits to the blog, read from the "Blog Stats" box on the WordPress home page
+ * (the API doesn't offer the number), at most once an hour. The number saved in
+ * the admin is used when WordPress is down or the box is removed.
+ */
+export const getBlogVisits = cache(async (): Promise<number> => {
+  const site = process.env.WORDPRESS_URL;
+  if (site) {
+    try {
+      const res = await fetch(site, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(8000) });
+      if (!res.ok) throw new Error(`WordPress returned ${res.status}`);
+      const visits = visitsIn(await res.text());
+      if (visits) return visits;
+      throw new Error("no Blog Stats box on the page");
+    } catch (error) {
+      console.error("[data] Blog visits unavailable, using the saved number:", error instanceof Error ? error.message : error);
+    }
+  }
+  return (await getSettings())?.stats?.blogVisits ?? 0;
+});
 
 /**
  * Every post's id with its categories, newest first: what the category buttons

@@ -6,7 +6,7 @@ import { TRIO_GRID, trioCell } from "@/lib/last-row";
 import SiteShell from "@/components/layout/SiteShell";
 import BlogCard from "@/components/blog/BlogCard";
 import EmptyState from "@/components/ui/EmptyState";
-import { getBlogCategories, getBlogPage, getPageContent, getSettings } from "@/lib/data";
+import { getBlogCategories, getBlogPage, getBlogVisits, getPageContent, getSettings } from "@/lib/data";
 import { ScrollToCurrent } from "@/components/studio/ScrollToCurrent";
 import { PageHero } from "@/components/studio/PageHero";
 
@@ -27,14 +27,14 @@ export default async function BlogPage({ searchParams }: Props) {
   const categories = await getBlogCategories();
   // An unknown or empty category shows every post.
   const category = categories.find((c) => c.slug === params.category)?.slug;
-  const [{ posts, pages }, { total }, settings, content] = await Promise.all([
+  const [{ posts, pages }, { total }, settings, content, visits] = await Promise.all([
     getBlogPage(page, PER_PAGE, category),
     getBlogPage(1, PER_PAGE),
     getSettings(),
     getPageContent("blog"),
+    getBlogVisits(),
   ]);
   const hero = content.hero;
-  const visits = settings?.stats?.blogVisits ?? 0;
   const stats = [
     ...(visits > 0 ? [{ value: `${formatNumber(visits)}+`, label: "visits so far" }] : []),
     ...(total > 0 ? [{ value: formatNumber(total), label: total === 1 ? "entry written" : "entries written" }] : []),

@@ -51,7 +51,7 @@ const EMPTY: SettingsForm = {
 
 const STATS: { key: StatKey; label: string; hint: string }[] = [
   { key: "learners", label: "Learners taught", hint: "Total students across all courses and platforms." },
-  { key: "blogVisits", label: "Blog visits", hint: "Shown on the Blog page and the home page." },
+  { key: "blogVisits", label: "Blog visits", hint: "Updates by itself from the Blog Stats box on WordPress. This number shows only if WordPress can't be reached." },
   { key: "yearsExperience", label: "Years of experience", hint: "Counted from the start of your career." },
   { key: "phdScholars", label: "PhD scholars guided", hint: "A number. The scholars themselves are listed below." },
 ];

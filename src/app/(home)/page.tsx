@@ -6,7 +6,7 @@ import PortfolioCards from "@/components/home/PortfolioCards";
 import ConnectBand from "@/components/home/ConnectBand";
 import WorkWall from "@/components/home/WorkWall";
 import { getWorkPieces, interleave, traitImages } from "@/lib/studio";
-import { getBlogPosts, getCourses, getFilms, getPageContent, getProjects, getResearch, getSettings, getTalks, getTraits } from "@/lib/data";
+import { getBlogPosts, getBlogVisits, getCourses, getFilms, getPageContent, getProjects, getResearch, getSettings, getTalks, getTraits } from "@/lib/data";
 import { heroCards } from "@/lib/hero-cards";
 import { TRAIT_TARGETS } from "@/lib/traits";
 import { TRAITS } from "@/types";
@@ -18,7 +18,7 @@ import { siteGraph } from "@/lib/site";
 export const revalidate = 300;
 
 export default async function Home() {
-  const [traits, settings, content, work, films, projects, courses, research, talks, posts] = await Promise.all([
+  const [traits, settings, content, work, films, projects, courses, research, talks, posts, blogVisits] = await Promise.all([
     getTraits(),
     getSettings(),
     getPageContent("home"),
@@ -29,6 +29,7 @@ export default async function Home() {
     getResearch(),
     getTalks(),
     getBlogPosts(4),
+    getBlogVisits(),
   ]);
 
   // Real work for the cube, the wall and the film strip.
@@ -51,7 +52,7 @@ export default async function Home() {
         <WorkWall mix={wall} groups={work} />
         <TraitsWheel traits={homeTraits} heading={content.traits} />
         <PortfolioCards block={content.portfolio} />
-        <ImpactCounter stats={settings?.stats} heading={content.impact} />
+        <ImpactCounter stats={settings?.stats && { ...settings.stats, blogVisits }} heading={content.impact} />
         <ConnectBand />
       </main>
     </SiteShell>
