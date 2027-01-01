@@ -3,6 +3,7 @@ import HeroSection from "@/components/home/HeroSection";
 import TraitsWheel from "@/components/home/TraitsWheel";
 import ImpactCounter from "@/components/home/ImpactCounter";
 import PortfolioCards from "@/components/home/PortfolioCards";
+import { LatestPosts } from "@/components/sections/LatestPosts";
 import ConnectBand from "@/components/home/ConnectBand";
 import WorkWall from "@/components/home/WorkWall";
 import { getWorkPieces, interleave, traitImages } from "@/lib/studio";
@@ -48,10 +49,11 @@ export default async function Home() {
     <SiteShell>
       <JsonLd data={siteGraph(settings, plainText(settings?.bio, 500) || lead)} />
       <main className="flex-1">
-        <HeroSection settings={settings} lead={lead} cards={cards} />
+        <HeroSection settings={settings} lead={content.intro.subtitle || lead} cards={cards} />
+        <PortfolioCards block={content.doors} />
         <WorkWall mix={wall} groups={work} />
+        <LatestPosts posts={posts} heading={content.latest} label="Fresh ink" followUrl={settings?.socialLinks?.blog} />
         <TraitsWheel traits={homeTraits} heading={content.traits} />
-        <PortfolioCards block={content.portfolio} />
         <ImpactCounter stats={settings?.stats && { ...settings.stats, blogVisits }} heading={content.impact} />
         <ConnectBand />
       </main>

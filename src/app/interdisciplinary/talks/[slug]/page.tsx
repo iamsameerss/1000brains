@@ -32,10 +32,11 @@ export default async function TalkPage({ params }: Props) {
   return (
     <DetailPage
       crumbs={[
-        { label: "Interdisciplinary", href: "/interdisciplinary" },
-        { label: "Talks", href: "/interdisciplinary#talks" },
+        { label: "Teach", href: "/global-classroom" },
+        { label: "Talks", href: "/global-classroom#talks" },
       ]}
       path={itemPath.talk(talk.slug)}
+      trait="Speaker"
       jsonLd={workItem("Event", {
         name: talk.title,
         path: itemPath.talk(talk.slug) ?? "/interdisciplinary",

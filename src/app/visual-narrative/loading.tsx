@@ -3,7 +3,7 @@ import { CardGridSkeleton, HeroSkeleton, TabsSkeleton } from "@/components/skele
 
 export default function Loading() {
   return (
-    <SiteLoading label="Loading Visual Narrative…">
+    <SiteLoading label="Loading Create…">
       <div className="pt-24">
         <HeroSkeleton art="strip" />
         <TabsSkeleton />

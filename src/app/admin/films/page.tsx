@@ -35,7 +35,7 @@ const config: CollectionConfig<FilmItem, Form> = {
   group: "Portfolio",
   title: "Films",
   description: "Every film in the Films Archive. Each one gets a card in the archive and a page of its own with the video.",
-  siteLink: { label: "Visual Narrative → Films", href: "/visual-narrative/films" },
+  siteLink: { label: "Create → Films", href: "/visual-narrative/films" },
   itemLink: (f) => (f.slug ? `/visual-narrative/films/${f.slug}` : undefined),
   emptyHint: "Add a film with its title, a picture for the card and a YouTube link.",
   blank: () => ({ published: true, title: "", subtitle: "", description: "", category: "documentary", year: new Date().getFullYear(), awards: [], thumbnail: "", videoUrl: "" }),

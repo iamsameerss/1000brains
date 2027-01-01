@@ -13,6 +13,8 @@ import { findVisualTab } from "../../tabs";
 
 export const revalidate = 300;
 
+const PROJECT_TRAIT = { design: "Designer", "3d-visualization": "Animator", calligraphy: "Calligrapher" } as const;
+
 type Props = { params: Promise<{ tab: string; slug: string }> };
 
 // Pages render on first visit and are then cached; admin edits revalidate them.
@@ -46,7 +48,7 @@ export default async function VisualItemPage({ params }: Props) {
   if (!item) notFound();
 
   const crumbs = [
-    { label: "Visual Narrative", href: "/visual-narrative" },
+    { label: "Create", href: "/visual-narrative" },
     { label: item.tab.label, href: `/visual-narrative/${item.tab.id}` },
   ];
 
@@ -72,6 +74,7 @@ export default async function VisualItemPage({ params }: Props) {
         crumbs={crumbs}
         path={path}
         jsonLd={jsonLd}
+        trait="Film-maker"
         eyebrow={film.category}
         title={film.title}
         subtitle={film.subtitle}
@@ -128,6 +131,7 @@ export default async function VisualItemPage({ params }: Props) {
     <DetailPage
       crumbs={crumbs}
       path={path}
+      trait={PROJECT_TRAIT[project.category]}
       jsonLd={workItem(project.category === "calligraphy" ? "VisualArtwork" : "CreativeWork", {
         name: project.title,
         path,

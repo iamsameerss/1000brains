@@ -90,11 +90,11 @@ interface DBSettings {
 export default function Footer({
   navigation: navigationList,
   settings,
-  portfolio,
+  doors,
 }: {
   navigation: INavigationItem[];
   settings: DBSettings | null;
-  portfolio: BlockItem[];
+  doors: BlockItem[];
 }) {
   const logoText = settings?.logoText || "1000brains";
   // Only what the admin has filled in: an empty box hides that link.
@@ -113,14 +113,14 @@ export default function Footer({
   const activeNavList = navigationList.length > 0 ? navigationList : NAV_ITEMS;
 
   const columns: { title: string; links: { label: string; href: string; external?: boolean }[] }[] = [
-    { title: "Portfolio", links: portfolio.filter((p) => p.title).map((p) => ({ label: p.title ?? "", href: p.link || "/" })) },
+    { title: "Start here", links: doors.filter((p) => p.title).map((p) => ({ label: p.title ?? "", href: p.link || "/" })) },
     { title: "Explore", links: activeNavList.filter((n) => n.href !== "/").map((n) => ({ label: n.label, href: n.href })) },
     {
       title: "Affiliations",
       links: [
         { label: "IIT Gandhinagar", href: "https://iitgn.ac.in", external: true },
         { label: "NPTEL / SWAYAM", href: "https://nptel.ac.in", external: true },
-        { label: "EdTech Society", href: "#", external: true },
+        { label: "EdTech Society", href: "/edtech-lab#society" },
         ...(links?.blog ? [{ label: "1000 Brains Blog", href: links.blog, external: true }] : []),
       ],
     },

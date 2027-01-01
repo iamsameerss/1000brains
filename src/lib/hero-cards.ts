@@ -116,7 +116,7 @@ function cardFor(trait: Pick<ITrait, "name" | "description" | "icon" | "targetUr
     case "talk": {
       const talk = s.talks.find((t) => t.featured) ?? s.talks[0];
       if (!talk) return undefined;
-      const href = itemPath.talk(talk.slug) ?? "/interdisciplinary#talks";
+      const href = itemPath.talk(talk.slug) ?? "/global-classroom#talks";
       const still = youTubeThumbnail(talk.videoUrl);
       if (still) return { trait: name, title: talk.title, href, stamp: "Talk", variant: "photo", image: still, play: true };
       return {

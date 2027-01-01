@@ -48,17 +48,17 @@ export const ADMIN_GROUPS: AdminGroup[] = [
   {
     label: "Portfolio",
     screens: [
-      { label: "Films", href: "/admin/films", icon: Film, description: "Films Archive on Visual Narrative", countKey: "films", noun: "film" },
+      { label: "Films", href: "/admin/films", icon: Film, description: "Films Archive on Create", countKey: "films", noun: "film" },
       { label: "Projects", href: "/admin/projects", icon: Palette, description: "Design, 3D and calligraphy work", countKey: "projects", noun: "project" },
     ],
   },
   {
     label: "Teaching & research",
     screens: [
-      { label: "Courses", href: "/admin/courses", icon: BookOpen, description: "MOOCs on the Global Classroom page", countKey: "courses", noun: "course" },
-      { label: "Research papers", href: "/admin/research", icon: FileText, description: "Papers and projects on the EdTech Lab page", countKey: "research", noun: "paper" },
-      { label: "Talks", href: "/admin/talks", icon: Mic, description: "Keynotes, workshops and lectures on Interdisciplinary", countKey: "talks", noun: "talk" },
-      { label: "Testimonials", href: "/admin/testimonials", icon: MessageSquareQuote, description: "Learner quotes on the Global Classroom page", countKey: "testimonials", noun: "testimonial" },
+      { label: "Courses", href: "/admin/courses", icon: BookOpen, description: "MOOCs on the Teach page", countKey: "courses", noun: "course" },
+      { label: "Research papers", href: "/admin/research", icon: FileText, description: "Papers and projects on the Research page", countKey: "research", noun: "paper" },
+      { label: "Talks", href: "/admin/talks", icon: Mic, description: "Keynotes, workshops and lectures on the Teach page", countKey: "talks", noun: "talk" },
+      { label: "Testimonials", href: "/admin/testimonials", icon: MessageSquareQuote, description: "Learner quotes on the Teach page", countKey: "testimonials", noun: "testimonial" },
     ],
   },
   {

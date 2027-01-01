@@ -51,7 +51,7 @@ export default function HeroSection({
   cards,
 }: {
   settings: DBSettings | null;
-  /** A short plain-text introduction (the bio's opening, or the tagline). */
+  /** A short plain-text introduction: the line from Page text, or the bio's opening. */
   lead: string;
   /** One print per trait, in the traits' order. */
   cards: HeroCard[];
@@ -152,7 +152,7 @@ export default function HeroSection({
         <div className="enter relative mx-auto grid place-items-center pt-6" style={delay(400)}>
           <div className="absolute inset-[-15%] -z-10 bg-glow" />
           <PrintStack cards={cards} index={index} onNext={next} onHold={setHeld} />
-          <div className="pointer-events-none absolute top-[18%] -right-4 z-[70] hidden flex-col items-center sm:-right-32 sm:flex">
+          <div className="pointer-events-none absolute top-[18%] -right-4 z-[70] hidden flex-col items-center sm:-right-32 sm:flex lg:hidden xl:flex">
             <span className="font-hand text-2xl font-bold text-accent" style={{ rotate: "8deg" }}>
               flick me!
             </span>

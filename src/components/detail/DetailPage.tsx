@@ -2,6 +2,7 @@ import Link from "next/link";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbs } from "@/lib/site";
 import SiteShell from "@/components/layout/SiteShell";
+import { TRAIT_TARGETS } from "@/lib/traits";
 import { cn } from "@/lib/utils";
 import { Scribble } from "@/components/studio/Scribble";
 
@@ -18,17 +19,20 @@ export default function DetailPage({
   title,
   subtitle,
   meta,
+  trait,
   path,
   jsonLd,
   children,
 }: {
-  /** Category, then section, e.g. Visual Narrative › Films Archive. */
+  /** Category, then section, e.g. Create › Films Archive. */
   crumbs: Crumb[];
   eyebrow?: React.ReactNode;
   title: string;
   subtitle?: React.ReactNode;
   /** Small facts under the title: year, venue, platform… */
   meta?: React.ReactNode;
+  /** The trait this work belongs to: a tag that leads to the rest of it. */
+  trait?: string;
   /** This page's address, for search engines' breadcrumb trail. */
   path?: string;
   /** What the page is about, for search engines (see lib/site.ts). */
@@ -74,7 +78,19 @@ export default function DetailPage({
                 <Scribble shape="underline" strokeWidth={4} className="absolute -bottom-3 left-0 h-4 w-[min(100%,18rem)]" />
               </h1>
               {subtitle && <div className="mt-6 text-lead text-muted">{subtitle}</div>}
-              {meta && <div className="mt-6 flex flex-wrap items-center gap-2.5">{meta}</div>}
+              {(meta || trait) && (
+                <div className="mt-6 flex flex-wrap items-center gap-2.5">
+                  {trait && (
+                    <Link
+                      href={TRAIT_TARGETS[trait] ?? back.href}
+                      className="inline-flex items-center rounded-sm border-2 border-accent bg-accent px-2.5 py-1 font-mono text-[0.7rem] tracking-wide text-white hover:bg-accent-dark"
+                    >
+                      {trait}
+                    </Link>
+                  )}
+                  {meta}
+                </div>
+              )}
             </header>
 
             <div className="enter relative bg-paper px-6 py-9 shadow-[0_24px_50px_var(--shadow-color)] md:px-12 md:py-12" style={{ ["--enter-delay" as string]: "160ms" }}>

@@ -4,7 +4,7 @@ import { HeroSkeleton, SectionSkeleton } from "@/components/skeletons/SiteSkelet
 
 export default function Loading() {
   return (
-    <SiteLoading label="Loading Interdisciplinary…">
+    <SiteLoading label="Loading Rhythm and Words…">
       <div className="pt-24">
         <HeroSkeleton art="record" />
         <SectionSkeleton>

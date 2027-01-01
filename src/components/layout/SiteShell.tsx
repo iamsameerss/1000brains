@@ -12,7 +12,7 @@ export default async function SiteShell({ children }: { children: React.ReactNod
       <ScrollProgress />
       <Navbar navigation={navigation} settings={settings} />
       {children}
-      <Footer navigation={navigation} settings={settings} portfolio={home.portfolio.items ?? []} />
+      <Footer navigation={navigation} settings={settings} doors={home.doors.items ?? []} />
     </>
   );
 }

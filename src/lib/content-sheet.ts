@@ -57,7 +57,7 @@ export const CONTENT_TABS: Tab[] = [
   {
     collection: "films",
     name: "Films",
-    where: "Visual Narrative → Films",
+    where: "Create → Films",
     columns: [
       { key: "title", header: "Title", kind: "text", required: true, width: 30, hint: "The film's name.", example: "Fun with science" },
       {
@@ -121,7 +121,7 @@ export const CONTENT_TABS: Tab[] = [
   {
     collection: "projects",
     name: "Projects",
-    where: "Visual Narrative → Design & Animation, 3D Visualization and Calligraphy",
+    where: "Create → Design & Animation, 3D Visualization and Calligraphy",
     columns: [
       { key: "title", header: "Title", kind: "text", required: true, width: 30, hint: "Its name, shown under the picture.", example: "Mauli, Mauli: the Wari on jute" },
       {
@@ -161,7 +161,7 @@ export const CONTENT_TABS: Tab[] = [
   {
     collection: "talks",
     name: "Talks",
-    where: "Interdisciplinary → Talks",
+    where: "Teach → Talks",
     columns: [
       { key: "title", header: "Title of the talk", kind: "text", required: true, width: 34, hint: "As it was announced.", example: "AI in education" },
       {
@@ -213,7 +213,7 @@ export const CONTENT_TABS: Tab[] = [
   {
     collection: "research",
     name: "Research",
-    where: "EdTech Lab → Research",
+    where: "Research → Papers",
     columns: [
       {
         key: "title",
@@ -264,7 +264,7 @@ export const CONTENT_TABS: Tab[] = [
   {
     collection: "courses",
     name: "Courses",
-    where: "Global Classroom → MOOCs",
+    where: "Teach → MOOCs",
     columns: [
       { key: "title", header: "Course title", kind: "text", required: true, width: 36, hint: "As it is listed on the platform.", example: "Designing Learner Centric MOOCs" },
       {
@@ -300,7 +300,7 @@ export const CONTENT_TABS: Tab[] = [
   {
     collection: "testimonials",
     name: "Testimonials",
-    where: "Global Classroom → Learner Voices",
+    where: "Teach → Learner Voices",
     columns: [
       {
         key: "content",

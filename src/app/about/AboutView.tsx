@@ -2,15 +2,13 @@
 
 // About in the studio style: a polaroid portrait, the bio typed on a sheet of
 // paper, the journey pencilled down a line, recognitions as certificates,
-// scholars on name tags, student projects clipped together and the contact
-// form as a letter on ruled paper.
+// and the contact form as a letter on ruled paper.
 import { useState } from "react";
-import { ArrowUpRight, Download, Globe, Mail, MapPin, Paperclip, Send, User } from "lucide-react";
+import { ArrowUpRight, Download, Globe, Mail, MapPin, Send, User } from "lucide-react";
 import type { ISiteSettings, Serialized } from "@/types";
 import type { PageBlocks } from "@/lib/page-content";
 import { CODED_EMAILS } from "@/lib/coded-email";
 import { cn } from "@/lib/utils";
-import { TRIO_GRID, trioCell } from "@/lib/last-row";
 import { stackInto } from "@/lib/stack";
 import RichText from "@/components/ui/RichText";
 import DynamicIcon from "@/components/ui/DynamicIcon";
@@ -19,11 +17,9 @@ import { Button } from "@/components/ui/button";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { PageHero } from "@/components/studio/PageHero";
 import { SectionHead } from "@/components/studio/SectionHead";
-import { ShowMore } from "@/components/studio/ShowMore";
 import { HandNote } from "@/components/studio/HandNote";
 import { Scribble } from "@/components/studio/Scribble";
 
-const PROJECTS_SHOWN = 6;
 const TILT = [-1.4, 1, -0.7, 1.3, -1, 0.6];
 
 /** A text field written on a ruled line. */
@@ -48,18 +44,14 @@ function Polaroid({ image, name, subtitle }: { image: string; name: string; subt
 }
 
 export default function AboutView({ settings, content }: { settings: Serialized<ISiteSettings> | null; content: PageBlocks }) {
-  const { hero, journey, recognitions, scholars, projects, contact } = content;
+  const { hero, journey, recognitions, contact } = content;
   const recognitionGroups = (recognitions?.items ?? []).filter((group) => group.title || group.text);
-  const projectItems = projects?.items ?? [];
-  const [showAllProjects, setShowAllProjects] = useState(false);
-  const visibleProjects = showAllProjects ? projectItems : projectItems.slice(0, PROJECTS_SHOWN);
   const milestones = journey.items ?? [];
   const [formState, setFormState] = useState({ name: "", email: "", subject: "", message: "", website: "" });
   const [formError, setFormError] = useState("");
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  const scholarsList = settings?.phdScholars ?? [];
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -228,73 +220,6 @@ export default function AboutView({ settings, content }: { settings: Serialized<
                 </div>
               ))}
             </ScrollReveal>
-          </div>
-        </section>
-      )}
-
-      {/* PhD scholars: name tags */}
-      {scholarsList.length > 0 && (
-        <section className="relative py-14 md:py-20">
-          <div aria-hidden className="bg-dots absolute inset-0 opacity-50" />
-          <div className="section-container relative">
-            <SectionHead label="The lab family" title={scholars.title} highlight={scholars.highlight} subtitle={scholars.subtitle} />
-            <ScrollReveal stagger={0.08} className={cn("gap-8", scholarsList.length === 4 ? "grid sm:grid-cols-2 lg:grid-cols-4" : TRIO_GRID)}>
-              {scholarsList.map((scholar, i) => (
-                <article
-                  key={scholar.name || i}
-                  data-reveal
-                  className={cn(
-                    "flex flex-col overflow-hidden rounded-xl bg-paper shadow-[0_14px_34px_var(--shadow-color)] transition-transform duration-300 hover:rotate-0!",
-                    scholarsList.length !== 4 && trioCell(i, scholarsList.length),
-                  )}
-                  style={{ rotate: `${TILT[(i + 2) % TILT.length]}deg` }}
-                >
-                  <div className="bg-accent px-5 pt-3 pb-2 text-center text-white">
-                    <p className="font-heading text-3xl leading-none font-black tracking-wider uppercase">Hello</p>
-                    <p className="font-mono text-[0.6rem] tracking-[0.3em] uppercase opacity-85">my name is</p>
-                  </div>
-                  <div className="flex-1 px-5 pt-4 pb-5 text-center">
-                    <p className="font-hand text-[2.1rem] leading-tight font-bold text-ink">{scholar.name}</p>
-                    {scholar.institution && <p className="mt-1 font-mono text-[0.65rem] tracking-[0.15em] text-accent uppercase">{scholar.institution}</p>}
-                    {scholar.topic && <p className="mt-3 text-sm leading-relaxed text-muted">{scholar.topic}</p>}
-                  </div>
-                  <div className="h-2 bg-accent" />
-                </article>
-              ))}
-            </ScrollReveal>
-          </div>
-        </section>
-      )}
-
-      {/* Student projects: sheets clipped together */}
-      {projectItems.length > 0 && (
-        <section className="py-14 md:py-20">
-          <div className="section-container">
-            <SectionHead label="From the students" title={projects.title} highlight={projects.highlight} subtitle={projects.subtitle} />
-            <ScrollReveal stagger={0.05} className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-              {visibleProjects.map((project, i) => (
-                <article
-                  key={`${project.title}-${i}`}
-                  data-reveal
-                  className="group relative flex flex-col bg-paper p-6 pt-8 shadow-[0_12px_30px_var(--shadow-color)] transition-transform duration-300 hover:-translate-y-1 hover:rotate-0!"
-                  style={{ rotate: `${TILT[i % TILT.length] * 0.6}deg` }}
-                >
-                  <Paperclip aria-hidden className="absolute -top-4 left-6 size-9 -rotate-12 text-muted" strokeWidth={1.5} />
-                  {project.meta && <p className="font-mono text-[0.62rem] tracking-[0.2em] text-accent uppercase">{project.meta}</p>}
-                  <h3 className="mt-2 font-heading text-lg leading-snug font-semibold text-heading">{project.title}</h3>
-                  {project.text && <p className="mt-2 text-sm leading-relaxed whitespace-pre-line text-muted">{project.text}</p>}
-                  {project.link && (
-                    <a href={project.link} target="_blank" rel="noopener noreferrer" className="mt-auto inline-flex w-fit items-center gap-1 pt-4 font-hand text-xl text-accent">
-                      see the project
-                      <ArrowUpRight className="size-4" />
-                    </a>
-                  )}
-                </article>
-              ))}
-            </ScrollReveal>
-            {projectItems.length > PROJECTS_SHOWN && (
-              <ShowMore expanded={showAllProjects} total={projectItems.length} onToggle={() => setShowAllProjects((v) => !v)} />
-            )}
           </div>
         </section>
       )}

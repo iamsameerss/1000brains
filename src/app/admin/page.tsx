@@ -11,11 +11,11 @@ import { Bone, Loading } from "@/components/admin/kit/skeletons";
 
 const SITE_MAP: { page: string; href: string; edits: { label: string; href: string }[] }[] = [
   { page: "Home", href: "/", edits: [{ label: "Home traits", href: "/admin/traits" }, { label: "Profile (name, intro, numbers)", href: "/admin/settings" }, { label: "Page text → Home", href: "/admin/page-text?page=home" }] },
-  { page: "Visual Narrative", href: "/visual-narrative", edits: [{ label: "Films", href: "/admin/films" }, { label: "Projects", href: "/admin/projects" }, { label: "Page text", href: "/admin/page-text?page=visual-narrative" }] },
-  { page: "EdTech Lab", href: "/edtech-lab", edits: [{ label: "Research papers", href: "/admin/research" }, { label: "Page text (LCM, Society, workshops)", href: "/admin/page-text?page=edtech-lab" }] },
-  { page: "Global Classroom", href: "/global-classroom", edits: [{ label: "Courses", href: "/admin/courses" }, { label: "Testimonials", href: "/admin/testimonials" }, { label: "Page text", href: "/admin/page-text?page=global-classroom" }] },
-  { page: "Interdisciplinary", href: "/interdisciplinary", edits: [{ label: "Talks", href: "/admin/talks" }, { label: "Page text (percussion, intersections)", href: "/admin/page-text?page=interdisciplinary" }] },
-  { page: "Blog", href: "/blog", edits: [{ label: "Posts come from WordPress by themselves", href: "" }, { label: "Page text", href: "/admin/page-text?page=blog" }] },
+  { page: "Create", href: "/visual-narrative", edits: [{ label: "Films", href: "/admin/films" }, { label: "Projects", href: "/admin/projects" }, { label: "Page text", href: "/admin/page-text?page=visual-narrative" }] },
+  { page: "Research", href: "/edtech-lab", edits: [{ label: "Research papers", href: "/admin/research" }, { label: "Page text (LCM, Society, workshops)", href: "/admin/page-text?page=edtech-lab" }] },
+  { page: "Teach", href: "/global-classroom", edits: [{ label: "Courses", href: "/admin/courses" }, { label: "Talks", href: "/admin/talks" }, { label: "Testimonials", href: "/admin/testimonials" }, { label: "Page text", href: "/admin/page-text?page=global-classroom" }] },
+  { page: "Rhythm and Words", href: "/interdisciplinary", edits: [{ label: "Page text (percussion, intersections, talks heading)", href: "/admin/page-text?page=interdisciplinary" }] },
+  { page: "Journal", href: "/blog", edits: [{ label: "Posts come from WordPress by themselves", href: "" }, { label: "Page text", href: "/admin/page-text?page=blog" }] },
   { page: "About", href: "/about", edits: [{ label: "Profile (bio, photo, CV, scholars)", href: "/admin/settings" }, { label: "Page text (journey, awards, projects)", href: "/admin/page-text?page=about" }] },
   { page: "Menu & footer", href: "/", edits: [{ label: "Menu", href: "/admin/navigation" }, { label: "Contact & social links", href: "/admin/settings#contact" }] },
 ];

@@ -165,7 +165,7 @@ export const TRAITS: ITrait[] = [
   { id: 3, name: "Animator", description: "3D visualization, ZICA-trained", icon: "Box" },
   { id: 4, name: "EdTech Researcher", description: "ICSSR-funded research, augmented podcasts", icon: "FlaskConical" },
   { id: 5, name: "Professor", description: "Professor of Practice in Design at IIT Gandhinagar", icon: "GraduationCap" },
-  { id: 6, name: "Blogger", description: "1000 Brains blog — 176,181+ total visits", icon: "PenTool" },
+  { id: 6, name: "Blogger", description: "1000 Brains blog, stories and ideas since the beginning", icon: "PenTool" },
   { id: 7, name: "Speaker", description: "Design thinking keynotes & workshops", icon: "Mic" },
   { id: 8, name: "Percussionist", description: "Rhythmic patterns intersecting design", icon: "Music" },
   { id: 9, name: "Ideator", description: "Creative chaos and concept ideation", icon: "Lightbulb" },
@@ -191,12 +191,13 @@ export interface INavItem {
   href: string;
 }
 
-/** The menu when none is saved. No Home link: the logo goes there. */
+/** The menu when none is saved, by what visitors want. No Home link: the logo goes there. */
 export const NAV_ITEMS: INavItem[] = [
-  { label: "Visual Narrative", href: "/visual-narrative" },
-  { label: "EdTech Lab", href: "/edtech-lab" },
-  { label: "Global Classroom", href: "/global-classroom" },
-  { label: "Interdisciplinary", href: "/interdisciplinary" },
+  { label: "Create", href: "/visual-narrative" },
+  { label: "Teach", href: "/global-classroom" },
+  { label: "Research", href: "/edtech-lab" },
+  { label: "Rhythm and Words", href: "/interdisciplinary" },
+  { label: "Journal", href: "/blog" },
   { label: "About", href: "/about" },
 ];
 
@@ -204,9 +205,9 @@ export const NAV_ITEMS: INavItem[] = [
 export const NAV_HINTS: Record<string, string> = {
   "/": "start here",
   "/visual-narrative": "films, design, 3D",
-  "/edtech-lab": "research",
-  "/global-classroom": "online courses",
-  "/interdisciplinary": "talks and rhythm",
+  "/global-classroom": "courses, talks",
+  "/edtech-lab": "papers, scholars",
+  "/interdisciplinary": "tabla, ideas, writing",
   "/blog": "stories",
   "/about": "bio, contact",
 };

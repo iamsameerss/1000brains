@@ -3,7 +3,7 @@ import { CardGridSkeleton, HeroSkeleton, SectionSkeleton } from "@/components/sk
 
 export default function Loading() {
   return (
-    <SiteLoading label="Loading EdTech Lab…">
+    <SiteLoading label="Loading Research…">
       <div className="pt-24">
         <HeroSkeleton art="board" />
         <SectionSkeleton className="bg-surface-alt">

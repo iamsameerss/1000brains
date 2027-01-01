@@ -64,11 +64,11 @@ export async function GET() {
     "",
     ...section("Main pages", [
       line("About", "/about", "biography, curriculum vitae, awards and the contact form"),
-      line("Visual Narrative", "/visual-narrative", "films, design, 3D visualization and calligraphy"),
-      line("EdTech Lab", "/edtech-lab", "research papers and educational-technology projects"),
-      line("Global Classroom", "/global-classroom", "online courses (MOOCs) and what learners say"),
-      line("Interdisciplinary", "/interdisciplinary", "talks, workshops, percussion and ideation"),
-      line("Blog", "/blog", "posts from his 1000 Brains blog"),
+      line("Create", "/visual-narrative", "films, design, 3D visualization and calligraphy"),
+      line("Teach", "/global-classroom", "online courses (MOOCs), talks with slides, workshops and students' work"),
+      line("Research", "/edtech-lab", "research papers, learner-centric MOOC design and PhD scholars"),
+      line("Rhythm and Words", "/interdisciplinary", "tabla, ideas and writing"),
+      line("Journal", "/blog", "posts from his 1000 Brains blog"),
       line("Contact", "/about#contact"),
     ]),
     ...section(

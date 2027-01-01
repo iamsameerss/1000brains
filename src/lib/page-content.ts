@@ -65,6 +65,40 @@ export const PAGE_DEFS: PageDef[] = [
     path: "/",
     blocks: [
       {
+        key: "intro",
+        label: "Introduction under the name",
+        fields: { subtitle: "Introduction line" },
+        defaults: { subtitle: "A designer who teaches, and a maker who never stopped learning." },
+      },
+      {
+        key: "doors",
+        label: "Four doors",
+        help: "The four large cards under the introduction. Also the first column of links in the footer.",
+        fields: HEADING,
+        items: {
+          label: "Door",
+          fields: { title: "Title", text: "Description", meta: "Tags (comma separated)", link: "Link (e.g. /edtech-lab)", icon: "Icon" },
+        },
+        defaults: {
+          title: "Where would you like to",
+          highlight: "start?",
+          subtitle: "Four doors into the studio",
+          items: [
+            { title: "See my work", text: "Films, animation, design and calligraphy", meta: "Designer, Film-maker, Animator, Calligrapher", link: "/visual-narrative", icon: "Film" },
+            { title: "Learn with me", text: "Online courses, slides and workshops", meta: "Courses, Talks and slides, Workshops", link: "/global-classroom", icon: "GraduationCap" },
+            { title: "Invite me to speak", text: "Keynotes, workshops, panels and guest lectures", meta: "AI in education, Learner-centric MOOCs, Animation and film", link: "/about#contact", icon: "Mic" },
+            { title: "Read my stories", text: "What I am doing, seeing and thinking now", meta: "Travel, Teaching, Films, People", link: "/blog", icon: "PenTool" },
+          ],
+        },
+      },
+      {
+        key: "latest",
+        label: "Latest posts",
+        help: "The three newest posts come from the WordPress blog automatically.",
+        fields: HEADING,
+        defaults: { title: "Latest from the", highlight: "Journal", subtitle: "What I have been up to" },
+      },
+      {
         key: "traits",
         label: "Traits section",
         help: "The traits themselves are edited under Home traits.",
@@ -77,7 +111,8 @@ export const PAGE_DEFS: PageDef[] = [
       },
       {
         key: "portfolio",
-        label: "Portfolio cards",
+        label: "Portfolio cards (not shown now)",
+        help: "The four doors took the place of these cards.",
         fields: HEADING,
         items: {
           label: "Card",
@@ -110,7 +145,7 @@ export const PAGE_DEFS: PageDef[] = [
   },
   {
     key: "visual-narrative",
-    label: "Visual Narrative",
+    label: "Create",
     path: "/visual-narrative",
     blocks: [
       {
@@ -118,7 +153,7 @@ export const PAGE_DEFS: PageDef[] = [
         label: "Page header",
         fields: HERO,
         defaults: {
-          eyebrow: "Animator · Film-maker · Designer · Calligrapher",
+          eyebrow: "Create · Designer · Film-maker · Animator · Calligrapher",
           title: "Visual Narrative",
           highlight: "& Design",
           subtitle:
@@ -129,7 +164,7 @@ export const PAGE_DEFS: PageDef[] = [
   },
   {
     key: "edtech-lab",
-    label: "EdTech Lab",
+    label: "Research",
     path: "/edtech-lab",
     blocks: [
       {
@@ -137,7 +172,7 @@ export const PAGE_DEFS: PageDef[] = [
         label: "Page header",
         fields: HERO,
         defaults: {
-          eyebrow: "EdTech Researcher · Professor",
+          eyebrow: "Research · EdTech Researcher",
           title: "EdTech & Pedagogy",
           highlight: "Lab",
           subtitle:
@@ -174,7 +209,7 @@ export const PAGE_DEFS: PageDef[] = [
       {
         key: "workshops",
         label: "Active Learning workshops",
-        help: "Hidden on the site until it has an introduction or at least one workshop.",
+        help: "Shown on the Teach page. Hidden on the site until it has an introduction or at least one workshop.",
         fields: { ...HEADING, body: "Introduction" },
         items: {
           label: "Workshop",
@@ -193,7 +228,7 @@ export const PAGE_DEFS: PageDef[] = [
   },
   {
     key: "global-classroom",
-    label: "Global Classroom",
+    label: "Teach",
     path: "/global-classroom",
     blocks: [
       {
@@ -201,7 +236,7 @@ export const PAGE_DEFS: PageDef[] = [
         label: "Page header",
         fields: HERO,
         defaults: {
-          eyebrow: "Professor · Speaker · Mentor",
+          eyebrow: "Teach · Professor · Speaker",
           title: "The Global",
           highlight: "Classroom",
           subtitle:
@@ -226,7 +261,7 @@ export const PAGE_DEFS: PageDef[] = [
   },
   {
     key: "blog",
-    label: "Blog",
+    label: "Journal",
     path: "/blog",
     blocks: [
       {
@@ -237,7 +272,7 @@ export const PAGE_DEFS: PageDef[] = [
         defaults: {
           eyebrow: "1000 Brains",
           title: "The",
-          highlight: "Blog",
+          highlight: "Journal",
           subtitle: "Thoughts, reflections and stories on learning, design, films and everything in between.",
         },
       },
@@ -245,7 +280,7 @@ export const PAGE_DEFS: PageDef[] = [
   },
   {
     key: "interdisciplinary",
-    label: "Interdisciplinary",
+    label: "Rhythm and Words",
     path: "/interdisciplinary",
     blocks: [
       {
@@ -253,9 +288,9 @@ export const PAGE_DEFS: PageDef[] = [
         label: "Page header",
         fields: HERO,
         defaults: {
-          eyebrow: "Percussionist · Ideator · Speaker · Designer",
-          title: "Interdisciplinary",
-          highlight: "Expression",
+          eyebrow: "Percussionist · Blogger · Ideator",
+          title: "Rhythm",
+          highlight: "and Words",
           subtitle: "Where art meets science, rhythm meets design, and creative chaos becomes structured innovation.",
         },
       },
@@ -288,16 +323,23 @@ export const PAGE_DEFS: PageDef[] = [
         },
       },
       {
+        key: "writing",
+        label: "Writing section",
+        help: "The three newest posts come from the WordPress blog automatically.",
+        fields: HEADING,
+        defaults: { title: "The", highlight: "Writing", subtitle: "Stories and reflections, in English and Marathi" },
+      },
+      {
         key: "talks",
         label: "Talks section",
-        help: "Talks are edited under Talks.",
+        help: "Shown on the Teach page. Talks are edited under Talks.",
         fields: HEADING,
         defaults: { title: "Speaking &", highlight: "Workshops", subtitle: "Design thinking keynotes, workshops, and guest lectures" },
       },
       {
         key: "archive",
         label: "Earlier presentations",
-        help: "Shown below the talks. Hidden on the site while the list is empty.",
+        help: "Shown below the talks on the Teach page. Hidden on the site while the list is empty.",
         fields: { title: "Heading", body: "List of presentations" },
         defaults: { title: "Earlier presentations", body: "" },
       },
@@ -348,14 +390,14 @@ export const PAGE_DEFS: PageDef[] = [
       {
         key: "scholars",
         label: "PhD scholars section",
-        help: "The scholars themselves are edited under Profile & settings → PhD scholars.",
+        help: "Shown on the Research page. The scholars themselves are edited under Profile & settings → PhD scholars.",
         fields: HEADING,
         defaults: { title: "PhD", highlight: "Scholars", subtitle: "Guiding the next generation of researchers" },
       },
       {
         key: "projects",
         label: "Student projects",
-        help: "Hidden on the site until it has at least one project.",
+        help: "Shown on the Teach page. Hidden on the site until it has at least one project.",
         fields: HEADING,
         items: {
           label: "Project",

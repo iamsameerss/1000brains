@@ -17,11 +17,11 @@ import { TRAIT_TARGETS } from "@/lib/traits";
  */
 const DEFAULT_NAV = [
   { label: "Home", href: "/", order: 0, active: false },
-  { label: "Visual Narrative", href: "/visual-narrative", order: 1, active: true },
-  { label: "EdTech Lab", href: "/edtech-lab", order: 2, active: true },
-  { label: "Global Classroom", href: "/global-classroom", order: 3, active: true },
-  { label: "Interdisciplinary", href: "/interdisciplinary", order: 4, active: true },
-  { label: "Blog", href: "/blog", order: 5, active: true },
+  { label: "Create", href: "/visual-narrative", order: 1, active: true },
+  { label: "Teach", href: "/global-classroom", order: 2, active: true },
+  { label: "Research", href: "/edtech-lab", order: 3, active: true },
+  { label: "Rhythm and Words", href: "/interdisciplinary", order: 4, active: true },
+  { label: "Journal", href: "/blog", order: 5, active: true },
   { label: "About", href: "/about", order: 6, active: true },
 ];
 
@@ -31,7 +31,7 @@ const DEFAULT_TRAITS = [
   { name: "Animator", description: "3D visualization, ZICA-trained", icon: "Box", targetUrl: TRAIT_TARGETS["Animator"], order: 2 },
   { name: "EdTech Researcher", description: "ICSSR-funded research, augmented podcasts", icon: "FlaskConical", targetUrl: TRAIT_TARGETS["EdTech Researcher"], order: 3 },
   { name: "Professor", description: "Professor of Practice in Design at IIT Gandhinagar", icon: "GraduationCap", targetUrl: TRAIT_TARGETS["Professor"], order: 4 },
-  { name: "Blogger", description: "1000 Brains blog — 176,181+ total visits", icon: "PenTool", targetUrl: TRAIT_TARGETS["Blogger"], order: 5 },
+  { name: "Blogger", description: "1000 Brains blog, stories and ideas since the beginning", icon: "PenTool", targetUrl: TRAIT_TARGETS["Blogger"], order: 5 },
   { name: "Speaker", description: "Design thinking keynotes & workshops", icon: "Mic", targetUrl: TRAIT_TARGETS["Speaker"], order: 6 },
   { name: "Percussionist", description: "Rhythmic patterns intersecting design", icon: "Music", targetUrl: TRAIT_TARGETS["Percussionist"], order: 7 },
   { name: "Ideator", description: "Creative chaos and concept ideation", icon: "Lightbulb", targetUrl: TRAIT_TARGETS["Ideator"], order: 8 },

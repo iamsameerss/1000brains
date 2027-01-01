@@ -3,7 +3,7 @@ import { HeroSkeleton, SectionSkeleton, WideCardsSkeleton } from "@/components/s
 
 export default function Loading() {
   return (
-    <SiteLoading label="Loading Global Classroom…">
+    <SiteLoading label="Loading Teach…">
       <div className="pt-24">
         <HeroSkeleton art="board" />
         <SectionSkeleton>

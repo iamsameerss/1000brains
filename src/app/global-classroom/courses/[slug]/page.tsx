@@ -31,8 +31,9 @@ export default async function CoursePage({ params }: Props) {
 
   return (
     <DetailPage
+      trait="Professor"
       crumbs={[
-        { label: "Global Classroom", href: "/global-classroom" },
+        { label: "Teach", href: "/global-classroom" },
         { label: "Courses", href: "/global-classroom#courses" },
       ]}
       path={itemPath.course(course.slug)}

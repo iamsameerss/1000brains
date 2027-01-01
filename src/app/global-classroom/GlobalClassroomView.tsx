@@ -1,10 +1,10 @@
 // The Global Classroom in the studio style: the numbers chalked on a board,
-// each MOOC as a page from a lesson notebook and the learners' words on
-// sticky notes. Server-rendered; the counts count up once on screen.
+// each MOOC as a page from a lesson notebook, talks, workshops, students' work
+// and the learners' words on sticky notes. Server-rendered; the counts count up once on screen.
 import Link from "next/link";
 import { ArrowUpRight, GraduationCap } from "lucide-react";
-import type { ICourse, ISiteSettings, ITestimonial, Serialized } from "@/types";
-import type { PageBlocks } from "@/lib/page-content";
+import type { ICourse, ISiteSettings, ITalk, ITestimonial, Serialized } from "@/types";
+import type { PageBlock, PageBlocks } from "@/lib/page-content";
 import { itemPath } from "@/lib/items";
 import { cn, formatNumber } from "@/lib/utils";
 import { PAIR_GRID, pairCell } from "@/lib/last-row";
@@ -17,6 +17,9 @@ import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { PageHero } from "@/components/studio/PageHero";
 import { SectionHead } from "@/components/studio/SectionHead";
 import { HandNote } from "@/components/studio/HandNote";
+import { StudentProjectsSection } from "@/components/sections/StudentProjectsSection";
+import { TalksSection } from "@/components/sections/TalksSection";
+import { WorkshopsSection } from "@/components/sections/WorkshopsSection";
 
 const PLATFORM_INK: Record<string, string> = {
   NPTEL: "text-blue-700 dark:text-blue-400",
@@ -67,11 +70,21 @@ export default function GlobalClassroomView({
   testimonials,
   content,
   settings,
+  talks,
+  talksHeading,
+  archive,
+  workshops,
+  studentProjects,
 }: {
   courses: Serialized<ICourse>[];
   testimonials: Serialized<ITestimonial>[];
   content: PageBlocks;
   settings: Serialized<ISiteSettings> | null;
+  talks: Serialized<ITalk>[];
+  talksHeading: PageBlock;
+  archive: PageBlock;
+  workshops: PageBlock;
+  studentProjects: PageBlock;
 }) {
   const { hero, courses: coursesHeading, testimonials: testimonialsHeading } = content;
   const stats = settings?.stats;
@@ -199,6 +212,10 @@ export default function GlobalClassroomView({
           </ScrollReveal>
         </div>
       </section>
+
+      <TalksSection talks={talks} heading={talksHeading} archive={archive} />
+      <WorkshopsSection workshops={workshops} />
+      <StudentProjectsSection projects={studentProjects} />
 
       {/* Learner voices: sticky notes on the wall */}
       <section className="relative py-14 md:py-20">

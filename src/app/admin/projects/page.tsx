@@ -40,8 +40,8 @@ const config: CollectionConfig<ProjectItem, Form> = {
   icon: Palette,
   group: "Portfolio",
   title: "Projects",
-  description: "Design, 3D and calligraphy work. The type decides which tab of Visual Narrative it appears under.",
-  siteLink: { label: "Visual Narrative", href: "/visual-narrative/design" },
+  description: "Design, 3D and calligraphy work. The type decides which tab of Create it appears under.",
+  siteLink: { label: "Create", href: "/visual-narrative/design" },
   itemLink: (p) => (p.slug ? `/visual-narrative/${tabForCategory(p.category)}/${p.slug}` : undefined),
   emptyHint: "Add a piece of design, 3D or calligraphy work with a few pictures of it.",
   blank: () => ({ published: true, title: "", category: "design", description: "", tools: [], images: [] }),
@@ -68,7 +68,7 @@ const config: CollectionConfig<ProjectItem, Form> = {
         <Field label="Title" required hint="Its name, shown under the picture and on its page." example="Jantar Mantar walkthrough">
           <TextInput value={form.title} onChange={(title) => set({ title })} maxLength={200} />
         </Field>
-        <Field label="Type of work" required hint="Decides the tab it appears under on Visual Narrative.">
+        <Field label="Type of work" required hint="Decides the tab it appears under on Create.">
           <ChoiceInput value={form.category} onChange={(category) => set({ category })} options={CATEGORIES} />
         </Field>
         <RichTextArea

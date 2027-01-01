@@ -1,16 +1,15 @@
 "use client";
 
 // The EdTech Lab in the studio style: the learning cycle drawn on a blueprint,
-// the Society pinned up as a memo, workshops on index cards and the research
-// filed in manila folders with a rubber stamp for their status.
+// the Society pinned up as a memo, the research filed in manila folders with a
+// rubber stamp for their status, and the PhD scholars on name tags.
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Users } from "lucide-react";
 import type { IResearch, Serialized } from "@/types";
-import type { PageBlocks } from "@/lib/page-content";
+import type { PageBlock, PageBlocks } from "@/lib/page-content";
 import { itemPath, paperLink } from "@/lib/items";
 import { cn } from "@/lib/utils";
-import { PAIR_GRID, pairCell } from "@/lib/last-row";
 import RichText from "@/components/ui/RichText";
 import DynamicIcon from "@/components/ui/DynamicIcon";
 import EmptyState from "@/components/ui/EmptyState";
@@ -19,26 +18,24 @@ import { PageHero } from "@/components/studio/PageHero";
 import { SectionHead } from "@/components/studio/SectionHead";
 import { ShowMore } from "@/components/studio/ShowMore";
 import { HandNote } from "@/components/studio/HandNote";
+import { ScholarsSection, type Scholar } from "@/components/sections/ScholarsSection";
 
 type ResearchItem = Serialized<IResearch>;
 
 const PAPERS_SHOWN = 9;
-const TILT = [-1.2, 0.8, -0.6, 1.1, -0.9, 0.5];
 const STAMP_TONE = {
   published: "text-emerald-700 dark:text-emerald-400",
   funded: "text-amber-700 dark:text-amber-400",
   ongoing: "text-blue-700 dark:text-blue-400",
 } as Record<string, string>;
 
-const isExternal = (link: string) => !link.startsWith("/");
-
 /** The header drawing: an engineering title block for the lab. */
-function TitleBlock({ papers, workshops, steps }: { papers: number; workshops: number; steps: number }) {
+function TitleBlock({ papers, scholars, steps }: { papers: number; scholars: number; steps: number }) {
   const rows = [
     ["Project", "The EdTech Lab"],
     ["Location", "IIT Gandhinagar"],
     ["Papers on file", String(papers)],
-    ["Workshops run", String(workshops)],
+    ["PhD scholars", String(scholars)],
     ["Cycle stages", String(steps)],
   ];
   return (
@@ -71,9 +68,18 @@ function TitleBlock({ papers, workshops, steps }: { papers: number; workshops: n
   );
 }
 
-export default function EdtechLabView({ research: researchList, content }: { research: ResearchItem[]; content: PageBlocks }) {
-  const { hero, lcm, society, workshops, research: researchHeading } = content;
-  const workshopItems = workshops?.items ?? [];
+export default function EdtechLabView({
+  research: researchList,
+  scholars,
+  scholarsHeading,
+  content,
+}: {
+  research: ResearchItem[];
+  scholars: Scholar[];
+  scholarsHeading: PageBlock;
+  content: PageBlocks;
+}) {
+  const { hero, lcm, society, research: researchHeading } = content;
   const lcmSteps = lcm.items ?? [];
   const [activeLCM, setActiveLCM] = useState(0);
   const [showAllPapers, setShowAllPapers] = useState(false);
@@ -83,7 +89,7 @@ export default function EdtechLabView({ research: researchList, content }: { res
   return (
     <main className="flex-1 pt-24">
       <PageHero eyebrow={hero.eyebrow} title={hero.title} highlight={hero.highlight} subtitle={hero.subtitle} sheet="Lab 02">
-        <TitleBlock papers={researchList.length} workshops={workshopItems.length} steps={lcmSteps.length} />
+        <TitleBlock papers={researchList.length} scholars={scholars.length} steps={lcmSteps.length} />
       </PageHero>
 
       {/* The learning cycle, on a blueprint */}
@@ -177,7 +183,7 @@ export default function EdtechLabView({ research: researchList, content }: { res
 
       {/* The EdTech Society: a memo pinned to the board */}
       {(society.title || society.body) && (
-        <section className="py-14 md:py-20">
+        <section id="society" className="scroll-mt-28 py-14 md:py-20">
           <div className="section-container">
             <ScrollReveal>
               <div className="relative mx-auto max-w-4xl -rotate-[0.8deg] bg-paper p-8 shadow-[0_24px_50px_var(--shadow-color)] md:p-12">
@@ -193,52 +199,6 @@ export default function EdtechLabView({ research: researchList, content }: { res
                   </div>
                 </div>
               </div>
-            </ScrollReveal>
-          </div>
-        </section>
-      )}
-
-      {/* Active learning workshops: index cards */}
-      {(workshopItems.length > 0 || workshops?.body) && (
-        <section className="relative py-14 md:py-20">
-          <div aria-hidden className="bg-dots absolute inset-0 opacity-50" />
-          <div className="section-container relative">
-            <SectionHead label="Workshops" title={workshops.title} highlight={workshops.highlight} subtitle={workshops.subtitle} />
-            {workshops.body && <RichText html={workshops.body} className="mb-12 max-w-3xl leading-relaxed text-muted" />}
-
-            <ScrollReveal stagger={0.07} className={cn("gap-8", PAIR_GRID)}>
-              {workshopItems.map((item, i) => (
-                <article
-                  key={item.title || i}
-                  data-reveal
-                  className={cn(
-                    "bg-ruled group relative flex flex-col bg-paper p-6 pt-5 shadow-[0_14px_34px_var(--shadow-color)] transition-transform duration-300 hover:rotate-0! md:p-8",
-                    pairCell(i, workshopItems.length),
-                  )}
-                  style={{ rotate: `${TILT[i % TILT.length]}deg`, ["--rule" as string]: "1.9rem" }}
-                >
-                  <span aria-hidden className="absolute inset-x-0 top-0 h-1.5 bg-accent/70" />
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="grid size-10 place-items-center rounded-full bg-accent/10 text-accent">
-                      <DynamicIcon name={item.icon || "Users"} className="size-5" />
-                    </span>
-                    {item.meta && <span className="font-mono text-[0.65rem] tracking-[0.15em] text-muted uppercase">{item.meta}</span>}
-                  </div>
-                  <h3 className="mt-4 font-hand text-[2rem] leading-none font-bold text-ink">{item.title}</h3>
-                  {item.text && <p className="mt-3 text-sm leading-[1.9rem] whitespace-pre-line text-muted">{item.text}</p>}
-                  {item.link && (
-                    <a
-                      href={item.link}
-                      target={isExternal(item.link) ? "_blank" : undefined}
-                      rel={isExternal(item.link) ? "noopener noreferrer" : undefined}
-                      className="mt-auto inline-flex w-fit items-center gap-1 pt-4 font-hand text-xl text-accent"
-                    >
-                      learn more
-                      <ArrowUpRight className="size-4" />
-                    </a>
-                  )}
-                </article>
-              ))}
             </ScrollReveal>
           </div>
         </section>
@@ -314,6 +274,8 @@ export default function EdtechLabView({ research: researchList, content }: { res
           )}
         </div>
       </section>
+
+      <ScholarsSection scholars={scholars} heading={scholarsHeading} />
     </main>
   );
 }

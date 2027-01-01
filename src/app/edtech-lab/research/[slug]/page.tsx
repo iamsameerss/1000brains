@@ -32,9 +32,10 @@ export default async function PaperPage({ params }: Props) {
 
   return (
     <DetailPage
+      trait="EdTech Researcher"
       crumbs={[
-        { label: "EdTech Lab", href: "/edtech-lab" },
-        { label: "Research", href: "/edtech-lab#research" },
+        { label: "Research", href: "/edtech-lab" },
+        { label: "Papers", href: "/edtech-lab#research" },
       ]}
       path={itemPath.paper(paper.slug)}
       jsonLd={workItem(paper.status === "published" ? "ScholarlyArticle" : "ResearchProject", {

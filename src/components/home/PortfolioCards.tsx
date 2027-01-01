@@ -1,6 +1,6 @@
-// The four portfolio areas, each drawn in its own medium: a clapperboard for
-// Visual Narrative, a blueprint for the EdTech Lab, a chalkboard for the Global
-// Classroom and a paper collage for Interdisciplinary. Titles, text and tags
+// The four doors into the site, each drawn in its own medium: a clapperboard for
+// the work, a chalkboard for teaching, a blueprint for invitations (and
+// research) and a paper collage for the stories. Titles, text and tags
 // come from the admin; the medium is picked from the card's link.
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
@@ -15,9 +15,9 @@ type Medium = "clapper" | "blueprint" | "chalk" | "collage";
 
 function mediumFor(link = "", index: number): Medium {
   if (link.startsWith("/visual-narrative")) return "clapper";
-  if (link.startsWith("/edtech-lab")) return "blueprint";
+  if (link.startsWith("/edtech-lab") || link.startsWith("/about")) return "blueprint";
   if (link.startsWith("/global-classroom")) return "chalk";
-  if (link.startsWith("/interdisciplinary")) return "collage";
+  if (link.startsWith("/interdisciplinary") || link.startsWith("/blog")) return "collage";
   return (["clapper", "blueprint", "chalk", "collage"] as const)[index % 4];
 }
 
@@ -54,7 +54,7 @@ function Clapper({ card, index }: { card: BlockItem; index: number }) {
   );
 }
 
-function Blueprint({ card }: { card: BlockItem }) {
+function Blueprint({ card, index }: { card: BlockItem; index: number }) {
   return (
     <div
       className="relative flex h-full flex-col overflow-hidden rounded-xl bg-blueprint p-6 text-white md:p-8"
@@ -76,7 +76,7 @@ function Blueprint({ card }: { card: BlockItem }) {
             <span className="h-px flex-1 bg-white/50" />
           </span>
         </div>
-        <p className="border border-white/40 px-2 py-1 font-mono text-[0.6rem] tracking-[0.2em] uppercase">Sheet 02 / Lab</p>
+        <p className="border border-white/40 px-2 py-1 font-mono text-[0.6rem] tracking-[0.2em] uppercase">Sheet {pad(index + 1)}</p>
       </div>
       <h3 className="mt-10 font-mono text-2xl font-bold tracking-tight text-white uppercase md:text-3xl">{card.title}</h3>
       {card.text && <p className="mt-2 font-hand text-2xl leading-tight text-white/80">— {card.text}</p>}
@@ -159,11 +159,11 @@ export default function PortfolioCards({ block }: { block: PageBlock }) {
   const cards = block.items ?? [];
 
   return (
-    <section id="portfolio" className="relative scroll-mt-24 py-14 md:py-20">
+    <section id="doors" className="relative scroll-mt-24 py-14 md:py-20">
       <div className="section-container">
         <div className="mb-16 flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-2xl">
-            <p className="mb-4 font-mono text-xs tracking-[0.25em] text-accent uppercase">Four rooms of the studio</p>
+            <p className="mb-4 font-mono text-xs tracking-[0.25em] text-accent uppercase">Start here</p>
             <InViewTitle text={block.title ?? ""} highlight={block.highlight} className="font-heading text-display font-bold text-heading" />
           </div>
           {block.subtitle && (
