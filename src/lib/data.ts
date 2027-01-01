@@ -145,6 +145,8 @@ export interface BlogPostSummary {
   url: string;
   /** The name of its category, when it has one. */
   category?: string;
+  /** Its place among all the posts: the first one ever written is 1. */
+  number?: number;
 }
 
 const formatPostDate = (date: Date | string) =>
@@ -277,8 +279,11 @@ export const getBlogPage = cache(async (page = 1, perPage = 12, category?: strin
       if (!res.ok) throw new Error(`WordPress returned ${res.status}`);
       const total = Number(res.headers.get("X-WP-Total") || 0);
       const slugOf = new Map(index?.map((post) => [post.id, post.categories[0]]));
-      const posts = ((await res.json()) as WpPostCard[]).map((post) => ({
+      // The index lists every post, newest first, so a post keeps its number in any category.
+      const numberOf = new Map(index?.map((post, i) => [post.id, index.length - i]));
+      const posts = ((await res.json()) as WpPostCard[]).map((post, i) => ({
         ...wpCard(post),
+        number: numberOf.get(post.id) ?? (inCategory ? undefined : total - (page - 1) * perPage - i),
         // Under a button, the card says that category even if the post has more.
         category: BLOG_CATEGORIES.find((c) => c.slug === (inCategory ? category : slugOf.get(post.id)))?.name,
       }));
@@ -307,7 +312,8 @@ async function savedBlogPage(page: number, perPage: number) {
     query<number>("saved posts count", 0, () => Post.countDocuments({ ...PUBLISHED, "source.link": { $exists: true } })),
   ]);
   return {
-    posts: posts.map((post) => ({
+    posts: posts.map((post, i) => ({
+      number: total > 0 ? total - (page - 1) * perPage - i : undefined,
       id: String(post._id),
       title: post.title,
       excerpt: post.excerpt ?? "",

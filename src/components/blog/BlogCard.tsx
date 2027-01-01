@@ -20,7 +20,7 @@ export default function BlogCard({ post, index = 0, className }: { post: BlogPos
         style={{ rotate: `${TILT[index % TILT.length]}deg`, ["--rule" as string]: "1.75rem" }}
       >
         <div className="flex items-baseline justify-between gap-3">
-          <span className="font-mono text-[0.6rem] tracking-[0.2em] text-muted uppercase">Entry № {String(index + 1).padStart(2, "0")}</span>
+          <span className="font-mono text-[0.6rem] tracking-[0.2em] text-muted uppercase">{post.number ? `Entry № ${post.number}` : "Entry"}</span>
           <time className="font-hand text-xl leading-none text-accent">{post.date}</time>
         </div>
         {post.coverImage ? (
