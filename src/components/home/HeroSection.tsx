@@ -1,7 +1,7 @@
 "use client";
 
 // The studio desk: his name written in ink (Devanagari, drawn stroke by stroke),
-// the English name with a hand-drawn underline, a rotating trait in his
+// the English name, a rotating trait in his
 // handwriting, and a pile of prints. The pile
 // has one print per trait and follows the rotating trait: when the trait
 // changes, its own top piece of work comes to the top of the pile.
@@ -92,7 +92,7 @@ export default function HeroSection({
             </text>
           </svg>
 
-          <h1 className="relative mt-5 font-heading text-hero font-normal text-heading">
+          <h1 className="mt-5 font-heading text-hero font-normal text-heading">
             {/* The Devanagari name drawn above, as text, for search engines and screen readers. */}
             <span lang="hi" className="sr-only">
               {NAME_DEVANAGARI} ·{" "}
@@ -100,17 +100,11 @@ export default function HeroSection({
             <span className="enter-text inline-block" style={delay(500)}>
               {title}
             </span>
-            <Scribble
-              shape="double"
-              delay={1600}
-              strokeWidth={3}
-              className="absolute -bottom-3 left-1/2 h-5 w-[min(100%,34rem)] -translate-x-1/2 lg:left-0 lg:translate-x-0"
-            />
           </h1>
 
           {/* Rotating trait, in the name's serif. All of them are read once to screen readers. */}
           <p
-            className="enter mt-8 flex items-baseline justify-center gap-[0.3em] font-heading text-[clamp(1.6rem,1.2rem+1.6vw,2.6rem)] leading-none font-normal lg:justify-start"
+            className="enter mt-5 flex items-baseline justify-center gap-[0.3em] font-heading text-[clamp(1.6rem,1.2rem+1.6vw,2.6rem)] leading-none font-normal lg:justify-start"
             style={delay(800)}
           >
             <span className="text-muted">the</span>
