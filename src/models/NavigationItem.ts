@@ -6,6 +6,7 @@ const NavigationItemSchema = new Schema<INavigationItem>(
   {
     label: { type: String, required: true },
     href: { type: String, required: true },
+    hint: { type: String, default: "" },
     order: { type: Number, default: 0 },
     active: { type: Boolean, default: true },
   },

@@ -19,7 +19,6 @@ import { PUBLISHED } from "@/lib/drafts";
 import { resolveBlocks, type PageBlocks } from "@/lib/page-content";
 import { decodeEntities, visitsIn, wordpressApiBase } from "@/lib/wordpress";
 import { toPlainText } from "@/lib/sanitize";
-import { TRAIT_TARGETS } from "@/lib/traits";
 import { truncate } from "@/lib/utils";
 import Page from "@/models/Page";
 import Post, { firstImage } from "@/models/Post";
@@ -47,7 +46,6 @@ import type {
   ITrait,
   Serialized,
 } from "@/types";
-import { NAV_ITEMS } from "@/types";
 
 /**
  * Convert Mongoose output into plain JSON (ObjectIds and Dates become
@@ -82,35 +80,12 @@ export const getNavigation = cache(async (): Promise<Serialized<INavigationItem>
   const items = await query<Serialized<INavigationItem>[]>("navigation", [], () =>
     NavigationItem.find().sort({ order: 1 }).lean()
   );
-  return withNewNames(items.filter((item) => item.active !== false));
+  return items.filter((item) => item.active !== false);
 });
 
-/** The menu's names before January 2027. */
-const OLD_NAMES: Record<string, string> = {
-  "/visual-narrative": "Visual Narrative",
-  "/edtech-lab": "EdTech Lab",
-  "/global-classroom": "Global Classroom",
-  "/interdisciplinary": "Interdisciplinary",
-  "/blog": "Blog",
-};
-
-/**
- * A menu saved with the old names gets the new names and order. Once it is
- * saved with new names in the admin, it shows exactly as saved.
- */
-function withNewNames(items: Serialized<INavigationItem>[]) {
-  if (!items.some((item) => OLD_NAMES[item.href] === item.label)) return items;
-  const place = (href: string) => NAV_ITEMS.findIndex((item) => item.href === href);
-  return items
-    .map((item) => (OLD_NAMES[item.href] === item.label ? { ...item, label: NAV_ITEMS[place(item.href)].label } : item))
-    .sort((a, b) => (place(a.href) < 0 || place(b.href) < 0 ? a.order - b.order : place(a.href) - place(b.href)));
-}
-
-export const getTraits = cache(async () => {
-  const traits = await query<Serialized<ITrait>[]>("traits", [], () => Trait.find().sort({ order: 1 }).lean());
-  // The talks moved to the Teach page.
-  return traits.map((trait) => (trait.targetUrl === "/interdisciplinary#talks" ? { ...trait, targetUrl: TRAIT_TARGETS.Speaker } : trait));
-});
+export const getTraits = cache(() =>
+  query<Serialized<ITrait>[]>("traits", [], () => Trait.find().sort({ order: 1 }).lean())
+);
 
 export const getFilms = cache(() =>
   query<Serialized<IFilm>[]>("films", [], () => Film.find(PUBLISHED).sort({ order: 1, createdAt: -1 }).lean())

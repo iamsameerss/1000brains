@@ -17,12 +17,12 @@ import { TRAIT_TARGETS } from "@/lib/traits";
  */
 const DEFAULT_NAV = [
   { label: "Home", href: "/", order: 0, active: false },
-  { label: "Create", href: "/visual-narrative", order: 1, active: true },
-  { label: "Teach", href: "/global-classroom", order: 2, active: true },
-  { label: "Research", href: "/edtech-lab", order: 3, active: true },
-  { label: "Rhythm and Words", href: "/interdisciplinary", order: 4, active: true },
-  { label: "Journal", href: "/blog", order: 5, active: true },
-  { label: "About", href: "/about", order: 6, active: true },
+  { label: "Create", href: "/visual-narrative", hint: "films, design, 3D", order: 1, active: true },
+  { label: "Teach", href: "/global-classroom", hint: "courses, talks", order: 2, active: true },
+  { label: "Research", href: "/edtech-lab", hint: "papers, scholars", order: 3, active: true },
+  { label: "Rhythm and Words", href: "/interdisciplinary", hint: "tabla, ideas, writing", order: 4, active: true },
+  { label: "Journal", href: "/blog", hint: "stories", order: 5, active: true },
+  { label: "About", href: "/about", hint: "bio, contact", order: 6, active: true },
 ];
 
 const DEFAULT_TRAITS = [

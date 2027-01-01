@@ -9,7 +9,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight, Menu } from "lucide-react";
-import { NAV_HINTS, NAV_ITEMS, type INavigationItem } from "@/types";
+import { NAV_ITEMS, type INavigationItem } from "@/types";
 import { cn } from "@/lib/utils";
 import { SPRING } from "@/components/motion/tokens";
 import { ThemeSwitch } from "@/components/layout/ThemeSwitch";
@@ -89,9 +89,9 @@ export default function Navbar({ navigation, settings }: { navigation: INavigati
                     )}
                   >
                     {item.label}
-                    {NAV_HINTS[item.href] && (
+                    {item.hint && (
                       <span className={cn("hidden text-[0.7rem] leading-none font-normal xl:block", active ? "text-accent" : "text-foreground/60")}>
-                        {NAV_HINTS[item.href]}
+                        {item.hint}
                       </span>
                     )}
                     {highlighted === item.href && (
@@ -146,8 +146,8 @@ export default function Navbar({ navigation, settings }: { navigation: INavigati
                                 {String(i + 1).padStart(2, "0")}
                               </span>
                               {item.label}
-                              {NAV_HINTS[item.href] && (
-                                <span className="mt-2 ml-7 block text-sm leading-none font-normal tracking-normal text-foreground/60">{NAV_HINTS[item.href]}</span>
+                              {item.hint && (
+                                <span className="mt-2 ml-7 block text-sm leading-none font-normal tracking-normal text-foreground/60">{item.hint}</span>
                               )}
                             </span>
                             <ArrowUpRight className="size-6 opacity-40 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />

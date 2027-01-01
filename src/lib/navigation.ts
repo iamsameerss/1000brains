@@ -1,6 +1,6 @@
 import type { INavigationItem } from "@/types";
 
-type NavFields = Partial<Pick<INavigationItem, "label" | "href" | "order" | "active">>;
+type NavFields = Partial<Pick<INavigationItem, "label" | "href" | "hint" | "order" | "active">>;
 
 /**
  * Keeps only the fields a menu item may have, and checks them.
@@ -23,6 +23,11 @@ export function pickNavFields(body: unknown, partial: boolean): NavFields | stri
       return 'Link must start with "/" or http(s)://';
     }
     fields.href = href;
+  }
+  if ("hint" in input) {
+    const hint = typeof input.hint === "string" ? input.hint.trim() : "";
+    if (hint.length > 40) return "The small words under it can have at most 40 characters";
+    fields.hint = hint;
   }
   if ("order" in input) {
     const order = Number(input.order);

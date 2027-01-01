@@ -154,6 +154,8 @@ export interface INavigationItem {
   _id?: string;
   label: string;
   href: string;
+  /** A few words under the label saying what the page holds. */
+  hint?: string;
   order: number;
   active: boolean;
 }
@@ -189,28 +191,18 @@ export interface IWordPressPost {
 export interface INavItem {
   label: string;
   href: string;
+  hint?: string;
 }
 
 /** The menu when none is saved, by what visitors want. No Home link: the logo goes there. */
 export const NAV_ITEMS: INavItem[] = [
-  { label: "Create", href: "/visual-narrative" },
-  { label: "Teach", href: "/global-classroom" },
-  { label: "Research", href: "/edtech-lab" },
-  { label: "Rhythm and Words", href: "/interdisciplinary" },
-  { label: "Journal", href: "/blog" },
-  { label: "About", href: "/about" },
+  { label: "Create", href: "/visual-narrative", hint: "films, design, 3D" },
+  { label: "Teach", href: "/global-classroom", hint: "courses, talks" },
+  { label: "Research", href: "/edtech-lab", hint: "papers, scholars" },
+  { label: "Rhythm and Words", href: "/interdisciplinary", hint: "tabla, ideas, writing" },
+  { label: "Journal", href: "/blog", hint: "stories" },
+  { label: "About", href: "/about", hint: "bio, contact" },
 ];
-
-/** A few words under each menu label saying what the page holds. Links without one show the label alone. */
-export const NAV_HINTS: Record<string, string> = {
-  "/": "start here",
-  "/visual-narrative": "films, design, 3D",
-  "/global-classroom": "courses, talks",
-  "/edtech-lab": "papers, scholars",
-  "/interdisciplinary": "tabla, ideas, writing",
-  "/blog": "stories",
-  "/about": "bio, contact",
-};
 
 // ---------- Serialized documents ----------
 /**
