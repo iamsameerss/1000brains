@@ -15,7 +15,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const tab = findVisualTab((await params).tab);
   return tab
-    ? { title: `${tab.label} · Create`, description: `${tab.label} by Prof. Sameer Sahasrabudhe (समीर सहस्रबुद्धे), IIT Gandhinagar.` }
+    ? { title: `${tab.label} · Create`, description: `${tab.label} by Prof. Sameer Sahasrabudhe, IIT Gandhinagar.` }
     : {};
 }
 

@@ -7,7 +7,7 @@ export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Rhythm and Words",
-  description: "Tabla and percussion, ideas, and writing in English and Marathi by Prof. Sameer Sahasrabudhe (समीर सहस्रबुद्धे), IIT Gandhinagar.",
+  description: "Tabla and percussion, ideas, and writing in English and Marathi by Prof. Sameer Sahasrabudhe, IIT Gandhinagar.",
 };
 
 export default async function InterdisciplinaryPage() {

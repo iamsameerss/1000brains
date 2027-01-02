@@ -7,7 +7,7 @@ export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Teach: courses, talks and workshops",
-  description: "Courses on NPTEL and SWAYAM, talks with slides, workshops and students' work by Prof. Sameer Sahasrabudhe (समीर सहस्रबुद्धे), IIT Gandhinagar.",
+  description: "Courses on NPTEL and SWAYAM, talks with slides, workshops and students' work by Prof. Sameer Sahasrabudhe, IIT Gandhinagar.",
 };
 
 export default async function GlobalClassroomPage() {

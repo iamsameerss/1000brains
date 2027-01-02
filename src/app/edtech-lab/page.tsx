@@ -7,7 +7,7 @@ export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Research",
-  description: "Educational technology research, papers, learner-centric MOOC design and PhD scholars of Prof. Sameer Sahasrabudhe (समीर सहस्रबुद्धे), IIT Gandhinagar.",
+  description: "Educational technology research, papers, learner-centric MOOC design and PhD scholars of Prof. Sameer Sahasrabudhe, IIT Gandhinagar.",
 };
 
 export default async function EdtechLabPage() {

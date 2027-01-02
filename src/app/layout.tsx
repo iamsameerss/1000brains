@@ -51,10 +51,10 @@ const tiro = Tiro_Devanagari_Hindi({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${PERSON.fullName} (${PERSON.nameHindi}) · ${PERSON.organization.name}`,
+    default: `${PERSON.fullName} · ${PERSON.organization.name}`,
     template: `%s | ${PERSON.name}`,
   },
-  description: `${PERSON.fullName} (${PERSON.nameHindi}), ${PERSON.jobTitle} at ${PERSON.organization.name}: designer, film-maker, animator, EdTech researcher, speaker, percussionist and calligrapher. 1000brains: 10 traits, 1 digital identity.`,
+  description: `${PERSON.fullName}, ${PERSON.jobTitle} at ${PERSON.organization.name}: designer, film-maker, animator, EdTech researcher, speaker, percussionist and calligrapher. 1000brains: 10 traits, 1 digital identity.`,
   applicationName: SITE_NAME,
   keywords: [
     PERSON.name,

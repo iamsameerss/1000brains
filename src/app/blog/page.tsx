@@ -13,7 +13,7 @@ import { PageHero } from "@/components/studio/PageHero";
 // The posts come from WordPress, refreshed every 5 minutes.
 export const metadata: Metadata = {
   title: "Journal",
-  description: "The journal and blog of Prof. Sameer Sahasrabudhe (समीर सहस्रबुद्धे), IIT Gandhinagar: writing on learning, teaching, design, films and more.",
+  description: "The journal and blog of Prof. Sameer Sahasrabudhe, IIT Gandhinagar: writing on learning, teaching, design, films and more.",
 };
 
 const PER_PAGE = 12;

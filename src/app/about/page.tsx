@@ -11,7 +11,7 @@ export const revalidate = 300;
 export const metadata: Metadata = {
   title: "About",
   description:
-    "About Prof. Sameer Sahasrabudhe (समीर सहस्रबुद्धे), Professor of Practice at IIT Gandhinagar: biography, milestones, recognitions and how to get in touch.",
+    "About Prof. Sameer Sahasrabudhe, Professor of Practice at IIT Gandhinagar: biography, milestones, recognitions and how to get in touch.",
 };
 
 export default async function AboutPage() {
